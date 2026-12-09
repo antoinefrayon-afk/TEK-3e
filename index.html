@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEK 3ème — Programme Officiel BOEN (14 Modules)</title>
+<style>
+  :root {
+    --bg: #070d1f;
+    --bg2: #0d1526;
+    --card: rgba(18, 27, 47, 0.94);
+    --card-soft: #1a243b;
+    --anthracite: #2a2f3a;
+    --violet: #8b5cf6;
+    --cyan: #00f5d4;
+    --orange: #ff6b35;
+    --text: #ffffff;
+    --muted: #94a3b8;
+    --border: rgba(139, 92, 246, 0.35);
+  }
+  body.tek-light {
+    --bg: #f1f5f9;
+    --bg2: #e2e8f0;
+    --card: #ffffff;
+    --card-soft: #f8fafc;
+    --anthracite: #e2e8f0;
+    --violet: #7c3aed;
+    --cyan: #0d9488;
+    --orange: #ea580c;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: rgba(124, 58, 237, 0.25);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 82% 8%, rgba(139, 92, 246, 0.22) 0%, var(--bg) 52%);
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  /* Navigation fidèle à la maquette TEK */
+  .nav {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 12px 24px; background: rgba(10, 17, 34, 0.92);
+    border-bottom: 1px solid var(--border); backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 30;
+  }
+  body.tek-light .nav { background: rgba(255, 255, 255, 0.94); }
+  .logo-wrap { display: flex; align-items: center; gap: 12px; }
+  .logo-img { height: 54px; width: auto; display: block; border-radius: 10px; }
+  .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-pts {
+    background: rgba(0, 245, 212, 0.14); border: 1px solid rgba(0, 245, 212, 0.45);
+    color: var(--cyan); padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 0.9rem;
+  }
+  .btn-cyber {
+    background: linear-gradient(90deg, var(--violet), #6d28d9); color: #fff; border: none;
+    padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.88rem;
+  }
+  .btn-cyber:hover { filter: brightness(1.12); }
+  .btn-outline {
+    background: transparent; color: var(--cyan); border: 1.5px solid var(--cyan);
+    padding: 7px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.88rem;
+  }
+  .btn-outline:hover { background: rgba(0, 245, 212, 0.1); }
+  .btn-theme {
+    background: var(--anthracite); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 13px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 0.84rem;
+  }
+  .btn-theme:hover { border-color: var(--cyan); }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 22px 18px; }
+
+  /* Login */
+  .login-box {
+    max-width: 440px; margin: 36px auto; background: var(--card);
+    border: 1px solid var(--border); border-radius: 18px; padding: 28px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45); text-align: center;
+  }
+  .login-box img { height: 86px; width: auto; margin-bottom: 14px; border-radius: 12px; }
+  .login-box h2 { margin: 0 0 6px 0; font-size: 1.35rem; }
+  .login-box p { margin: 0 0 18px 0; color: var(--muted); font-size: 0.92rem; }
+  .inp-group { margin-bottom: 14px; text-align: left; }
+  .inp-group label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; color: var(--cyan); }
+  .inp-dark {
+    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #475569;
+    background: var(--bg); color: var(--text); font-size: 0.96rem;
+  }
+  .inp-dark:focus { outline: none; border-color: var(--cyan); }
+
+  /* Dashboard fidèle à la maquette */
+  .dash-grid {
+    display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; margin-bottom: 26px;
+  }
+  @media (max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+  }
+  .panel-title {
+    font-size: 0.92rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--cyan); margin: 0 0 14px 0; display: flex; justify-content: space-between; align-items: center;
+  }
+  .gauges-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .gauge-card {
+    background: var(--card-soft); border-radius: 12px; padding: 14px 10px;
+    text-align: center; border: 1px solid var(--border);
+  }
+  .gauge-ring-wrap {
+    position: relative; width: 88px; height: 88px; margin: 0 auto 8px auto;
+  }
+  .gauge-svg { width: 88px; height: 88px; transform: rotate(-90deg); display: block; }
+  .gauge-bg { fill: none; stroke: rgba(148,163,184,0.2); stroke-width: 8; }
+  .gauge-fg { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+  .gauge-val {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 1.15rem; font-weight: 900; margin: 0;
+  }
+  .gauge-lbl { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+
+  .prog-list { display: flex; flex-direction: column; gap: 10px; }
+  .prog-row { font-size: 0.85rem; }
+  .prog-head { display: flex; justify-content: space-between; margin-bottom: 4px; font-weight: 600; }
+  .prog-track { height: 8px; background: rgba(148,163,184,0.2); border-radius: 999px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 999px; transition: width 0.4s; }
+
+  .radar-banner {
+    width: 100%; height: auto; display: block; border-radius: 12px;
+    border: 1px solid var(--border); margin-bottom: 12px;
+  }
+
+  /* Cartes compétences : 12 modules en taille normale + 2 vedettes en grande taille */
+  .cards-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
+  }
+  .comp-card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+    overflow: hidden; cursor: pointer; transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+    display: flex; flex-direction: column; width: 100%;
+  }
+  body.tek-light .comp-card {
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+  .comp-card:hover {
+    transform: translateY(-4px); border-color: var(--cyan);
+    box-shadow: 0 10px 26px rgba(0, 245, 212, 0.22);
+  }
+  .random-featured-wrap {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 20px; max-width: 860px; margin: 12px auto 20px auto;
+  }
+  .random-featured {
+    width: 100%; border-color: var(--cyan);
+    box-shadow: 0 12px 32px rgba(0, 245, 212, 0.18);
+  }
+  .comp-img {
+    width: 100%; height: auto; display: block;
+  }
+  .comp-fallback {
+    width: 100%; height: 158px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1b1145, #0a1b33);
+    font-weight: 900; font-size: 1.15rem; letter-spacing: 0.04em; color: var(--cyan);
+    border-bottom: 1px solid var(--border); padding: 16px; text-align: center;
+  }
+  .comp-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .comp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .comp-name { font-weight: 800; font-size: 0.96rem; }
+  .comp-badge {
+    font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    background: rgba(0,245,212,0.15); color: var(--cyan); white-space: nowrap;
+  }
+  .comp-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
+  .comp-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--orange); font-weight: 700; margin-top: auto; padding-top: 4px; }
+
+  /* Parcours & Lecteur de module */
+  .mod-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 16px; margin-bottom: 14px;
+  }
+  .focus-pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 700;
+    background: rgba(0,245,212,0.15); color: var(--cyan); border: 1px solid var(--cyan);
+  }
+  .focus-alert {
+    background: rgba(239,68,68,0.18); border: 1px solid #ef4444; color: #fecaca;
+    padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 0.88rem;
+    font-weight: 700; display: none;
+  }
+  body.tek-light .focus-alert { color: #991b1b; }
+  .mod-iframe {
+    width: 100%; height: 78vh; min-height: 540px; border: 1px solid var(--border);
+    border-radius: 14px; background: var(--bg);
+  }
+  .challenge-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px; max-width: 960px; margin: 0 auto;
+  }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-block; margin-right: 6px; }
+  .pill-c { background: rgba(0,245,212,0.15); color: var(--cyan); }
+  .pill-o { background: rgba(255,107,53,0.18); color: var(--orange); }
+  .pill-v { background: rgba(139,92,246,0.2); color: var(--violet); }
+  .mail-sim, .settings-sim { background: var(--card-soft); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 14px 0; padding: 14px; }
+  .mail-head { padding-bottom: 10px; border-bottom: 1px solid var(--border); font-size: 0.86rem; margin-bottom: 10px; }
+  .mail-link { color: var(--cyan); text-decoration: underline; font-family: monospace; }
+  .set-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--bg); border-radius: 8px; font-size: 0.9rem; margin-bottom: 8px; }
+  .set-row select { background: var(--card); color: var(--text); border: 1px solid #475569; padding: 5px 10px; border-radius: 6px; }
+  .file-zone { border: 2px dashed var(--cyan); border-radius: 12px; padding: 20px; text-align: center; background: rgba(0,245,212,0.05); margin: 14px 0; }
+  .scratch-svg-wrap { background: #0b1222; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin: 14px 0; overflow-x: auto; }
+  .answer-band { background: var(--card-soft); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-top: 14px; }
+  .opt-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; cursor: pointer; border-radius: 6px; }
+  .opt-item input { accent-color: var(--cyan); width: 17px; height: 17px; }
+  .fb { margin-top: 14px; padding: 12px 16px; border-radius: 10px; display: none; font-size: 0.92rem; }
+  .fb.ok { display: block; background: rgba(22,163,74,0.18); border: 1px solid #22c55e; color: #bbf7d0; }
+  .fb.ko { display: block; background: rgba(220,38,38,0.18); border: 1px solid #ef4444; color: #fecaca; }
+  body.tek-light .fb.ok { color: #166534; }
+  body.tek-light .fb.ko { color: #991b1b; }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(7, 13, 31, 0.78); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .modal-box {
+    background: var(--card); border: 1.5px solid var(--orange); border-radius: 16px;
+    padding: 24px; max-width: 420px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo-wrap">
+    <img src="assets/logo_tek.jpg" alt="TEK" class="logo-img">
+    <span style="font-size:0.84rem;font-weight:700;color:var(--muted);">Technologie • 3ème</span>
+  </div>
+  <div class="nav-right">
+    <button id="themeToggleBtn" class="btn-theme" type="button" onclick="toggleTheme()">☀️ Clair</button>
+    <div id="navAuthControls" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="tek-pts" id="navScore">0 Tek</span>
+      <span id="navUser" style="font-size:0.88rem;font-weight:600;"></span>
+      <button class="btn-outline" onclick="showView('dash')">Tableau de bord</button>
+      <button class="btn-outline" onclick="logout()" style="border-color:#64748b;color:var(--muted);">Déconnexion</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <!-- ÉCRAN DE CONNEXION -->
+  <div id="viewLogin" class="login-box">
+    <img src="assets/logo_tek.jpg" alt="TEK">
+    <h2>Connexion au compte TEK</h2>
+    <p>Entrez votre identifiant élève et votre code PIN pour enregistrer votre progression.</p>
+    <div class="inp-group">
+      <label for="loginId">Identifiant élève</label>
+      <input id="loginId" class="inp-dark" type="text" placeholder="ex : lucas.m">
+    </div>
+    <div class="inp-group">
+      <label for="loginPin">Code PIN (4 chiffres)</label>
+      <input id="loginPin" class="inp-dark" type="password" placeholder="••••" maxlength="8">
+    </div>
+    <div id="loginErr" style="color:#f87171;font-size:0.86rem;margin-bottom:10px;display:none;"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn-cyber" style="flex:1;" onclick="doLogin()">Se connecter</button>
+      <button class="btn-outline" onclick="loginDemo()">Mode Démo</button>
+    </div>
+  </div>
+
+  <!-- TABLEAU DE BORD TEK -->
+  <div id="viewDash" style="display:none;">
+    <div class="dash-grid">
+      <div class="panel">
+        <div class="panel-title">Tableau de bord &amp; Validations <span id="syncStatus" style="font-size:0.75rem;color:var(--muted);"></span></div>
+        <div class="gauges-row">
+          <div class="gauge-card">
+            <div class="gauge-ring-wrap">
+              <svg class="gauge-svg" viewBox="0 0 100 100">
+                <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                <circle class="gauge-fg" id="gTotal" cx="50" cy="50" r="40" stroke="#8b5cf6" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+              </svg>
+              <div class="gauge-val" id="gTotalVal">0</div>
+            </div>
+            <div class="gauge-lbl">Score Tek</div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-ring-wrap">
+              <svg class="gauge-svg" viewBox="0 0 100 100">
+                <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                <circle class="gauge-fg" id="gProg" cx="50" cy="50" r="40" stroke="#00f5d4" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+              </svg>
+              <div class="gauge-val" id="gProgVal">0%</div>
+            </div>
+            <div class="gauge-lbl">Maîtrise</div>
+          </div>
+          <div class="gauge-card">
+            <div class="gauge-ring-wrap">
+              <svg class="gauge-svg" viewBox="0 0 100 100">
+                <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                <circle class="gauge-fg" id="gDnb" cx="50" cy="50" r="40" stroke="#ff6b35" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+              </svg>
+              <div class="gauge-val" id="gDnbVal">0/6</div>
+            </div>
+            <div class="gauge-lbl">Défis Créatifs</div>
+          </div>
+        </div>
+        <div class="prog-list" id="domainBars"></div>
+      </div>
+
+      <div class="panel" style="display:flex;flex-direction:column;align-items:center;">
+        <div class="panel-title" style="width:100%;">Radar de compétences</div>
+        <img src="assets/card_radar_competences.jpg" alt="Radar de compétences" class="radar-banner">
+        <svg id="radarSvg" viewBox="0 0 280 220" style="width:100%;max-width:270px;"></svg>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+      <h3 style="margin:0;font-size:1.15rem;">Programme 3ème (BOEN) &amp; Compétences TEK — 14 Modules (360 questions)</h3>
+    </div>
+    <div class="random-featured-wrap">
+      <div class="comp-card random-featured" onclick="openModule('tek_random_test.html','🎲 MODE RANDOM — Mix des 14 modules')">
+        <img src="assets/card_random.jpg" alt="Mode Random" class="comp-img">
+        <div class="comp-body">
+          <div class="comp-top">
+            <div class="comp-name">🎲 MODE RANDOM — DÉFI GLOBAL 3ème</div>
+            <span class="comp-badge">24 Q aléatoires</span>
+          </div>
+          <div class="comp-desc">Tirage aléatoire complet pioché et mélangé sur l'ensemble des 14 modules 3ème TEK.</div>
+          <div class="comp-foot"><span>Tous les domaines</span><span>Lancer le tirage →</span></div>
+        </div>
+      </div>
+      <div class="comp-card random-featured" style="border-color:var(--violet);" onclick="showView('adaptive')">
+        <img src="assets/card_adaptatif.jpg" alt="Parcours Adaptatif" class="comp-img">
+        <div class="comp-body">
+          <div class="comp-top">
+            <div class="comp-name">⚡ PARCOURS ADAPTATIF — SIMULATIONS</div>
+            <span class="comp-badge" style="color:var(--violet);">6 Défis créatifs</span>
+          </div>
+          <div class="comp-desc">Phishing, panneau réseau, fichier CSV (FileReader), vrais blocs Scratch et éditeur HTML live.</div>
+          <div class="comp-foot"><span>Niveaux 1 → 4</span><span>Démarrer →</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cards-grid" id="modulesGrid"></div>
+  </div>
+
+  <!-- PARCOURS ADAPTATIF -->
+  <div id="viewAdaptive" style="display:none;">
+    <div class="mod-bar" style="max-width:960px;margin:0 auto 14px auto;">
+      <button class="btn-outline" onclick="requestQuitModule()">← Quitter le module</button>
+      <span class="focus-pill">🔒 Mode Focus : ACTIF (obligatoire)</span>
+    </div>
+    <div id="focusAlertAdaptive" class="focus-alert" style="max-width:960px;margin:0 auto 12px auto;"></div>
+    <div class="challenge-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <div>
+          <span class="pill pill-v" id="adDomain">Domaine</span>
+          <span class="pill pill-o" id="adLevel">Niveau 1</span>
+          <span class="pill pill-c" id="adType">Type</span>
+        </div>
+        <div style="font-size:0.86rem;color:var(--muted);font-weight:700;" id="adProgress">Épreuve 1 / 6</div>
+      </div>
+      <h3 id="adTitle" style="margin:0 0 10px 0;"></h3>
+      <p id="adPrompt" style="margin:0 0 12px 0;line-height:1.55;"></p>
+      <div id="adInteractive"></div>
+      <div class="fb" id="adFb"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+        <button class="btn-outline" onclick="nextAdaptive()">Passer</button>
+        <button class="btn-cyber" id="adValBtn" onclick="validateAdaptive()">Valider (+1 Tek) →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LECTEUR DE MODULE INTÉGRÉ -->
+  <div id="viewModule" style="display:none;">
+    <div class="mod-bar">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <button class="btn-outline" onclick="requestQuitModule()">← Quitter le module</button>
+        <strong id="modTitle">Module</strong>
+      </div>
+      <span class="focus-pill">🔒 Mode Focus : ACTIF (obligatoire)</span>
+    </div>
+    <div id="focusAlertModule" class="focus-alert"></div>
+    <iframe id="modFrame" class="mod-iframe" title="Module TEK"></iframe>
+  </div>
+</div>
+
+<!-- BOÎTE DE CONFIRMATION DE SORTIE -->
+<div id="quitModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px 0;color:var(--orange);">⚠️ Quitter le module ?</h3>
+    <p style="margin:0 0 18px 0;color:var(--muted);line-height:1.5;">Voulez-vous vraiment quitter le module ? Votre progression en cours dans cette session sera perdue.</p>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button class="btn-outline" type="button" onclick="cancelQuitModule()">Annuler</button>
+      <button class="btn-cyber" type="button" style="background:linear-gradient(90deg,#ef4444,#dc2626);" onclick="confirmQuitModule()">Confirmer la sortie</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const GAS_URL = "";
+
+const MODULES = [
+  { id:"blockly", name:"ALGORITHME (Blockly)", count:20, file:"tek_blockly_test.html", img:"assets/card_algo.jpg", domain:"Algo", desc:"Glisser-déposer magnétique sur grille (drones, rovers, robots)." },
+  { id:"organi", name:"LECTURE DES ORGANIGRAMMES", count:20, file:"tek_organigrammes_test.html", img:"assets/card_organigrammes.jpg", domain:"Algo", desc:"Suivre un algorithme pas à pas sur grille 5×5." },
+  { id:"python", name:"PROGRAMMATION AVEC PYTHON", count:40, file:"tek_python_test.html", img:"assets/card_python.jpg", domain:"Code", desc:"Variables, conditions, boucles, listes et débogage avec LANCER ▶." },
+  { id:"fonctions", name:"LES FONCTIONS PYTHON", count:20, file:"tek_fonctions_test.html", img:"assets/card_fonctions.jpg", domain:"Code", desc:"def, return, paramètres, portée locale et appels imbriqués." },
+  { id:"tableaux", name:"CARACTÉRISTIQUES TECHNIQUES", count:20, file:"tek_tableaux_test.html", img:"assets/card_tableaux.jpg", domain:"Systèmes", desc:"Lecture de fiches, arbres de décision et binaire." },
+  { id:"scratch", name:"PROGRAMMATION AVEC SCRATCH", count:40, file:"tek_scratch_test.html", img:"assets/card_scratch.jpg", domain:"Code", desc:"Coordonnées, stylo, variables, capteurs et sujets DNB." },
+  { id:"info", name:"CHAÎNE D'INFORMATION", count:20, file:"tek_chaine_info_test.html", img:"assets/card_chaine_info.jpg", domain:"Systèmes", desc:"Acquérir, Traiter, Communiquer et signaux TOR / Analogique." },
+  { id:"energie", name:"CHAÎNE D'ÉNERGIE", count:20, file:"tek_chaine_energie_test.html", img:"assets/card_chaine_energie.jpg", domain:"Systèmes", desc:"Alimenter, Distribuer, Convertir, Transmettre et rendement." },
+  { id:"durable", name:"DÉVELOPPEMENT DURABLE", count:40, file:"tek_dev_durable_test.html", img:"assets/card_dev_durable.jpg", domain:"Société", desc:"ACV, indice de réparabilité, écoconception et obsolescence." },
+  { id:"analyse", name:"ANALYSE FONCTIONNELLE", count:40, file:"tek_analyse_fonctionnelle_test.html", img:"assets/card_analyse_fonctionnelle.jpg", domain:"Systèmes", desc:"Besoin, fonctions d'usage/estime/techniques, principes, solutions et évolution des OST." },
+  { id:"mblock", name:"PROGRAMMER AVEC MBLOCK", count:20, file:"tek_mblock_test.html", img:"assets/card_mblock.jpg", domain:"Code", desc:"mBot, Arduino, ultrasons, suiveur de ligne, LED RVB et téléversement." },
+  { id:"besoins", name:"ANALYSE DES BESOINS", count:20, file:"tek_analyse_besoins_test.html", img:"assets/card_besoins.jpg", domain:"Systèmes", desc:"Expression du besoin, fonction d'usage/estime et contraintes." },
+  { id:"reseaux_ia", name:"RÉSEAUX, CYBER & IA (3ème)", count:20, file:"tek_reseaux_cyber_ia_test.html", img:"assets/card_reseaux_ia.svg", domain:"Société", desc:"Routage, IP/DNS, HTTPS, phishing, traces numériques et biais de l'IA (BOEN)." },
+  { id:"depannage", name:"DÉPANNAGE, MATÉRIAUX & PROJET", count:20, file:"tek_depannage_materiaux_projet_test.html", img:"assets/card_depannage_projet.svg", domain:"Systèmes", desc:"Flexion/torsion, laser/3D, multimètre, dépannage, EPI et Gantt (BOEN)." }
+];
+
+const ADAPTIVE_CHALLENGES = [
+  {
+    id: "sim_mail", domain: "Cybersécurité & Réseau", level: "Niveau 1 (Adaptatif)", type: "Simulation Boîte Mail",
+    title: "Détecter un e-mail piégé (Phishing)",
+    prompt: "Analysez ce courriel reçu sur votre messagerie et cochez les <strong>2 indices</strong> qui prouvent une tentative d'hameçonnage.",
+    render: () => `
+      <div class="mail-sim">
+        <div class="mail-head">
+          <strong>De :</strong> Support ENT Collège &lt;support@ent-college-securite-maj.ru&gt;<br>
+          <strong>Objet :</strong> URGENT : Votre compte sera supprimé dans 2 heures !
+        </div>
+        <div>
+          Bonjour élève,<br>
+          Confirmez votre mot de passe immédiatement ici : <span class="mail-link">http://ent-login-verif.xyz/compte</span>.
+        </div>
+      </div>
+      <div class="answer-band">
+        <label class="opt-item"><input type="checkbox" name="adOpt" value="0"> <span>L'adresse de l'expéditeur utilise un domaine suspect (.ru) non officiel.</span></label>
+        <label class="opt-item"><input type="checkbox" name="adOpt" value="1"> <span>Le lien pointe vers un site inconnu non chiffré (http://...xyz) et demande le mot de passe.</span></label>
+        <label class="opt-item"><input type="checkbox" name="adOpt" value="2"> <span>Le message commence par la formule « Bonjour élève ».</span></label>
+        <label class="opt-item"><input type="checkbox" name="adOpt" value="3"> <span>L'objet du courriel comporte des majuscules en début de phrase.</span></label>
+      </div>`,
+    check: () => {
+      const c = Array.from(document.querySelectorAll('input[name="adOpt"]:checked')).map(e => +e.value);
+      return c.length === 2 && c[0] === 0 && c[1] === 1;
+    },
+    hasAnswer: () => document.querySelectorAll('input[name="adOpt"]:checked').length > 0,
+    exp: "Domaine suspect (.ru), lien http:// non officiel et urgence artificielle caractérisent le phishing."
+  },
+  {
+    id: "sim_settings", domain: "Réseaux & IoT", level: "Niveau 2 (Adaptatif)", type: "Simulation Panneau Réseau",
+    title: "Sécuriser une station météo connectée",
+    prompt: "Configurez correctement ce panneau réseau pour sécuriser la station météo.",
+    render: () => `
+      <div class="settings-sim">
+        <div class="set-row"><span>Chiffrement Wi-Fi :</span>
+          <select id="setWifi"><option value="">--</option><option value="WEP">WEP (ancien)</option><option value="WPA3">WPA3 / WPA2-AES</option><option value="OPEN">Réseau ouvert</option></select>
+        </div>
+        <div class="set-row"><span>Service traduisant les noms de domaine en IP :</span>
+          <select id="setDns"><option value="">--</option><option value="DNS">DNS</option><option value="USB">USB</option><option value="LED">LED</option></select>
+        </div>
+        <div class="set-row"><span>Mot de passe par défaut (admin/admin) :</span>
+          <select id="setPwd"><option value="">--</option><option value="KEEP">Conserver admin</option><option value="CHANGE">Modifier par un mot de passe fort</option></select>
+        </div>
+      </div>`,
+    check: () => document.getElementById("setWifi").value === "WPA3" && document.getElementById("setDns").value === "DNS" && document.getElementById("setPwd").value === "CHANGE",
+    hasAnswer: () => document.getElementById("setWifi").value !== "" && document.getElementById("setDns").value !== "" && document.getElementById("setPwd").value !== "",
+    exp: "Chiffrement WPA2/WPA3 + service DNS + mot de passe fort personnalisé."
+  },
+  {
+    id: "file_csv", domain: "Traitement des données", level: "Niveau 2 (Adaptatif)", type: "Manipulation de fichier (FileReader)",
+    title: "Corriger un relevé de capteur (.csv)",
+    prompt: "Téléchargez <code>capteur_serre.csv</code>, remplacez la valeur aberrante <code>999</code> par <code>22</code>, puis déposez le fichier corrigé.",
+    render: () => `
+      <div style="margin:12px 0;"><button class="btn-cyber" type="button" onclick="downloadSampleCsv()">⬇ Télécharger capteur_serre.csv</button></div>
+      <div class="file-zone"><input type="file" id="csvUpload" accept=".csv,.txt" onchange="readUploadedCsv(event)">
+      <div id="csvPreview" style="margin-top:8px;font-size:0.84rem;color:var(--cyan);">Aucun fichier déposé.</div></div>`,
+    check: () => window.__csvValid === true,
+    hasAnswer: () => {
+      const f = document.getElementById("csvUpload");
+      return !!(f && f.files && f.files.length > 0);
+    },
+    exp: "L'API FileReader a vérifié la correction (22 à la place de 999)."
+  },
+  {
+    id: "scratch_svg", domain: "Programmation Scratch", level: "Niveau 3 (Adaptatif)", type: "Vrais blocs Scratch SVG",
+    title: "Tracer un hexagone avec Scratch",
+    prompt: "Quelle valeur faut-il mettre à la place du <code>?</code> pour fermer l'hexagone ?",
+    render: () => `
+      <div class="scratch-svg-wrap">
+        <svg width="360" height="230" viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-weight="700" font-size="13">
+          <path d="M 10,22 Q 55,0 100,22 L 210,22 Q 216,22 216,28 L 216,52 Q 216,58 210,58 L 54,58 L 48,64 L 34,64 L 28,58 L 16,58 Q 10,58 10,52 Z" fill="#FFBF00" stroke="#CC9900" stroke-width="1.5"/>
+          <text x="22" y="44" fill="#3D2C00">Quand ⚑ est cliqué</text>
+          <path d="M 10,60 L 28,60 L 34,66 L 48,66 L 54,60 L 220,60 Q 226,60 226,66 L 226,90 Q 226,96 220,96 L 54,96 L 48,102 L 34,102 L 28,96 L 16,96 Q 10,96 10,90 Z" fill="#0FBD8C" stroke="#0B8E69" stroke-width="1.5"/>
+          <text x="22" y="82" fill="#FFF">stylo en position d'écriture</text>
+          <path d="M 10,98 L 28,98 L 34,104 L 48,104 L 54,98 L 210,98 Q 216,98 216,104 L 216,128 Q 216,134 210,134 L 74,134 L 68,140 L 54,140 L 48,134 L 32,134 L 32,208 L 210,208 Q 216,208 216,214 L 216,224 Q 216,228 210,228 L 16,228 Q 10,228 10,222 Z" fill="#FFAB19" stroke="#CF8B17" stroke-width="1.5"/>
+          <text x="22" y="120" fill="#FFF">répéter</text><rect x="76" y="106" width="28" height="20" rx="10" fill="#FFF"/><text x="86" y="121" fill="#1E293B">6</text><text x="112" y="120" fill="#FFF">fois</text>
+          <path d="M 34,136 L 48,136 L 54,142 L 68,142 L 74,136 L 200,136 Q 206,136 206,142 L 206,166 Q 206,172 200,172 L 74,172 L 68,178 L 54,178 L 48,172 L 40,172 Q 34,172 34,166 Z" fill="#4C97FF" stroke="#3373CC" stroke-width="1.5"/>
+          <text x="44" y="158" fill="#FFF">avancer de</text><rect x="122" y="144" width="32" height="20" rx="10" fill="#FFF"/><text x="130" y="159" fill="#1E293B">50</text>
+          <path d="M 34,174 L 48,174 L 54,180 L 68,180 L 74,174 L 245,174 Q 251,174 251,180 L 251,202 Q 251,206 245,206 L 40,206 Q 34,206 34,200 Z" fill="#4C97FF" stroke="#3373CC" stroke-width="1.5"/>
+          <text x="44" y="195" fill="#FFF">tourner ↻ de</text><rect x="138" y="180" width="32" height="20" rx="10" fill="#FFF"/><text x="150" y="195" fill="#DC2626">?</text><text x="176" y="195" fill="#FFF">degrés</text>
+        </svg>
+      </div>
+      <div class="answer-band"><label style="font-weight:700;margin-right:10px;">Angle (°) :</label><input id="adTxt" class="inp-dark" style="width:140px;display:inline-block;" type="text" placeholder="ex : 60"></div>`,
+    check: () => (document.getElementById("adTxt")?.value || "").trim().replace("°","") === "60",
+    hasAnswer: () => (document.getElementById("adTxt")?.value || "").trim().length > 0,
+    exp: "360° / 6 = 60°."
+  },
+  {
+    id: "smart_free", domain: "Chaîne d'information", level: "Niveau 3 (Adaptatif)", type: "Réponse libre intelligente",
+    title: "Composant d'acquisition lumineuse",
+    prompt: "Comment s'appelle le composant dont la résistance varie selon la luminosité (acronyme accepté) ?",
+    render: () => `<div class="answer-band"><label style="font-weight:700;margin-right:10px;">Réponse :</label><input id="adTxt" class="inp-dark" style="width:260px;display:inline-block;" type="text" placeholder="Tapez ici..."></div>`,
+    check: () => {
+      const v = (document.getElementById("adTxt")?.value || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+      return ["ldr", "photoresistance", "photo-resistance", "capteur de luminosite"].includes(v);
+    },
+    hasAnswer: () => (document.getElementById("adTxt")?.value || "").trim().length > 0,
+    exp: "Accepte : Photorésistance, LDR ou capteur de luminosité."
+  },
+  {
+    id: "mini_html", domain: "Web & Technologie", level: "Niveau 4 (Adaptatif)", type: "Mini-éditeur HTML/CSS",
+    title: "Modifier une page d'objet connecté",
+    prompt: "Modifiez le code HTML pour afficher <code>Station Météo</code> dans <code>&lt;h1&gt;</code> avec la couleur <code>cyan</code>.",
+    render: () => `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;">
+        <textarea id="htmlEd" class="inp-dark" style="height:130px;font-family:monospace;font-size:0.86rem;" oninput="updateHtmlPreview()"><h1 style="color: red;">Titre</h1></textarea>
+        <div id="htmlPrev" style="background:#0b1222;border:1px solid #334155;border-radius:8px;padding:12px;display:flex;align-items:center;justify-content:center;">
+          <h1 style="color: red;">Titre</h1>
+        </div>
+      </div>`,
+    check: () => {
+      const code = (document.getElementById("htmlEd")?.value || "").toLowerCase();
+      return (code.includes("<h1>") || code.includes("<h1 ")) && (code.includes("station météo") || code.includes("station meteo")) && code.includes("cyan");
+    },
+    hasAnswer: () => (document.getElementById("htmlEd")?.value || "").trim() !== '<h1 style="color: red;">Titre</h1>',
+    exp: "Balise <h1> et propriété CSS color: cyan validées en temps réel."
+  }
+];
+
+let currentUser = null;
+let adIdx = 0;
+let focusPenalized = false;
+let currentModuleDomain = "Code";
+
+function applyTheme(mode) {
+  if (mode === "light") document.body.classList.add("tek-light");
+  else document.body.classList.remove("tek-light");
+  document.getElementById("themeToggleBtn").textContent = mode === "light" ? "🌙 Sombre" : "☀️ Clair";
+}
+function toggleTheme() {
+  const next = document.body.classList.contains("tek-light") ? "dark" : "light";
+  localStorage.setItem("tek_theme", next);
+  applyTheme(next);
+  // Synchroniser l'iframe si un module est ouvert
+  const frame = document.getElementById("modFrame");
+  if (frame && frame.contentWindow && frame.contentWindow.document && frame.contentWindow.document.body) {
+    if (next === "light") frame.contentWindow.document.body.classList.add("tek-light");
+    else frame.contentWindow.document.body.classList.remove("tek-light");
+  }
+}
+applyTheme(localStorage.getItem("tek_theme") || "dark");
+
+function isAssessmentActive() {
+  return document.getElementById("viewAdaptive").style.display === "block" ||
+         document.getElementById("viewModule").style.display === "block";
+}
+function triggerFocusPenalty(reason) {
+  if (!isAssessmentActive()) return;
+  focusPenalized = true;
+  const msg = `⚠️ Mode Focus (${reason}) : vous êtes sorti de la fenêtre. 0 TEK accordé pour cette question.`;
+  ["focusAlertAdaptive", "focusAlertModule"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = msg; el.style.display = "block"; }
+  });
+  const frame = document.getElementById("modFrame");
+  if (frame && frame.contentWindow) {
+    frame.contentWindow.postMessage({ type: "TEK_FOCUS_LOST", reason }, "*");
+  }
+}
+function clearFocusAlert() {
+  focusPenalized = false;
+  ["focusAlertAdaptive", "focusAlertModule"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) triggerFocusPenalty("changement d'onglet"); });
+document.documentElement.addEventListener("mouseleave", (e) => {
+  if (e.relatedTarget !== null) return;
+  if (e.clientY > 0 && e.clientX > 0 && e.clientX < window.innerWidth && e.clientY < window.innerHeight) return;
+  triggerFocusPenalty("curseur sorti de la fenêtre");
+});
+window.addEventListener("blur", () => {
+  setTimeout(() => {
+    if (!document.hasFocus()) triggerFocusPenalty("perte de focus de la fenêtre");
+  }, 80);
+});
+window.addEventListener("beforeunload", (e) => {
+  if (isAssessmentActive()) { e.preventDefault(); e.returnValue = ""; }
+});
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "TEK_RESET_FOCUS") {
+    clearFocusAlert();
+    return;
+  }
+  if (!currentUser || !e.data) return;
+  if (e.data.type === "TEK_POINT") {
+    const dom = e.data.domain || currentModuleDomain || "Code";
+    currentUser.scores[dom] = (currentUser.scores[dom] || 0) + 1;
+    saveUserProgress();
+    const total = Object.values(currentUser.scores).reduce((a,b) => a + b, 0);
+    document.getElementById("navScore").textContent = `${total} Tek`;
+  } else if (e.data.type === "TEK_FOCUS_LOST") {
+    triggerFocusPenalty(e.data.reason || "sortie du module");
+  }
+});
+
+function showView(v) {
+  document.getElementById("viewLogin").style.display = v === "login" ? "block" : "none";
+  document.getElementById("viewDash").style.display = v === "dash" ? "block" : "none";
+  document.getElementById("viewAdaptive").style.display = v === "adaptive" ? "block" : "none";
+  document.getElementById("viewModule").style.display = v === "module" ? "block" : "none";
+  document.getElementById("navAuthControls").style.display = v === "login" ? "none" : "flex";
+  clearFocusAlert();
+  if (v === "dash") renderDashboard();
+  if (v === "adaptive") loadAdaptive(adIdx);
+}
+
+function openModule(file, name, domain) {
+  currentModuleDomain = domain || "Code";
+  document.getElementById("modTitle").textContent = name;
+  document.getElementById("modFrame").src = file;
+  showView("module");
+}
+function requestQuitModule() {
+  document.getElementById("quitModal").style.display = "flex";
+}
+function cancelQuitModule() {
+  document.getElementById("quitModal").style.display = "none";
+}
+function confirmQuitModule() {
+  document.getElementById("quitModal").style.display = "none";
+  document.getElementById("modFrame").src = "about:blank";
+  clearFocusAlert();
+  showView("dash");
+}
+
+async function doLogin() {
+  const id = document.getElementById("loginId").value.trim();
+  const pin = document.getElementById("loginPin").value.trim();
+  const err = document.getElementById("loginErr");
+  if (!id || !pin) { err.textContent = "Entrez votre identifiant et votre code PIN."; err.style.display = "block"; return; }
+  if (!GAS_URL) { err.textContent = "Aucune URL Google Apps Script configurée : cliquez sur « Mode Démo »."; err.style.display = "block"; return; }
+  try {
+    const res = await fetch(`${GAS_URL}?action=login&id=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`);
+    const data = await res.json();
+    if (!data.ok) { err.textContent = data.error; err.style.display = "block"; return; }
+    currentUser = data.student;
+    currentUser.pin = pin;
+    if (!Array.isArray(currentUser.adaptiveSolved)) currentUser.adaptiveSolved = [];
+    err.style.display = "none";
+    showView("dash");
+  } catch (e) { err.textContent = "Erreur de connexion au Google Sheet."; err.style.display = "block"; }
+}
+function loginDemo() {
+  const saved = localStorage.getItem("tek_demo_user");
+  currentUser = saved ? JSON.parse(saved) : {
+    id: "demo", nom: "Élève Démo", classe: "3A",
+    scores: { Algo: 45, Code: 60, Systèmes: 50, Société: 35 },
+    adaptiveSolved: []
+  };
+  showView("dash");
+}
+function logout() { currentUser = null; showView("login"); }
+
+async function saveUserProgress() {
+  if (!currentUser) return;
+  localStorage.setItem("tek_demo_user", JSON.stringify(currentUser));
+  if (GAS_URL && currentUser.id !== "demo") {
+    document.getElementById("syncStatus").textContent = "Sauvegarde...";
+    try {
+      await fetch(GAS_URL, { method: "POST", body: JSON.stringify({ action: "save", id: currentUser.id, pin: currentUser.pin || "", scores: currentUser.scores }) });
+      document.getElementById("syncStatus").textContent = "Synchronisé ✓";
+    } catch (_) {}
+  }
+}
+
+function renderDashboard() {
+  const s = currentUser.scores;
+  const total = Object.values(s).reduce((a,b) => a + b, 0);
+  const pct = Math.min(100, Math.round((total / 400) * 100));
+  const adDone = (currentUser.adaptiveSolved || []).length;
+
+  document.getElementById("navUser").textContent = `${currentUser.nom} (${currentUser.classe})`;
+  document.getElementById("navScore").textContent = `${total} Tek`;
+
+  const C = 251.2;
+  document.getElementById("gTotal").style.strokeDashoffset = C - (C * Math.min(1, total / 400));
+  document.getElementById("gTotalVal").textContent = total;
+  document.getElementById("gProg").style.strokeDashoffset = C - (C * pct / 100);
+  document.getElementById("gProgVal").textContent = pct + "%";
+  document.getElementById("gDnb").style.strokeDashoffset = C - (C * adDone / ADAPTIVE_CHALLENGES.length);
+  document.getElementById("gDnbVal").textContent = `${adDone}/${ADAPTIVE_CHALLENGES.length}`;
+
+  const colors = { Algo:"#8b5cf6", Code:"#00f5d4", Systèmes:"#ff6b35", Société:"#22c55e" };
+  document.getElementById("domainBars").innerHTML = Object.keys(s).map(k => `
+    <div class="prog-row">
+      <div class="prog-head"><span>${k}</span><span style="color:${colors[k]}">${s[k]} / 100 Tek</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100,s[k])}%;background:${colors[k]}"></div></div>
+    </div>`).join("");
+
+  renderRadar(s);
+
+  document.getElementById("modulesGrid").innerHTML = MODULES.map(m => `
+    <div class="comp-card" onclick="openModule('${m.file}','${m.name.replace(/'/g,"\\'")}','${m.domain}')">
+      ${m.img ? `<img src="${m.img}" alt="${m.name}" class="comp-img">` : `<div class="comp-fallback">${m.name}</div>`}
+      <div class="comp-body">
+        <div class="comp-top">
+          <div class="comp-name">${m.name}</div>
+          <span class="comp-badge">${m.count} Q</span>
+        </div>
+        <div class="comp-desc">${m.desc}</div>
+        <div class="comp-foot"><span>${m.domain}</span><span>Ouvrir →</span></div>
+      </div>
+    </div>`).join("");
+}
+
+function renderRadar(scores) {
+  const svg = document.getElementById("radarSvg");
+  const keys = Object.keys(scores);
+  const cx = 140, cy = 110, r = 74;
+  let html = "";
+  [0.25, 0.5, 0.75, 1].forEach(k => {
+    const pts = keys.map((_, i) => {
+      const a = (Math.PI * 2 * i / keys.length) - Math.PI / 2;
+      return `${cx + r*k*Math.cos(a)},${cy + r*k*Math.sin(a)}`;
+    }).join(" ");
+    html += `<polygon points="${pts}" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="1"/>`;
+  });
+  const dataPts = keys.map((k, i) => {
+    const a = (Math.PI * 2 * i / keys.length) - Math.PI / 2;
+    const val = Math.min(100, scores[k]) / 100;
+    return `${cx + r*val*Math.cos(a)},${cy + r*val*Math.sin(a)}`;
+  }).join(" ");
+  html += `<polygon points="${dataPts}" fill="rgba(0,245,212,0.25)" stroke="#00f5d4" stroke-width="2.5"/>`;
+  keys.forEach((k, i) => {
+    const a = (Math.PI * 2 * i / keys.length) - Math.PI / 2;
+    const lx = cx + (r + 22) * Math.cos(a), ly = cy + (r + 16) * Math.sin(a);
+    html += `<text x="${lx}" y="${ly}" fill="currentColor" font-size="11" font-weight="700" text-anchor="middle">${k}</text>`;
+  });
+  svg.innerHTML = html;
+}
+
+function loadAdaptive(idx) {
+  adIdx = idx;
+  window.__csvValid = false;
+  clearFocusAlert();
+  const ch = ADAPTIVE_CHALLENGES[idx];
+  document.getElementById("adDomain").textContent = ch.domain;
+  document.getElementById("adLevel").textContent = ch.level;
+  document.getElementById("adType").textContent = ch.type;
+  document.getElementById("adProgress").textContent = `Épreuve ${idx + 1} / ${ADAPTIVE_CHALLENGES.length}`;
+  document.getElementById("adTitle").textContent = ch.title;
+  document.getElementById("adPrompt").innerHTML = ch.prompt;
+  document.getElementById("adInteractive").innerHTML = ch.render();
+  document.getElementById("adFb").className = "fb";
+}
+
+function validateAdaptive() {
+  if (!currentUser) return;
+  if (!Array.isArray(currentUser.adaptiveSolved)) currentUser.adaptiveSolved = [];
+  const ch = ADAPTIVE_CHALLENGES[adIdx];
+  const fb = document.getElementById("adFb");
+  if (ch.hasAnswer && !ch.hasAnswer()) {
+    fb.className = "fb ko";
+    fb.innerHTML = "⚠️ <strong>Réponse obligatoire :</strong> saisissez ou sélectionnez une réponse avant de valider.";
+    return;
+  }
+  const btn = document.getElementById("adValBtn");
+  if (btn) btn.disabled = true;
+
+  if (ch.check()) {
+    if (focusPenalized) {
+      fb.className = "fb ok";
+      fb.innerHTML = `✅ <strong>Bonne réponse</strong>, mais <strong>0 TEK accordé</strong> (sortie de fenêtre détectée). ${ch.exp}`;
+    } else {
+      if (!currentUser.adaptiveSolved.includes(ch.id)) {
+        currentUser.adaptiveSolved.push(ch.id);
+        currentUser.scores.Systèmes = (currentUser.scores.Systèmes || 0) + 1;
+        saveUserProgress();
+        const total = Object.values(currentUser.scores).reduce((a,b) => a + b, 0);
+        document.getElementById("navScore").textContent = `${total} Tek`;
+      }
+      fb.className = "fb ok";
+      fb.innerHTML = `✅ <strong>Bravo ! (+1 TEK)</strong> ${ch.exp}`;
+    }
+  } else {
+    fb.className = "fb ko";
+    fb.innerHTML = `❌ <strong>Mauvaise réponse (0 TEK).</strong> ${ch.exp}`;
+  }
+  setTimeout(() => {
+    if (btn) btn.disabled = false;
+    if (document.getElementById("viewAdaptive").style.display === "block") nextAdaptive();
+  }, 1300);
+}
+
+function nextAdaptive() { loadAdaptive((adIdx + 1) % ADAPTIVE_CHALLENGES.length); }
+window.updateHtmlPreview = function() {
+  const ed = document.getElementById("htmlEd"); const prev = document.getElementById("htmlPrev");
+  if (ed && prev) prev.innerHTML = ed.value;
+};
+window.downloadSampleCsv = function() {
+  const csv = "Heure,Temp_C,Humidite_pct\n08:00,21,55\n12:00,999,50\n16:00,23,52\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  a.download = "capteur_serre.csv"; a.click();
+};
+window.readUploadedCsv = function(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const txt = e.target.result;
+    const ok = txt.includes("12:00,22,50") || (txt.includes("22") && !txt.includes("999"));
+    window.__csvValid = ok;
+    document.getElementById("csvPreview").textContent = ok ? `Fichier « ${file.name} » lu : correction détectée ✓` : `Fichier « ${file.name} » lu : 999 encore présent.`;
+  };
+  reader.readAsText(file);
+};
+document.getElementById("loginPin").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+showView("login");
+</script>
+</body>
+</html>

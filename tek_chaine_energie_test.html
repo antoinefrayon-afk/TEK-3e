@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tek — Spécial Chaîne d'énergie (20 questions • 3ème / DNB)</title>
+<style>
+  :root {
+    --pix-purple: #6c4ce4;
+    --pix-purple-dark: #5535cc;
+    --pix-lavender: #f3f1fc;
+    --pix-border: #e0dcf4;
+    --pix-yellow-bg: #fff9db;
+    --pix-text: #1e293b;
+    --pix-muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f6f7fb;
+    color: var(--pix-text);
+    padding: 16px;
+  }
+  .tek-shell { max-width: 1080px; margin: 0 auto; }
+
+  .tek-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; background: #fff; padding: 10px 16px;
+    border-radius: 12px; border: 1px solid var(--pix-border);
+    box-shadow: 0 2px 6px rgba(30,41,59,0.04);
+  }
+  .tek-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--pix-purple); }
+  .tek-brand span.badge {
+    background: var(--pix-lavender); color: var(--pix-purple); font-size: 0.75rem;
+    padding: 3px 8px; border-radius: 999px; font-weight: 700;
+  }
+  .tek-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-select {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+    font-size: 0.9rem; background: #fff; color: var(--pix-text); max-width: 360px;
+  }
+  .tek-score {
+    font-weight: 700; font-size: 0.9rem; background: var(--pix-lavender);
+    color: var(--pix-purple); padding: 6px 12px; border-radius: 8px;
+  }
+
+  .focus-banner {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--pix-yellow-bg);
+    border: 1px solid #f5d061; border-radius: 8px 8px 0 0; padding: 6px 14px;
+    font-size: 0.85rem; font-weight: 600; color: #5c4300; margin-left: 12px;
+  }
+  .focus-icon {
+    background: #f5b700; color: #fff; width: 22px; height: 22px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+
+  .pix-card {
+    background: #fff; border-radius: 14px; border: 1px solid var(--pix-border);
+    box-shadow: 0 6px 24px rgba(108, 76, 228, 0.08); padding: 22px 26px;
+  }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
+  .pill.palier { background: #fef3c7; color: #92400e; }
+  .pill.type { background: #f3e8ff; color: #6b21a8; }
+  .question-text { font-size: 1.04rem; line-height: 1.55; margin: 0 0 16px 0; }
+
+  /* Schéma Chaîne d'énergie */
+  .chain-diagram {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 18px 14px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .chain-title {
+    font-size: 0.78rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #92400e;
+  }
+  .chain-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .c-io {
+    background: #fff;
+    border: 1.5px dashed #92400e;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #78350f;
+    text-align: center;
+    max-width: 150px;
+  }
+  .c-box {
+    background: #fef3c7;
+    border: 2px solid #d97706;
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-width: 130px;
+    text-align: center;
+  }
+  .c-fn {
+    font-weight: 800;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: #92400e;
+    margin-bottom: 4px;
+  }
+  .c-comp {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  .c-hole {
+    display: inline-block;
+    background: #3b82f6;
+    color: #fff;
+    font-weight: 800;
+    padding: 2px 12px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+  }
+  .c-arrow {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #b45309;
+  }
+
+  .answer-band { background: var(--pix-lavender); border-radius: 10px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .ans-hint { font-size: 0.88rem; color: #475569; margin: 0 0 6px 0; font-weight: 600; }
+  .opt-list { display: flex; flex-direction: column; gap: 9px; }
+  .opt-item { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.96rem; padding: 4px 6px; border-radius: 6px; }
+  .opt-item:hover { background: rgba(108,76,228,0.06); }
+  .opt-item input { width: 17px; height: 17px; accent-color: var(--pix-purple); cursor: pointer; }
+  .ans-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ans-row label { font-weight: 700; min-width: 160px; }
+  .ans-select, .ans-input {
+    padding: 7px 12px; font-size: 0.95rem; font-weight: 600; border: 1.5px solid #94a3b8;
+    border-radius: 6px; background: #fff; min-width: 220px;
+  }
+  .ans-select:focus, .ans-input:focus { outline: none; border-color: var(--pix-purple); box-shadow: 0 0 0 3px rgba(108,76,228,0.15); }
+
+  .pix-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn-skip {
+    background: #fff; color: var(--pix-purple); border: 1.5px solid var(--pix-purple);
+    border-radius: 999px; padding: 9px 20px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .btn-skip:hover { background: var(--pix-lavender); }
+  .btn-validate {
+    background: var(--pix-purple); color: #fff; border: none; border-radius: 999px;
+    padding: 9px 24px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(108, 76, 228, 0.25);
+  }
+  .btn-validate:hover { background: var(--pix-purple-dark); }
+
+  .feedback-box { margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.92rem; line-height: 1.45; display: none; }
+  .feedback-box.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  .feedback-box.ko { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">
+      ⚡ Tek <span class="badge">Spécial Chaîne d'énergie • 20 questions • 3ème / DNB</span>
+    </div>
+    <div class="tek-controls">
+      <select id="qSelect" class="tek-select" aria-label="Choisir une question"></select>
+      <div class="tek-score" id="scoreBadge">Réussis : 0 / 20</div>
+    </div>
+  </div>
+
+  <div class="focus-banner">
+    <span class="focus-icon">?</span>
+    <span>Mode focus. Analysez la chaîne d'énergie puis validez votre réponse.</span>
+  </div>
+
+  <div class="pix-card">
+    <div class="meta-row">
+      <span class="pill palier" id="palierPill">Palier 1</span>
+      <span class="pill type" id="typePill">QCU</span>
+    </div>
+    <p class="question-text" id="questionText"></p>
+
+    <div class="chain-diagram" id="diagramArea" style="display:none;"></div>
+    <div class="answer-band" id="answerBand"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+
+    <div class="pix-footer">
+      <button class="btn-skip" id="skipBtn" type="button">Je passe</button>
+      <button class="btn-validate" id="validateBtn" type="button">Je valide →</button>
+        <button class="btn-validate" id="nextBtn" type="button" style="display:none;">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function energyDiagram(inTxt, b1Fn, b1Comp, b2Fn, b2Comp, b3Fn, b3Comp, b4Fn, b4Comp, outTxt, title="Chaîne d'énergie") {
+  const hole = (t) => (typeof t === "string" && t.startsWith("#")) ? `<span class="c-hole">${t.slice(1)}</span>` : t;
+  return `
+    <div class="chain-title">${title}</div>
+    <div class="chain-row">
+      <div class="c-io">${inTxt}</div>
+      <div class="c-arrow">→</div>
+      <div class="c-box"><div class="c-fn">${hole(b1Fn)}</div><div class="c-comp">${hole(b1Comp)}</div></div>
+      <div class="c-arrow">→</div>
+      <div class="c-box"><div class="c-fn">${hole(b2Fn)}</div><div class="c-comp">${hole(b2Comp)}</div></div>
+      <div class="c-arrow">→</div>
+      <div class="c-box"><div class="c-fn">${hole(b3Fn)}</div><div class="c-comp">${hole(b3Comp)}</div></div>
+      <div class="c-arrow">→</div>
+      <div class="c-box"><div class="c-fn">${hole(b4Fn)}</div><div class="c-comp">${hole(b4Comp)}</div></div>
+      <div class="c-arrow">→</div>
+      <div class="c-io">${outTxt}</div>
+    </div>`;
+}
+
+const QUESTIONS = [
+  // PALIER 1 : Les 4 fonctions génériques (1-5)
+  {
+    id: 1, palier: "Palier 1 • Fonctions de base", type: "LISTES",
+    title: "1. Les 4 blocs de la chaîne d'énergie",
+    prompt: "Replacez dans l'ordre les <strong>4 fonctions génériques</strong> de la chaîne d'énergie (cases <strong>1, 2, 3, 4</strong>).",
+    diagram: () => energyDiagram("Énergie d'entrée", "#1", "Batterie / Prise", "#2", "Relais / Variateur", "#3", "Moteur / Résistance", "#4", "Engrenages / Courroie", "Action utile"),
+    fields: [
+      { label:"1 :", opts:["ALIMENTER","DISTRIBUER","CONVERTIR","TRANSMETTRE"], ans:"ALIMENTER" },
+      { label:"2 :", opts:["ALIMENTER","DISTRIBUER","CONVERTIR","TRANSMETTRE"], ans:"DISTRIBUER" },
+      { label:"3 :", opts:["ALIMENTER","DISTRIBUER","CONVERTIR","TRANSMETTRE"], ans:"CONVERTIR" },
+      { label:"4 :", opts:["ALIMENTER","DISTRIBUER","CONVERTIR","TRANSMETTRE"], ans:"TRANSMETTRE" }
+    ],
+    exp: "L'ordre immuable de la chaîne d'énergie est : ALIMENTER → DISTRIBUER → CONVERTIR → TRANSMETTRE."
+  },
+  {
+    id: 2, palier: "Palier 1 • Fonctions de base", type: "QCU",
+    title: "2. Rôle de la fonction ALIMENTER",
+    prompt: "Quel est le rôle de la fonction <strong>ALIMENTER</strong> ?",
+    diagram: null,
+    opts: [
+      "Fournir au système l'énergie nécessaire à son fonctionnement",
+      "Mesurer la tension électrique présente aux bornes du moteur",
+      "Transmettre le mouvement mécanique jusqu'aux roues motrices",
+      "Exécuter les instructions du programme enregistré en mémoire"
+    ],
+    ans: [0], exp: "Alimenter fournit et/ou stocke l'énergie d'entrée (prise secteur, batterie, pile, panneau solaire)."
+  },
+  {
+    id: 3, palier: "Palier 1 • Fonctions de base", type: "QCU",
+    title: "3. Rôle de la fonction DISTRIBUER",
+    prompt: "Quel est le rôle de la fonction <strong>DISTRIBUER</strong> ?",
+    diagram: null,
+    opts: [
+      "Autoriser, couper ou moduler le passage de l'énergie selon l'ordre reçu",
+      "Transformer directement l'énergie électrique en chaleur par effet Joule",
+      "Stocker l'énergie chimique dans une batterie rechargeable au lithium",
+      "Réduire mécaniquement la vitesse de rotation grâce à des engrenages"
+    ],
+    ans: [0], exp: "Le pré-actionneur (relais, transistor, variateur) distribue l'énergie sur ordre de la chaîne d'information."
+  },
+  {
+    id: 4, palier: "Palier 1 • Fonctions de base", type: "QCU",
+    title: "4. Rôle de la fonction CONVERTIR",
+    prompt: "Quel est le rôle de la fonction <strong>CONVERTIR</strong> ?",
+    diagram: null,
+    opts: [
+      "Changer l'énergie reçue en une autre forme d'énergie utile au système",
+      "Transporter l'électricité dans les câbles entre la prise et l'appareil",
+      "Afficher un message d'alerte ou une mesure sur un écran numérique",
+      "Connecter l'objet technique au réseau local par liaison sans fil Wi-Fi"
+    ],
+    ans: [0], exp: "L'actionneur (moteur, lampe, résistance, vérin) convertit l'énergie pour produire l'effet souhaité."
+  },
+  {
+    id: 5, palier: "Palier 1 • Fonctions de base", type: "QCU",
+    title: "5. Rôle de la fonction TRANSMETTRE",
+    prompt: "Quel est le rôle de la fonction <strong>TRANSMETTRE</strong> ?",
+    diagram: null,
+    opts: [
+      "Envoyer des données numériques vers un smartphone via Bluetooth",
+      "Transférer et adapter le mouvement mécanique jusqu'à l'effecteur",
+      "Recharger la batterie principale lorsque la tension devient faible",
+      "Détecter la présence d'un obstacle devant le robot grâce à un capteur"
+    ],
+    ans: [1], exp: "Les organes mécaniques (engrenages, courroie, poulie, vis-écrou) transmettent le mouvement."
+  },
+
+  // PALIER 2 : Composants d'objets réels (6-10)
+  {
+    id: 6, palier: "Palier 2 • Composants réels", type: "LISTES",
+    title: "6. Robot mobile",
+    prompt: "Complétez les 4 composants d'un robot mobile dans les cases <strong>1, 2, 3, 4</strong>.",
+    diagram: () => energyDiagram("Énergie électrique", "ALIMENTER", "#1", "DISTRIBUER", "#2", "CONVERTIR", "#3", "TRANSMETTRE", "#4", "Déplacement"),
+    fields: [
+      { label:"1 (Alimenter) :", opts:["Batterie LiPo","Pont en H / Variateur","Moteur à courant continu","Engrenages + Roues"], ans:"Batterie LiPo" },
+      { label:"2 (Distribuer) :", opts:["Batterie LiPo","Pont en H / Variateur","Moteur à courant continu","Engrenages + Roues"], ans:"Pont en H / Variateur" },
+      { label:"3 (Convertir) :", opts:["Batterie LiPo","Pont en H / Variateur","Moteur à courant continu","Engrenages + Roues"], ans:"Moteur à courant continu" },
+      { label:"4 (Transmettre) :", opts:["Batterie LiPo","Pont en H / Variateur","Moteur à courant continu","Engrenages + Roues"], ans:"Engrenages + Roues" }
+    ],
+    exp: "Batterie (Alimenter) → Pont en H (Distribuer) → Moteur (Convertir) → Engrenages/Roues (Transmettre)."
+  },
+  {
+    id: 7, palier: "Palier 2 • Composants réels", type: "LISTES",
+    title: "7. Trottinette électrique",
+    prompt: "Associez les éléments de la trottinette électrique aux 4 fonctions.",
+    diagram: () => energyDiagram("Énergie électrique", "ALIMENTER", "#1", "DISTRIBUER", "#2", "CONVERTIR", "#3", "TRANSMETTRE", "#4", "Avancer"),
+    fields: [
+      { label:"1 :", opts:["Batterie 36 V","Contrôleur de puissance","Moteur brushless","Courroie / Axe roue"], ans:"Batterie 36 V" },
+      { label:"2 :", opts:["Batterie 36 V","Contrôleur de puissance","Moteur brushless","Courroie / Axe roue"], ans:"Contrôleur de puissance" },
+      { label:"3 :", opts:["Batterie 36 V","Contrôleur de puissance","Moteur brushless","Courroie / Axe roue"], ans:"Moteur brushless" },
+      { label:"4 :", opts:["Batterie 36 V","Contrôleur de puissance","Moteur brushless","Courroie / Axe roue"], ans:"Courroie / Axe roue" }
+    ],
+    exp: "Batterie 36 V → Contrôleur → Moteur brushless → Courroie / Axe roue."
+  },
+  {
+    id: 8, palier: "Palier 2 • Composants réels", type: "QCU",
+    title: "8. Portail coulissant",
+    prompt: "Sur un portail coulissant motorisé, quel mécanisme réalise la fonction <strong>TRANSMETTRE</strong> ?",
+    diagram: null,
+    opts: ["Le panneau solaire", "Le système pignon-crémaillère", "Le gyrophare", "La cellule infrarouge"],
+    ans: [1], exp: "Le pignon entraîné par le moteur s'engrène sur la crémaillère fixée au portail pour le déplacer."
+  },
+  {
+    id: 9, palier: "Palier 2 • Composants réels", type: "QCU",
+    title: "9. Sèche-cheveux",
+    prompt: "Dans un sèche-cheveux, quel composant réalise la fonction <strong>CONVERTIR</strong> l'énergie électrique en énergie thermique ?",
+    diagram: null,
+    opts: ["L'interrupteur", "La résistance chauffante", "Le cordon d'alimentation", "L'hélice du ventilateur"],
+    ans: [1], exp: "La résistance chauffante produit de la chaleur par effet Joule."
+  },
+  {
+    id: 10, palier: "Palier 2 • Composants réels", type: "LISTES",
+    title: "10. Barrière pneumatique",
+    prompt: "Complétez la chaîne d'énergie d'une barrière actionnée par air comprimé.",
+    diagram: () => energyDiagram("Air comprimé", "ALIMENTER", "#1", "DISTRIBUER", "#2", "CONVERTIR", "#3", "TRANSMETTRE", "#4", "Lever la barrière"),
+    fields: [
+      { label:"1 :", opts:["Compresseur + Réservoir","Distributeur pneumatique","Vérin","Bielle / Bras"], ans:"Compresseur + Réservoir" },
+      { label:"2 :", opts:["Compresseur + Réservoir","Distributeur pneumatique","Vérin","Bielle / Bras"], ans:"Distributeur pneumatique" },
+      { label:"3 :", opts:["Compresseur + Réservoir","Distributeur pneumatique","Vérin","Bielle / Bras"], ans:"Vérin" },
+      { label:"4 :", opts:["Compresseur + Réservoir","Distributeur pneumatique","Vérin","Bielle / Bras"], ans:"Bielle / Bras" }
+    ],
+    exp: "Compresseur (Alimenter) → Distributeur (Distribuer) → Vérin (Convertir) → Bielle/Bras (Transmettre)."
+  },
+
+  // PALIER 3 : Conversions, rendement & pertes (11-15)
+  {
+    id: 11, palier: "Palier 3 • Conversions & Rendement", type: "QCU",
+    title: "11. Conversion d'un moteur électrique",
+    prompt: "Un moteur électrique convertit l'énergie électrique principalement en...",
+    diagram: null,
+    opts: ["Énergie chimique", "Énergie mécanique", "Énergie lumineuse", "Énergie nucléaire"],
+    ans: [1], exp: "Un moteur produit un mouvement de rotation : c'est de l'énergie mécanique."
+  },
+  {
+    id: 12, palier: "Palier 3 • Conversions & Rendement", type: "QCU",
+    title: "12. Panneau photovoltaïque",
+    prompt: "Un panneau photovoltaïque convertit l'énergie lumineuse (solaire) en...",
+    diagram: null,
+    opts: ["Énergie mécanique", "Énergie électrique", "Énergie chimique", "Énergie hydraulique"],
+    ans: [1], exp: "Les cellules photovoltaïques produisent directement du courant électrique continu."
+  },
+  {
+    id: 13, palier: "Palier 3 • Conversions & Rendement", type: "QCU",
+    title: "13. Stockage dans une batterie",
+    prompt: "Sous quelle forme une batterie stocke-t-elle l'énergie ?",
+    diagram: null,
+    opts: ["Énergie mécanique", "Énergie chimique", "Énergie lumineuse", "Énergie éolienne"],
+    ans: [1], exp: "Les accumulateurs stockent l'énergie sous forme chimique grâce aux réactions entre électrodes."
+  },
+  {
+    id: 14, palier: "Palier 3 • Conversions & Rendement", type: "TEXTE",
+    title: "14. Calcul de rendement (DNB)",
+    prompt: "Un moteur reçoit <code>200 W</code> de puissance électrique et restitue <code>160 W</code> de puissance mécanique. Quel est son rendement (en <strong>%</strong>) ?",
+    diagram: null,
+    ans: ["80", "80%"], exp: "Rendement = Puissance utile / Puissance absorbée = 160 / 200 = 0,80 soit 80 %."
+  },
+  {
+    id: 15, palier: "Palier 3 • Conversions & Rendement", type: "QCU",
+    title: "15. Pertes d'énergie",
+    prompt: "Lors d'une conversion ou d'une transmission mécanique, sous quelle forme principale une partie de l'énergie est-elle perdue ?",
+    diagram: null,
+    opts: [
+      "Énergie lumineuse (rayonnement visible)",
+      "Énergie thermique (chaleur due aux frottements)",
+      "Énergie chimique (stockée dans les câbles)",
+      "Énergie nucléaire (dans le rotor du moteur)"
+    ],
+    ans: [1], exp: "Les frottements et l'échauffement électrique dissipent toujours une partie de l'énergie en chaleur (thermique)."
+  },
+
+  // PALIER 4 : Calculs & Sujets DNB (16-20)
+  {
+    id: 16, palier: "Palier 4 • Calculs & Sujets DNB", type: "TEXTE",
+    title: "16. Énergie consommée (E = P × t)",
+    prompt: "Une lampe LED de puissance <code>10 W</code> reste allumée pendant <code>5 heures</code>. Quelle énergie (en <strong>Wh</strong>) consomme-t-elle ?",
+    diagram: null,
+    ans: ["50"], exp: "E = P × t = 10 W × 5 h = 50 Wh."
+  },
+  {
+    id: 17, palier: "Palier 4 • Calculs & Sujets DNB", type: "QCU",
+    title: "17. Engrenages et vitesse (DNB)",
+    prompt: "Un pignon moteur de <strong>10 dents</strong> entraîne une roue de <strong>30 dents</strong>. Comment tourne la roue de 30 dents ?",
+    diagram: null,
+    opts: [
+      "Elle tourne 3 fois plus vite que le pignon moteur",
+      "Elle tourne 3 fois moins vite que le pignon moteur",
+      "Elle tourne exactement à la même vitesse que le pignon",
+      "Elle reste immobile car les dents sont différentes"
+    ],
+    ans: [1], exp: "Rapport de réduction = 10 / 30 = 1/3 : la grande roue tourne 3 fois moins vite, mais avec plus de force (couple)."
+  },
+  {
+    id: 18, palier: "Palier 4 • Calculs & Sujets DNB", type: "LISTES",
+    title: "18. Chaîne d'une éolienne (DNB)",
+    prompt: "Replacez les éléments d'une éolienne produisant de l'électricité.",
+    diagram: () => energyDiagram("Vent", "CAPTER", "#1", "ADAPTER", "#2", "CONVERTIR", "#3", "DISTRIBUER", "#4", "Réseau électrique"),
+    fields: [
+      { label:"1 (Capter le vent) :", opts:["Pales + Rotor","Multiplicateur de vitesse","Alternateur (Génératrice)","Transformateur"], ans:"Pales + Rotor" },
+      { label:"2 (Adapter la vitesse) :", opts:["Pales + Rotor","Multiplicateur de vitesse","Alternateur (Génératrice)","Transformateur"], ans:"Multiplicateur de vitesse" },
+      { label:"3 (Convertir en électricité) :", opts:["Pales + Rotor","Multiplicateur de vitesse","Alternateur (Génératrice)","Transformateur"], ans:"Alternateur (Génératrice)" },
+      { label:"4 (Adapter au réseau) :", opts:["Pales + Rotor","Multiplicateur de vitesse","Alternateur (Génératrice)","Transformateur"], ans:"Transformateur" }
+    ],
+    exp: "Pales/Rotor → Multiplicateur → Alternateur (mécanique → électrique) → Transformateur."
+  },
+  {
+    id: 19, palier: "Palier 4 • Calculs & Sujets DNB", type: "QCM",
+    title: "19. Lampe dynamo (DNB)",
+    prompt: "On tourne la manivelle d'une lampe dynamo pour allumer une LED. Cochez les <strong>2 affirmations vraies</strong>.",
+    diagram: null,
+    opts: [
+      "La dynamo convertit l'énergie mécanique en énergie électrique.",
+      "La LED convertit l'énergie électrique en énergie lumineuse.",
+      "La manivelle convertit directement la force en rayonnement lumineux.",
+      "La lampe fonctionne grâce à l'énergie chimique sans aucun mouvement."
+    ],
+    ans: [0, 1], exp: "1re conversion : mécanique → électrique (dynamo) ; 2e conversion : électrique → lumineuse (LED)."
+  },
+  {
+    id: 20, palier: "Palier 4 • Calculs & Sujets DNB", type: "LISTES",
+    title: "20. Mission finale DNB : Ascenseur",
+    prompt: "Complétez les <strong>4 cases bleues</strong> de la chaîne d'énergie d'un ascenseur.",
+    diagram: () => energyDiagram("Énergie électrique", "ALIMENTER", "#1", "DISTRIBUER", "#2", "CONVERTIR", "#3", "TRANSMETTRE", "#4", "Monter la cabine"),
+    fields: [
+      { label:"1 :", opts:["Réseau 230 V / 400 V","Variateur de fréquence","Moteur asynchrone","Câbles et poulies"], ans:"Réseau 230 V / 400 V" },
+      { label:"2 :", opts:["Réseau 230 V / 400 V","Variateur de fréquence","Moteur asynchrone","Câbles et poulies"], ans:"Variateur de fréquence" },
+      { label:"3 :", opts:["Réseau 230 V / 400 V","Variateur de fréquence","Moteur asynchrone","Câbles et poulies"], ans:"Moteur asynchrone" },
+      { label:"4 :", opts:["Réseau 230 V / 400 V","Variateur de fréquence","Moteur asynchrone","Câbles et poulies"], ans:"Câbles et poulies" }
+    ],
+    exp: "Réseau (Alimenter) → Variateur (Distribuer) → Moteur (Convertir) → Câbles et poulies (Transmettre)."
+  }
+];
+
+function seededRand(seed) {
+  let t = seed + 0x6D2B79F5;
+  return function() {
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffleOptions() {
+  QUESTIONS.forEach(q => {
+    const rng = seededRand(q.id * 7919 + 29);
+    if (q.opts && Array.isArray(q.ans)) {
+      const paired = q.opts.map((txt, idx) => ({ txt, ok: q.ans.includes(idx) }));
+      for (let i = paired.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [paired[i], paired[j]] = [paired[j], paired[i]];
+      }
+      q.opts = paired.map(p => p.txt);
+      q.ans = paired.map((p, idx) => p.ok ? idx : -1).filter(idx => idx !== -1);
+    }
+    if (q.fields) {
+      q.fields.forEach((f, fi) => {
+        if (!f.opts) return;
+        const r2 = seededRand(q.id * 1013 + fi * 317 + 11);
+        const arr = [...f.opts];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(r2() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        f.opts = arr;
+      });
+    }
+  });
+}
+shuffleOptions();
+
+let currentIdx = 0;
+let solvedSet = new Set();
+const $ = (id) => document.getElementById(id);
+
+function initSelect() {
+  const sel = $("qSelect");
+  sel.innerHTML = "";
+  QUESTIONS.forEach((q, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = (solvedSet.has(q.id) ? "✅ " : "") + q.title;
+    sel.appendChild(opt);
+  });
+  sel.value = currentIdx;
+}
+
+function loadQuestion(idx) {
+  if ($("validateBtn")) $("validateBtn").style.display = "inline-block";
+  if ($("nextBtn")) $("nextBtn").style.display = "none";
+  currentIdx = idx;
+  const q = QUESTIONS[idx];
+  $("palierPill").textContent = q.palier;
+  $("typePill").textContent = q.type;
+  $("questionText").innerHTML = q.prompt;
+
+  if (q.diagram) {
+    $("diagramArea").style.display = "flex";
+    $("diagramArea").innerHTML = q.diagram();
+  } else {
+    $("diagramArea").style.display = "none";
+    $("diagramArea").innerHTML = "";
+  }
+
+  const band = $("answerBand");
+  band.innerHTML = "";
+  if (q.type === "TEXTE") {
+    band.innerHTML = `
+      <div class="ans-row">
+        <label for="txtAns">Votre réponse :</label>
+        <input id="txtAns" class="ans-input" type="text" placeholder="Saisir..." autocomplete="off">
+      </div>`;
+    $("txtAns").addEventListener("keydown", (e) => { if (e.key === "Enter") validate(); });
+  } else if (q.type === "LISTES") {
+    q.fields.forEach((f, i) => {
+      const row = document.createElement("div");
+      row.className = "ans-row";
+      row.innerHTML = `<label for="fld-${i}">${f.label}</label>`;
+      const sel = document.createElement("select");
+      sel.id = `fld-${i}`; sel.className = "ans-select";
+      const def = document.createElement("option"); def.value=""; def.textContent="- Sélectionner -";
+      sel.appendChild(def);
+      f.opts.forEach(o => {
+        const op = document.createElement("option"); op.value=o; op.textContent=o;
+        sel.appendChild(op);
+      });
+      row.appendChild(sel);
+      band.appendChild(row);
+    });
+  } else {
+    const isMulti = q.type === "QCM";
+    band.innerHTML = `<p class="ans-hint">${isMulti ? "Sélectionnez plusieurs réponses." : "Sélectionnez une seule réponse."}</p><div class="opt-list" id="optList"></div>`;
+    const list = $("optList");
+    q.opts.forEach((opt, i) => {
+      const lbl = document.createElement("label");
+      lbl.className = "opt-item";
+      lbl.innerHTML = `<input type="${isMulti ? 'checkbox' : 'radio'}" name="pixOpt" value="${i}"> <span>${opt}</span>`;
+      list.appendChild(lbl);
+    });
+  }
+
+  $("feedbackBox").className = "feedback-box";
+  $("feedbackBox").innerHTML = "";
+  initSelect();
+}
+
+function validate() {
+  const q = QUESTIONS[currentIdx];
+  const fb = $("feedbackBox");
+  let isOk = false;
+
+  if (q.type === "TEXTE") {
+    const val = ($("txtAns")?.value || "").trim().replace(/\s+/g, "");
+    if (!val) { fb.className = "feedback-box ko"; fb.textContent = "Saisissez une réponse."; return; }
+    isOk = q.ans.some(a => a.toLowerCase() === val.toLowerCase());
+  } else if (q.type === "LISTES") {
+    let allFilled = true;
+    isOk = true;
+    q.fields.forEach((f, i) => {
+      const v = $(`fld-${i}`).value;
+      if (!v) allFilled = false;
+      if (v !== f.ans) isOk = false;
+    });
+    if (!allFilled) { fb.className = "feedback-box ko"; fb.textContent = "Complétez toutes les listes avant de valider."; return; }
+  } else {
+    const checked = Array.from(document.querySelectorAll('input[name="pixOpt"]:checked')).map(el => parseInt(el.value, 10));
+    if (checked.length === 0) { fb.className = "feedback-box ko"; fb.textContent = "Sélectionnez au moins une réponse."; return; }
+    isOk = checked.length === q.ans.length && checked.every((v, i) => v === q.ans[i]);
+  }
+
+  if (isOk) {
+    if (window.__tekFocusLost) {
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bonne réponse</strong>, mais <strong>0 TEK accordé</strong> (sortie de fenêtre détectée). ${q.exp} <em>(Question suivante...)</em>`;
+    } else {
+      solvedSet.add(q.id);
+      if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'TEK_POINT' }, '*');
+      $("scoreBadge").textContent = `Réussis : ${solvedSet.size} / ${QUESTIONS.length}`;
+      initSelect();
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bravo ! (+1 TEK)</strong> ${q.exp} <em>(Question suivante...)</em>`;
+    }
+    setTimeout(() => loadQuestion((currentIdx + 1) % QUESTIONS.length), 1250);
+  } else {
+    fb.className = "feedback-box ko";
+    fb.innerHTML = `❌ <strong>Mauvaise réponse (0 TEK).</strong> ${q.exp}`;
+    $("validateBtn").style.display = "none";
+    $("nextBtn").style.display = "inline-block";
+    $("nextBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+  }
+}
+
+$("validateBtn").onclick = validate;
+$("skipBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+$("qSelect").onchange = (e) => loadQuestion(parseInt(e.target.value, 10));
+
+loadQuestion(0);
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>

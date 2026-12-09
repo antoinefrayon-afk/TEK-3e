@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tek — Dépannage, Matériaux &amp; Projet (20 questions • 3ème / DNB)</title>
+<style>
+  :root {
+    --pix-purple: #6c4ce4;
+    --pix-purple-dark: #5535cc;
+    --pix-lavender: #f3f1fc;
+    --pix-border: #e0dcf4;
+    --pix-yellow-bg: #fff9db;
+    --pix-text: #1e293b;
+    --pix-muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f6f7fb;
+    color: var(--pix-text);
+    padding: 16px;
+  }
+  .tek-shell { max-width: 1060px; margin: 0 auto; }
+
+  .tek-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; background: #fff; padding: 10px 16px;
+    border-radius: 12px; border: 1px solid var(--pix-border);
+    box-shadow: 0 2px 6px rgba(30,41,59,0.04);
+  }
+  .tek-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--pix-purple); }
+  .tek-brand span.badge {
+    background: var(--pix-lavender); color: var(--pix-purple); font-size: 0.75rem;
+    padding: 3px 8px; border-radius: 999px; font-weight: 700;
+  }
+  .tek-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-select {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+    font-size: 0.9rem; background: #fff; color: var(--pix-text); max-width: 360px;
+  }
+  .tek-score {
+    font-weight: 700; font-size: 0.9rem; background: var(--pix-lavender);
+    color: var(--pix-purple); padding: 6px 12px; border-radius: 8px;
+  }
+
+  .focus-banner {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--pix-yellow-bg);
+    border: 1px solid #f5d061; border-radius: 8px 8px 0 0; padding: 6px 14px;
+    font-size: 0.85rem; font-weight: 600; color: #5c4300; margin-left: 12px;
+  }
+  .focus-icon {
+    background: #f5b700; color: #fff; width: 22px; height: 22px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+
+  .pix-card {
+    background: #fff; border-radius: 14px; border: 1px solid var(--pix-border);
+    box-shadow: 0 6px 24px rgba(108, 76, 228, 0.08); padding: 22px 26px;
+  }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
+  .pill.palier { background: #fef3c7; color: #92400e; }
+  .pill.type { background: #f3e8ff; color: #6b21a8; }
+  .question-text { font-size: 1.04rem; line-height: 1.55; margin: 0 0 16px 0; }
+
+  .gantt-box {
+    background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 18px; color: #e2e8f0; overflow-x: auto;
+  }
+  .gantt-title {
+    font-size: 0.78rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #38bdf8; margin-bottom: 10px;
+  }
+  .gantt-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .gantt-table th, .gantt-table td { border: 1px solid #334155; padding: 6px 8px; text-align: center; }
+  .gantt-table td:first-child { text-align: left; font-weight: 700; min-width: 165px; }
+  .gantt-bar { background: linear-gradient(90deg, #8b5cf6, #00f5d4); color: #070d1f; font-weight: 800; border-radius: 4px; }
+
+  .info-box {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 16px; font-size: 0.92rem; line-height: 1.5;
+  }
+  .info-box code {
+    background: #e2e8f0; padding: 2px 6px; border-radius: 5px; font-family: Consolas, monospace;
+  }
+
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    border: 1.5px solid #e2e8f0; border-radius: 10px; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s; background: #fff;
+  }
+  .option-item:hover { border-color: var(--pix-purple); background: #faf9ff; }
+  .option-item input { transform: scale(1.15); accent-color: var(--pix-purple); cursor: pointer; }
+  .option-item.selected { border-color: var(--pix-purple); background: var(--pix-lavender); }
+
+  .text-answer-box { margin-top: 8px; }
+  .text-input {
+    width: 100%; max-width: 420px; padding: 10px 14px; font-size: 1rem;
+    border: 1.5px solid #cbd5e1; border-radius: 8px; outline: none;
+  }
+  .text-input:focus { border-color: var(--pix-purple); box-shadow: 0 0 0 3px rgba(108,76,228,0.12); }
+
+  .lists-grid { display: flex; flex-direction: column; gap: 10px; }
+  .list-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc;
+  }
+  .list-row label { font-weight: 600; font-size: 0.95rem; }
+  .list-row select { padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1; min-width: 240px; }
+
+  .drag-order-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .drag-pool, .drag-slots {
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-radius: 10px;
+    border: 1.5px dashed #94a3b8; background: #f8fafc; min-height: 54px;
+  }
+  .drag-chip {
+    background: #fff; border: 1.5px solid var(--pix-purple); color: var(--pix-text);
+    padding: 7px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    cursor: grab; user-select: none;
+  }
+  .drag-slot {
+    min-width: 170px; flex: 1 1 170px; padding: 8px 10px; border-radius: 8px;
+    border: 1.5px dashed #cbd5e1; background: #fff; display: flex; flex-direction: column; gap: 4px;
+  }
+  .drag-slot-title { font-size: 0.76rem; font-weight: 800; color: var(--pix-purple); text-transform: uppercase; }
+
+  .action-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    border: none; border-radius: 9px; padding: 10px 18px; font-weight: 700; font-size: 0.95rem;
+    cursor: pointer; transition: transform 0.08s, background 0.15s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--pix-purple); color: #fff; }
+  .btn-primary:hover { background: var(--pix-purple-dark); }
+  .btn-ghost { background: #f1f5f9; color: #334155; }
+  .btn-ghost:hover { background: #e2e8f0; }
+
+  .feedback {
+    margin-top: 16px; padding: 12px 16px; border-radius: 10px; font-size: 0.94rem; display: none;
+  }
+  .feedback.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  .feedback.ko { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">
+      Tek — Dépannage, Matériaux &amp; Projet <span class="badge">Programme 3ème (BOEN) • 20 Q</span>
+    </div>
+    <div class="tek-controls">
+      <select id="qSelect" class="tek-select"></select>
+      <div class="tek-score" id="scoreBadge">Score : 0 TEK</div>
+    </div>
+  </div>
+
+  <div class="focus-banner">
+    <span class="focus-icon">T</span>
+    <span>Dépannage, Matériaux &amp; Gestion de Projet — Mode Focus Actif</span>
+  </div>
+
+  <div class="pix-card">
+    <div class="meta-row">
+      <span class="pill" id="metaTheme">Thème</span>
+      <span class="pill palier" id="metaPalier">Palier</span>
+      <span class="pill type" id="metaType">Type</span>
+    </div>
+    <p class="question-text" id="questionText"></p>
+    <div id="visualArea"></div>
+    <div id="answerArea"></div>
+
+    <div class="action-row">
+      <button class="btn btn-ghost" id="prevBtn">← Précédent</button>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" id="nextBtn">Passer</button>
+        <button class="btn btn-primary" id="validateBtn">Valider (+1 TEK)</button>
+      </div>
+    </div>
+    <div class="feedback" id="feedbackBox"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 1,
+    theme: "SFC 12 / CCRI 13 — Sollicitations mécaniques",
+    palier: "Palier 1 — Connaître",
+    type: "LISTES",
+    q: "Lors des essais mécaniques en laboratoire de Technologie, associez chaque situation concrète à la sollicitation mécanique correspondante :",
+    fields: [
+      { label: "Une planche de pont fléchit sous le poids d'un piéton au milieu", opts: ["Flexion", "Torsion", "Traction"], ans: "Flexion" },
+      { label: "Un tournevis transmet un effort de rotation pour serrer une vis", opts: ["Flexion", "Torsion", "Traction"], ans: "Torsion" },
+      { label: "Un câble d'ascenseur supporte la cabine suspendue vers le bas", opts: ["Flexion", "Torsion", "Traction"], ans: "Traction" }
+    ],
+    okMsg: "1 TEK gagné ! Flexion (flèche centrale), Torsion (rotation sur l'axe), Traction (allongement).",
+    koMsg: "0 TEK — Pont = Flexion ; Tournevis = Torsion ; Câble suspendu = Traction."
+  },
+  {
+    id: 2,
+    theme: "SFC 12 — Familles et propriétés des matériaux",
+    palier: "Palier 1 — Connaître",
+    type: "QCU",
+    q: "Pour concevoir le manche isolant d'une pince d'électricien devant résister aux chocs sans conduire le courant électrique, quelle famille de matériaux est la plus adaptée ?",
+    opts: [
+      { id: "a", text: "Un matériau polymère (plastique technique ou élastomère isolant)" },
+      { id: "b", text: "Un matériau métallique comme l'aluminium ou le cuivre pur" },
+      { id: "c", text: "Un alliage ferreux non revêtu sensible à l'oxydation humide" },
+      { id: "d", text: "Une plaque de graphite pur utilisée pour conduire l'électricité" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Les polymères sont d'excellents isolants électriques et absorbent bien les chocs.",
+    koMsg: "0 TEK — Les métaux et le graphite conduisent le courant : on utilise un polymère isolant."
+  },
+  {
+    id: 3,
+    theme: "CCRI 13 — Procédés de fabrication (3D, Laser, Usinage)",
+    palier: "Palier 2 — Appliquer",
+    type: "LISTES",
+    q: "Pour fabriquer le prototype d'un support de capteur en 3ème, associez chaque besoin de réalisation au procédé adapté :",
+    fields: [
+      { label: "Réaliser une pièce creuse en plastique PLA par ajout de couches", opts: ["Impression 3D (fabrication additive)", "Découpe laser 2D", "Usinage par enlèvement de matière"], ans: "Impression 3D (fabrication additive)" },
+      { label: "Découper avec précision un boîtier plat dans du PMMA (plexiglas) 3 mm", opts: ["Impression 3D (fabrication additive)", "Découpe laser 2D", "Usinage par enlèvement de matière"], ans: "Découpe laser 2D" },
+      { label: "Fraiser un logement précis dans un bloc d'aluminium plein", opts: ["Impression 3D (fabrication additive)", "Découpe laser 2D", "Usinage par enlèvement de matière"], ans: "Usinage par enlèvement de matière" }
+    ],
+    okMsg: "1 TEK gagné ! Ajout de matière (3D), découpe thermique 2D (laser) et enlèvement de matière (fraisage).",
+    koMsg: "0 TEK — PLA par couches = Impression 3D ; PMMA 2D = Découpe laser ; Aluminium plein = Usinage."
+  },
+  {
+    id: 4,
+    theme: "CCRI 13 — Matériaux compatibles avec la découpe laser",
+    palier: "Palier 2 — Analyser",
+    type: "QCU",
+    q: "À l'atelier, pourquoi est-il strictement interdit de découper du <strong>PVC</strong> à la découpeuse laser ?",
+    opts: [
+      { id: "a", text: "La combustion dégage du chlore gazeux toxique et corrosif pour l'humain et la machine" },
+      { id: "b", text: "Le PVC réfléchit intégralement le faisceau laser comme un miroir en verre trempé" },
+      { id: "c", text: "Le matériau devient instantanément supraconducteur au contact du faisceau" },
+      { id: "d", text: "La découpeuse laser ne fonctionne que sur des tôles d'acier d'épaisseur 50 mm" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Le PVC libère de l'acide chlorhydrique / chlore gazeux très dangereux pour la santé et les optiques.",
+    koMsg: "0 TEK — Le PVC chauffé au laser dégage des gaz chlorés toxiques et corrosifs."
+  },
+  {
+    id: 5,
+    theme: "SFC 21 — Sécurité en atelier et EPI",
+    palier: "Palier 1 — Connaître",
+    type: "QCM",
+    q: "Avant d'utiliser une perceuse à colonne ou une fraiseuse numérique en cours de Technologie, quelles règles de sécurité sont obligatoires ? (2 bonnes réponses)",
+    opts: [
+      { id: "a", text: "Porter des lunettes de protection et attacher les cheveux longs ou vêtements amples" },
+      { id: "b", text: "Brider solidement la pièce dans l'étau avant de démarrer la rotation de l'outil" },
+      { id: "c", text: "Tenir la petite pièce métallique directement à la main nue sous le foret" },
+      { id: "d", text: "Porter des gants en tissu épais pour freiner manuellement le mandrin en rotation" }
+    ],
+    ans: ["a", "b"],
+    okMsg: "1 TEK gagné ! Lunettes, cheveux attachés et bridage dans l'étau évitent projections et happements.",
+    koMsg: "0 TEK — On porte des lunettes, on attache les cheveux et on bride la pièce (jamais à la main, pas de gants près d'un outil tournant)."
+  },
+  {
+    id: 6,
+    theme: "OST 32 — Protocole de mesure électrique",
+    palier: "Palier 2 — Appliquer",
+    type: "QCU",
+    q: "Pour mesurer la <strong>tension (en Volts)</strong> aux bornes d'un moteur alimenté sur une maquette de 3ème, comment doit-on brancher le multimètre ?",
+    opts: [
+      { id: "a", text: "En dérivation (parallèle) aux bornes du moteur, sélecteur sur Voltmètre (V)" },
+      { id: "b", text: "En série dans le circuit en coupant le fil, sélecteur sur Ampèremètre (A)" },
+      { id: "c", text: "Sur le calibre Ohmmètre (Ω) alors que la batterie est toujours branchée" },
+      { id: "d", text: "En reliant directement les deux bornes de la pile avec le fil noir COM" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Un voltmètre se branche toujours en dérivation (en parallèle) aux bornes du dipôle.",
+    koMsg: "0 TEK — La tension (V) se mesure en dérivation aux bornes du composant avec le voltmètre."
+  },
+  {
+    id: 7,
+    theme: "OST 32 — Mesure de continuité et résistance",
+    palier: "Palier 2 — Appliquer",
+    type: "QCU",
+    q: "Vous soupçonnez qu'un fil d'alimentation est coupé à l'intérieur de sa gaine. Quelle précaution et quel réglage utiliser pour tester sa continuité à l'ohmmètre ?",
+    opts: [
+      { id: "a", text: "Débrancher toute source d'énergie (circuit hors tension) puis tester en mode continuité / Ω" },
+      { id: "b", text: "Laisser la batterie allumée à 12 V et placer le multimètre sur le calibre 200 Ω" },
+      { id: "c", text: "Plonger les deux pointes de touche dans de l'eau distillée pour vérifier le courant" },
+      { id: "d", text: "Mesurer uniquement la température du plastique avec une règle graduée en millimètres" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Un test de résistance ou de continuité (Ω) se fait toujours circuit hors tension.",
+    koMsg: "0 TEK — Il faut impérativement couper l'alimentation avant d'utiliser le mode continuité / ohmmètre."
+  },
+  {
+    id: 8,
+    theme: "SFC 21 — Diagnostic et protocole de dépannage",
+    palier: "Palier 3 — Maîtriser",
+    type: "DRAG_ORDER",
+    q: "Un robot suiveur de ligne ne s'allume plus du tout. Remettez dans l'ordre logique les 4 étapes du protocole de dépannage :",
+    pool: [
+      "Constater le symptôme précis (aucune LED allumée) et sécuriser l'alimentation",
+      "Formuler des hypothèses (batterie déchargée, interrupteur HS, fil coupé)",
+      "Tester chaque hypothèse méthodiquement avec un multimètre (tension, continuité)",
+      "Remplacer ou réparer l'élément défaillant puis valider le bon fonctionnement"
+    ],
+    okMsg: "1 TEK gagné ! Constat -> Hypothèses -> Tests mesurés -> Réparation et validation.",
+    koMsg: "0 TEK — Ordre logique : 1. Constater le symptôme -> 2. Émettre des hypothèses -> 3. Tester -> 4. Réparer et valider."
+  },
+  {
+    id: 9,
+    theme: "SFC 21 — Réparabilité et maintenance d'un OST",
+    palier: "Palier 2 — Analyser",
+    type: "QCU",
+    q: "Lors du démontage d'un appareil défectueux en atelier, quelle conception facilite le plus la réparation sans casser le boîtier ?",
+    opts: [
+      { id: "a", text: "Un assemblage par vis standardisées plutôt que par collage définitif ou soudure plastique" },
+      { id: "b", text: "Une batterie collée directement sous l'écran tactile avec une colle époxy permanente" },
+      { id: "c", text: "Des vis propriétaires nécessitant un outil exclusif introuvable dans le commerce" },
+      { id: "d", text: "L'absence totale de documentation technique et de référence sur les composants" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Les assemblages vissés démontables (et vis standards) augmentent fortement l'indice de réparabilité.",
+    koMsg: "0 TEK — Des vis standards démontables permettent d'ouvrir et réparer sans détériorer l'objet."
+  },
+  {
+    id: 10,
+    theme: "CCRI 11 — Planification d'un projet (Diagramme de Gantt)",
+    palier: "Palier 2 — Appliquer",
+    type: "TEXTE",
+    q: "Observez le planning ci-dessous d'un projet de 3ème. Quelle est la <strong>durée totale du projet en semaines</strong> ? (Écrivez uniquement le nombre.)",
+    gantt: {
+      title: "Planning prévisionnel — Conception d'un portail automatisé",
+      weeks: ["S1", "S2", "S3", "S4", "S5", "S6"],
+      rows: [
+        { task: "1. Analyse du besoin & CdCF", span: [1, 1, 0, 0, 0, 0] },
+        { task: "2. Conception CAO & Schémas", span: [0, 1, 1, 0, 0, 0] },
+        { task: "3. Fabrication & Câblage", span: [0, 0, 0, 1, 1, 0] },
+        { task: "4. Programmation & Tests", span: [0, 0, 0, 0, 1, 1] }
+      ]
+    },
+    ans: ["6", "6 semaines", "6semaines"],
+    okMsg: "1 TEK gagné ! Les tâches s'étalent de S1 à S6 grâce au chevauchement (S2 et S5), soit 6 semaines.",
+    koMsg: "0 TEK — En lisant les colonnes S1 à S6, la dernière tâche se termine à la fin de S6 : durée totale = 6 semaines."
+  },
+  {
+    id: 11,
+    theme: "CCRI 11 — Chemin critique et tâches en parallèle",
+    palier: "Palier 2 — Analyser",
+    type: "QCU",
+    q: "Dans un diagramme de planification (Gantt), pourquoi certaines tâches peuvent-elles être réalisées en parallèle (en même temps) ?",
+    opts: [
+      { id: "a", text: "Elles ne dépendent pas du résultat l'une de l'autre et peuvent être menées par des binômes différents" },
+      { id: "b", text: "Elles ne nécessitent aucune validation ni aucun matériel dans l'atelier" },
+      { id: "c", text: "Le diagramme de Gantt interdit strictement qu'une tâche commence après une autre" },
+      { id: "d", text: "Cela permet d'ignorer les étapes de tests finaux prévues dans le cahier des charges" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Le travail en parallèle sur des tâches indépendantes réduit la durée totale du projet.",
+    koMsg: "0 TEK — On mène en parallèle des tâches indépendantes (ex. câblage et programmation) pour gagner du temps."
+  },
+  {
+    id: 12,
+    theme: "CCRI 11 — Gestion de projet et revue de projet",
+    palier: "Palier 2 — Analyser",
+    type: "QCM",
+    q: "À quoi sert une <strong>revue de projet</strong> organisée à mi-parcours entre les élèves et le professeur ? (2 bonnes réponses)",
+    opts: [
+      { id: "a", text: "Vérifier l'avancement réel par rapport au planning et identifier les blocages" },
+      { id: "b", text: "Contrôler que les choix techniques respectent le cahier des charges fonctionnel" },
+      { id: "c", text: "Supprimer toutes les contraintes de sécurité pour finir plus vite avant l'épreuve" },
+      { id: "d", text: "Remplacer définitivement les essais expérimentaux par un simple dessin à main levée" }
+    ],
+    ans: ["a", "b"],
+    okMsg: "1 TEK gagné ! La revue de projet vérifie planning, blocages et conformité au cahier des charges.",
+    koMsg: "0 TEK — La revue de projet sert à suivre l'avancement/planning et valider la conformité au cahier des charges."
+  },
+  {
+    id: 13,
+    theme: "OST 32 — Analyse d'un écart entre réel et cahier des charges",
+    palier: "Palier 2 — Analyser",
+    type: "QCU",
+    q: "Le cahier des charges d'un véhicule solaire impose une vitesse minimale de <strong>1,2 m/s</strong>. Lors du test sur <strong>6 m</strong>, le prototype met <strong>6 secondes</strong>. Que conclure ?",
+    opts: [
+      { id: "a", text: "Sa vitesse est de 1,0 m/s : le critère n'est pas validé, il faut optimiser le prototype" },
+      { id: "b", text: "Sa vitesse est de 36 m/s : le critère est largement dépassé sans aucune modification" },
+      { id: "c", text: "Sa vitesse est de 1,2 m/s : le véhicule respecte exactement la limite imposée" },
+      { id: "d", text: "Il est impossible de calculer une vitesse moyenne à partir d'une distance et d'un temps" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! v = d / t = 6 / 6 = 1,0 m/s < 1,2 m/s : le critère n'est pas atteint.",
+    koMsg: "0 TEK — v = 6 m / 6 s = 1,0 m/s, ce qui est inférieur aux 1,2 m/s exigés."
+  },
+  {
+    id: 14,
+    theme: "CCRI 21 — Validation mécanique et capteurs",
+    palier: "Palier 2 — Appliquer",
+    type: "QCU",
+    q: "Sur un pont-levis motorisé, la barrière continue parfois de forcer contre la butée haute. Quelle amélioration matérielle et logicielle corrige proprement ce défaut ?",
+    opts: [
+      { id: "a", text: "Ajouter un capteur de fin de course qui coupe le moteur dès que la position haute est atteinte" },
+      { id: "b", text: "Augmenter la tension de la batterie de 6 V à 24 V pour casser la butée mécanique" },
+      { id: "c", text: "Supprimer les engrenages du réducteur et coller l'axe moteur au tablier" },
+      { id: "d", text: "Peindre la butée en rouge afin que le moteur s'arrête visuellement tout seul" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Un capteur de fin de course informe la carte programmable pour stopper le moteur au bon moment.",
+    koMsg: "0 TEK — Un capteur de fin de course détecte la position limite et commande l'arrêt du moteur."
+  },
+  {
+    id: 15,
+    theme: "SFC 12 — Choix de matériau et masse (mobilité)",
+    palier: "Palier 2 — Analyser",
+    type: "QCU",
+    q: "Pour alléger le châssis d'un drone de prise de vue tout en gardant une bonne rigidité, quel matériau est généralement privilégié par rapport à l'acier ?",
+    opts: [
+      { id: "a", text: "Un composite en fibre de carbone ou un alliage d'aluminium léger" },
+      { id: "b", text: "Une plaque de fonte massive plus dense que l'acier ordinaire" },
+      { id: "c", text: "Du plomb laminé afin d'abaisser le centre de gravité du drone" },
+      { id: "d", text: "Du verre épais non trempé fixé par des boulons en laiton" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Les composites carbone et l'aluminium offrent un excellent rapport rigidité / masse.",
+    koMsg: "0 TEK — Pour alléger tout en restant rigide, on choisit la fibre de carbone (composite) ou l'aluminium."
+  },
+  {
+    id: 16,
+    theme: "CCRI 22 — Prototypage itératif",
+    palier: "Palier 2 — Connaître",
+    type: "QCU",
+    q: "Lorsqu'un premier prototype imprimé en 3D présente un jeu trop important au niveau d'un axe, quelle démarche d'ingénierie applique-t-on ?",
+    opts: [
+      { id: "a", text: "Modifier les cotes sur le modèle CAO puis imprimer et tester une version améliorée (itération)" },
+      { id: "b", text: "Abandonner définitivement le projet car un prototype doit toujours réussir du premier coup" },
+      { id: "c", text: "Modifier le cahier des charges en supprimant la fonction de guidage en rotation" },
+      { id: "d", text: "Remplacer le fichier CAO 3D par une photographie prise au smartphone" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Le prototypage est itératif : on mesure l'écart, on ajuste la CAO et on re-teste.",
+    koMsg: "0 TEK — On ajuste la maquette numérique (CAO) et on réalise une nouvelle itération testée."
+  },
+  {
+    id: 17,
+    theme: "OST 32 — Incertitude et répétabilité des mesures",
+    palier: "Palier 3 — Maîtriser",
+    type: "QCU",
+    q: "Pour mesurer la portée d'un capteur à ultrasons en conditions réelles, pourquoi réalise-t-on plusieurs mesures successives à la même distance ?",
+    opts: [
+      { id: "a", text: "Pour vérifier la répétabilité du capteur et calculer une valeur moyenne fiable" },
+      { id: "b", text: "Pour user volontairement le transducteur piézoélectrique avant la présentation" },
+      { id: "c", text: "Parce qu'un capteur ne renvoie jamais deux valeurs proches sur le même objet" },
+      { id: "d", text: "Pour modifier la vitesse du son dans l'air entre chaque essai de classe" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Répéter les mesures permet d'évaluer la dispersion (répétabilité) et d'obtenir une moyenne fiable.",
+    koMsg: "0 TEK — Répéter les mesures sert à vérifier la répétabilité et réduire l'impact des erreurs aléatoires."
+  },
+  {
+    id: 18,
+    theme: "SFC 21 — Diagnostic sur carte programmable",
+    palier: "Palier 3 — Maîtriser",
+    type: "QCU",
+    q: "Un élève téléverse un programme sur une carte Arduino/mBot : la LED témoin clignote bien, mais le moteur ne tourne pas. Quelle piste est la plus pertinente à vérifier en premier ?",
+    opts: [
+      { id: "a", text: "Vérifier l'alimentation de puissance des moteurs (batterie/piles) et le brochage de la sortie" },
+      { id: "b", text: "Changer la couleur du thème sombre dans l'éditeur de texte de l'ordinateur" },
+      { id: "c", text: "Formatage complet du disque dur de l'ordinateur de la salle de Technologie" },
+      { id: "d", text: "Inverser l'adresse IP du routeur du collège dans les paramètres Windows" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Une carte alimentée par USB peut exécuter le code mais manquer d'alimentation puissance pour les moteurs.",
+    koMsg: "0 TEK — Il faut contrôler l'alimentation puissance des moteurs (batterie/interrupteur) et le numéro de broche."
+  },
+  {
+    id: 19,
+    theme: "CCRI 13 — Choix d'assemblage démontable vs permanent",
+    palier: "Palier 2 — Appliquer",
+    type: "LISTES",
+    q: "Choisissez la liaison ou le mode d'assemblage le plus adapté à chaque situation technique :",
+    fields: [
+      { label: "Fixer un capot qu'il faut ouvrir régulièrement pour changer une pile", opts: ["Vis + écrou (démontable)", "Soudure à l'arc (permanent)", "Collage époxy (permanent)"], ans: "Vis + écrou (démontable)" },
+      { label: "Assembler deux poutrelles d'acier d'un portail soumis à de forts efforts", opts: ["Vis + écrou (démontable)", "Soudure à l'arc (permanent)", "Collage époxy (permanent)"], ans: "Soudure à l'arc (permanent)" }
+    ],
+    okMsg: "1 TEK gagné ! Maintenance = assemblage démontable (vis/écrou) ; structure acier forte = soudure.",
+    koMsg: "0 TEK — Capot de pile = vis + écrou (démontable) ; poutrelles d'acier = soudure."
+  },
+  {
+    id: 20,
+    theme: "Synthèse 3ème — Préparation de l'oral / DNB",
+    palier: "Palier 3 — Maîtriser",
+    type: "QCM",
+    q: "Lors de la soutenance d'un projet technique de 3ème, quels éléments prouvent une démarche rigoureuse d'ingénierie ? (2 bonnes réponses)",
+    opts: [
+      { id: "a", text: "Présenter le cahier des charges, le planning suivi et les écarts éventuels justifiés" },
+      { id: "b", text: "Montrer les résultats de mesures expérimentales avant/après amélioration du prototype" },
+      { id: "c", text: "Affirmer que tout a fonctionné du premier coup sans jamais réaliser de test réel" },
+      { id: "d", text: "Cacher les pannes rencontrées pendant la fabrication pour paraître plus rapide" }
+    ],
+    ans: ["a", "b"],
+    okMsg: "1 TEK gagné ! Un jury valorise l'appui sur le CdCF, le planning, les tests mesurés et l'analyse des itérations.",
+    koMsg: "0 TEK — L'argumentation technique repose sur le CdCF, le planning et des mesures expérimentales justifiant les choix."
+  }
+];
+
+let currentIdx = 0;
+let score = 0;
+const solved = new Set();
+let dragState = [];
+
+function shuffleOptions(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const qSelect = document.getElementById("qSelect");
+QUESTIONS.forEach((q, idx) => {
+  const opt = document.createElement("option");
+  opt.value = idx;
+  opt.textContent = `Question ${idx + 1} / ${QUESTIONS.length} — ${q.theme}`;
+  qSelect.appendChild(opt);
+});
+qSelect.addEventListener("change", () => {
+  currentIdx = parseInt(qSelect.value, 10);
+  renderQuestion();
+});
+
+function renderGantt(g) {
+  const head = g.weeks.map(w => `<th>${w}</th>`).join("");
+  const rows = g.rows.map(r => {
+    const cells = r.span.map(s => s ? `<td class="gantt-bar">█</td>` : `<td></td>`).join("");
+    return `<tr><td>${r.task}</td>${cells}</tr>`;
+  }).join("");
+  return `<div class="gantt-box"><div class="gantt-title">${g.title}</div><table class="gantt-table"><thead><tr><th>Tâche</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentIdx];
+  qSelect.value = currentIdx;
+  document.getElementById("metaTheme").textContent = q.theme;
+  document.getElementById("metaPalier").textContent = q.palier;
+  document.getElementById("metaType").textContent = q.type;
+  document.getElementById("questionText").innerHTML = q.q;
+
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "feedback";
+  fb.innerHTML = "";
+  const valBtn = document.getElementById("validateBtn");
+  if (valBtn) valBtn.style.display = "";
+  const nxtBtn = document.getElementById("nextBtn");
+  if (nxtBtn) { nxtBtn.textContent = "Passer"; nxtBtn.className = "btn btn-ghost"; }
+
+  const visualArea = document.getElementById("visualArea");
+  let vHtml = "";
+  if (q.gantt) vHtml += renderGantt(q.gantt);
+  if (q.info) vHtml += `<div class="info-box">${q.info}</div>`;
+  visualArea.innerHTML = vHtml;
+
+  const ansArea = document.getElementById("answerArea");
+  ansArea.innerHTML = "";
+
+  if (q.type === "QCU" || q.type === "QCM") {
+    const inputType = q.type === "QCU" ? "radio" : "checkbox";
+    const list = document.createElement("div");
+    list.className = "options-list";
+    shuffleOptions(q.opts).forEach(opt => {
+      const label = document.createElement("label");
+      label.className = "option-item";
+      label.innerHTML = `<input type="${inputType}" name="opt_${q.id}" value="${opt.id}"><span>${opt.text}</span>`;
+      label.querySelector("input").addEventListener("change", () => {
+        if (inputType === "radio") {
+          list.querySelectorAll(".option-item").forEach(el => el.classList.remove("selected"));
+        }
+        label.classList.toggle("selected", label.querySelector("input").checked);
+      });
+      list.appendChild(label);
+    });
+    ansArea.appendChild(list);
+  } else if (q.type === "TEXTE") {
+    ansArea.innerHTML = `<div class="text-answer-box"><input type="text" id="textInput" class="text-input" placeholder="Votre réponse..."></div>`;
+  } else if (q.type === "LISTES") {
+    const grid = document.createElement("div");
+    grid.className = "lists-grid";
+    q.fields.forEach((f, i) => {
+      const row = document.createElement("div");
+      row.className = "list-row";
+      const optsHtml = ['<option value="">-- Choisir --</option>']
+        .concat(shuffleOptions(f.opts).map(o => `<option value="${o}">${o}</option>`)).join("");
+      row.innerHTML = `<label for="sel_${i}">${f.label}</label><select id="sel_${i}">${optsHtml}</select>`;
+      grid.appendChild(row);
+    });
+    ansArea.appendChild(grid);
+  } else if (q.type === "DRAG_ORDER") {
+    const poolItems = shuffleOptions(q.pool);
+    dragState = new Array(q.pool.length).fill(null);
+    const wrap = document.createElement("div");
+    wrap.className = "drag-order-wrap";
+
+    const poolDiv = document.createElement("div");
+    poolDiv.className = "drag-pool";
+    poolDiv.id = "dragPool";
+    poolItems.forEach((txt, idx) => {
+      const chip = document.createElement("div");
+      chip.className = "drag-chip";
+      chip.textContent = txt;
+      chip.draggable = true;
+      chip.dataset.txt = txt;
+      chip.id = "chip_" + idx;
+      chip.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", chip.id));
+      chip.addEventListener("click", () => {
+        const emptySlot = dragState.findIndex(v => v === null);
+        if (emptySlot !== -1) {
+          dragState[emptySlot] = txt;
+          document.getElementById("slot_" + emptySlot).appendChild(chip);
+        }
+      });
+      poolDiv.appendChild(chip);
+    });
+
+    const slotsDiv = document.createElement("div");
+    slotsDiv.className = "drag-slots";
+    q.pool.forEach((_, idx) => {
+      const slot = document.createElement("div");
+      slot.className = "drag-slot";
+      slot.id = "slot_" + idx;
+      slot.innerHTML = `<div class="drag-slot-title">Étape ${idx + 1}</div>`;
+      slot.addEventListener("dragover", e => e.preventDefault());
+      slot.addEventListener("drop", e => {
+        e.preventDefault();
+        const chipId = e.dataTransfer.getData("text/plain");
+        const chip = document.getElementById(chipId);
+        if (!chip) return;
+        const oldIdx = dragState.indexOf(chip.dataset.txt);
+        if (oldIdx !== -1) dragState[oldIdx] = null;
+        const existing = slot.querySelector(".drag-chip");
+        if (existing) {
+          poolDiv.appendChild(existing);
+        }
+        dragState[idx] = chip.dataset.txt;
+        slot.appendChild(chip);
+      });
+      slotsDiv.appendChild(slot);
+    });
+
+    wrap.appendChild(poolDiv);
+    wrap.appendChild(slotsDiv);
+    ansArea.appendChild(wrap);
+  }
+}
+
+function goNext() {
+  if (currentIdx < QUESTIONS.length - 1) {
+    currentIdx++;
+    renderQuestion();
+  }
+}
+
+function validateCurrent() {
+  const q = QUESTIONS[currentIdx];
+  const fb = document.getElementById("feedbackBox");
+  let hasAns = true;
+  let isOk = false;
+
+  if (q.type === "QCU") {
+    const sel = document.querySelector(`input[name="opt_${q.id}"]:checked`);
+    if (!sel) hasAns = false;
+    else isOk = sel.value === q.ans;
+  } else if (q.type === "QCM") {
+    const checked = Array.from(document.querySelectorAll(`input[name="opt_${q.id}"]:checked`)).map(el => el.value).sort();
+    if (checked.length === 0) hasAns = false;
+    else isOk = JSON.stringify(checked) === JSON.stringify(q.ans.slice().sort());
+  } else if (q.type === "TEXTE") {
+    const val = (document.getElementById("textInput").value || "").trim().toLowerCase();
+    if (!val) hasAns = false;
+    else isOk = q.ans.map(a => a.toLowerCase()).includes(val);
+  } else if (q.type === "LISTES") {
+    const vals = q.fields.map((_, i) => document.getElementById(`sel_${i}`).value);
+    if (vals.some(v => !v)) hasAns = false;
+    else isOk = q.fields.every((f, i) => vals[i] === f.ans);
+  } else if (q.type === "DRAG_ORDER") {
+    if (dragState.some(v => !v)) hasAns = false;
+    else isOk = q.pool.every((txt, i) => dragState[i] === txt);
+  }
+
+  if (!hasAns) {
+    fb.className = "feedback ko";
+    fb.innerHTML = "Veuillez répondre à la question avant de valider.";
+    return;
+  }
+
+  if (window.__tekFocusLost) {
+    fb.className = "feedback ko";
+    fb.innerHTML = "0 TEK — Perte de focus détectée sur cette question (Mode Focus actif).";
+    setTimeout(goNext, 1300);
+    return;
+  }
+
+  if (isOk) {
+    if (!solved.has(q.id)) {
+      solved.add(q.id);
+      score++;
+      document.getElementById("scoreBadge").textContent = `Score : ${score} TEK`;
+      try {
+        window.parent.postMessage({ type: "TEK_POINT", module: "Dépannage, Matériaux & Projet" }, "*");
+      } catch (e) {}
+    }
+    fb.className = "feedback ok";
+    fb.innerHTML = q.okMsg;
+    setTimeout(goNext, 1300);
+  } else {
+    fb.className = "feedback ko";
+    fb.innerHTML = q.koMsg;
+    const valBtn = document.getElementById("validateBtn");
+    if (valBtn) valBtn.style.display = "none";
+    const nxtBtn = document.getElementById("nextBtn");
+    if (nxtBtn) { nxtBtn.textContent = "Suivant →"; nxtBtn.className = "btn btn-primary"; }
+  }
+}
+
+document.getElementById("validateBtn").addEventListener("click", validateCurrent);
+document.getElementById("prevBtn").addEventListener("click", () => {
+  if (currentIdx > 0) { currentIdx--; renderQuestion(); }
+});
+document.getElementById("nextBtn").addEventListener("click", goNext);
+
+renderQuestion();
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEK — Programmer avec mBlock (20 questions • 3ème)</title>
+<style>
+  :root {
+    --bg: #070d1f; --card: #111a2e; --card-soft: #18233d;
+    --violet: #a855f7; --cyan: #2dd4bf; --orange: #fb923c;
+    --text: #f8fafc; --muted: #94a3b8; --border: rgba(168, 85, 247, 0.28);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top right, #1a103d 0%, var(--bg) 60%);
+    color: var(--text); padding: 16px; min-height: 100vh;
+  }
+  .tek-shell { max-width: 1040px; margin: 0 auto; }
+  .tek-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; background: var(--card); padding: 12px 18px;
+    border-radius: 14px; border: 1px solid var(--border);
+  }
+  .tek-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--cyan); }
+  .tek-brand span.badge {
+    background: rgba(168,85,247,0.18); color: #e9d5ff; font-size: 0.75rem;
+    padding: 3px 10px; border-radius: 999px; font-weight: 700; border: 1px solid var(--border);
+  }
+  .tek-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-select {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid #334155;
+    font-size: 0.9rem; background: var(--bg); color: var(--text); max-width: 340px;
+  }
+  .tek-score {
+    font-weight: 700; font-size: 0.9rem; background: rgba(45,212,191,0.14);
+    color: var(--cyan); padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(45,212,191,0.35);
+  }
+  .focus-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: rgba(45,212,191,0.12); border: 1px solid rgba(45,212,191,0.35);
+    color: var(--cyan); border-radius: 10px; padding: 7px 14px; font-size: 0.84rem;
+    font-weight: 700; margin-bottom: 12px;
+  }
+  .focus-alert {
+    background: rgba(239,68,68,0.18); border: 1px solid #ef4444; color: #fecaca;
+    padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 0.88rem;
+    font-weight: 700; display: none;
+  }
+  .tek-card {
+    background: var(--card); border-radius: 16px; border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); padding: 24px 28px;
+  }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(45,212,191,0.15); color: var(--cyan); }
+  .pill.palier { background: rgba(251,146,60,0.16); color: var(--orange); }
+  .pill.type { background: rgba(168,85,247,0.2); color: #e9d5ff; }
+  .question-text { font-size: 1.05rem; line-height: 1.55; margin: 0 0 16px 0; }
+
+  /* Blocs mBlock avec encoches puzzle */
+  .mblock-stage {
+    background: #0b1222; border: 1px solid #334155; border-radius: 12px;
+    padding: 18px 20px; margin-bottom: 16px; display: flex; flex-direction: column;
+    align-items: flex-start; gap: 4px; overflow-x: auto;
+  }
+  .mb {
+    position: relative; display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 6px; color: #fff; font-size: 0.88rem;
+    font-weight: 700; box-shadow: 0 2px 0 rgba(0,0,0,0.25); white-space: nowrap; margin-bottom: 3px;
+  }
+  .mb:not(.hat)::before {
+    content: ""; position: absolute; top: -1px; left: 14px; width: 18px; height: 5px;
+    background: #0b1222; border-radius: 0 0 4px 4px;
+  }
+  .mb::after {
+    content: ""; position: absolute; bottom: -4px; left: 14px; width: 18px; height: 4px;
+    background: inherit; border-radius: 0 0 4px 4px; z-index: 2;
+  }
+  .mb.hat { border-radius: 20px 20px 6px 6px; padding-top: 10px; background: #ffbf00; color: #3d2c00; }
+  .mb.act { background: #2563eb; }
+  .mb.sen { background: #0ea5e9; }
+  .mb.co  { background: #f59e0b; }
+  .mb.pin { background: #7c3aed; }
+  .mb-val { background: #fff; color: #1e293b; padding: 1px 8px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; }
+  .mb-cond { background: #10b981; color: #fff; padding: 2px 9px; border-radius: 4px; font-size: 0.82rem; }
+  .mb-wrap {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    border-left: 10px solid #f59e0b; padding-left: 8px; margin: 2px 0 2px 4px; border-radius: 4px;
+  }
+
+  .answer-band {
+    background: var(--card-soft); border: 1px solid #334155; border-radius: 12px;
+    padding: 16px 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .ans-hint { font-size: 0.88rem; color: var(--muted); margin: 0 0 6px 0; font-weight: 600; }
+  .opt-list { display: flex; flex-direction: column; gap: 9px; }
+  .opt-item { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.96rem; padding: 6px 8px; border-radius: 8px; }
+  .opt-item:hover { background: rgba(45,212,191,0.08); }
+  .opt-item input { width: 17px; height: 17px; accent-color: var(--cyan); cursor: pointer; }
+  .ans-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ans-row label { font-weight: 700; min-width: 175px; }
+  .ans-select, .ans-input {
+    padding: 8px 12px; font-size: 0.95rem; font-weight: 600; border: 1.5px solid #475569;
+    border-radius: 8px; background: var(--bg); color: var(--text); min-width: 220px;
+  }
+  .tek-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn-skip {
+    background: transparent; color: var(--cyan); border: 1.5px solid var(--cyan);
+    border-radius: 999px; padding: 9px 20px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .btn-validate {
+    background: linear-gradient(90deg, var(--violet), #7c3aed); color: #fff; border: none; border-radius: 999px;
+    padding: 9px 24px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .feedback-box { margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.92rem; line-height: 1.45; display: none; }
+  .feedback-box.ok { display: block; background: rgba(22,163,74,0.18); border: 1px solid #22c55e; color: #bbf7d0; }
+  .feedback-box.ko { display: block; background: rgba(220,38,38,0.18); border: 1px solid #ef4444; color: #fecaca; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">⚡ TEK <span class="badge">Programmer avec mBlock • 20 questions • 3ème</span></div>
+    <div class="tek-controls">
+      <select id="qSelect" class="tek-select" aria-label="Choisir une question"></select>
+      <div class="tek-score" id="scoreBadge">Réussis : 0 / 20</div>
+    </div>
+  </div>
+
+  <div class="focus-bar">
+    <span>🔒 Mode Focus ACTIF (obligatoire) — Ne sortez pas le curseur ou l'onglet de la fenêtre.</span>
+  </div>
+  <div id="focusAlert" class="focus-alert"></div>
+
+  <div class="tek-card">
+    <div class="meta-row">
+      <span class="pill palier" id="palierPill">Palier 1</span>
+      <span class="pill type" id="typePill">QCU</span>
+    </div>
+    <p class="question-text" id="questionText"></p>
+    <div class="mblock-stage" id="stageArea" style="display:none;"></div>
+    <div class="answer-band" id="answerBand"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+    <div class="tek-footer">
+      <button class="btn-skip" id="skipBtn" type="button">Je passe</button>
+      <button class="btn-validate" id="validateBtn" type="button">Je valide →</button>
+        <button class="btn-validate" id="nextBtn" type="button" style="display:none;">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const B = (cls, html) => `<div class="mb ${cls}">${html}</div>`;
+const V = (t) => `<span class="mb-val">${t}</span>`;
+const C = (t) => `<span class="mb-cond">${t}</span>`;
+const W = (inner) => `<div class="mb-wrap">${inner}</div>`;
+const HAT_MBOT = B("hat", "lorsque mBot démarre");
+const HAT_ARD = B("hat", "lorsque Arduino démarre");
+
+const QUESTIONS = [
+  // PALIER 1 : mBot & Modes de fonctionnement (1-5)
+  {
+    id: 1, palier: "Palier 1 • Bases mBlock & mBot", type: "QCU",
+    title: "1. Mode Téléverser vs En direct",
+    prompt: "On souhaite que le robot <strong>mBot</strong> fonctionne de façon totalement autonome, <strong>sans câble USB ni Bluetooth</strong>. Quel mode faut-il utiliser dans mBlock ?",
+    opts: [
+      "Le mode « Téléverser » qui enregistre le programme dans la mémoire du robot",
+      "Le mode « En direct » qui exécute les blocs uniquement sur l'écran du PC",
+      "Le mode « Simulation » qui affiche uniquement un lutin panda sur la scène",
+      "Le mode « Sauvegarde » qui exporte le fichier image au format PNG"
+    ],
+    ans: [0], exp: "Téléverser compile le programme et l'envoie dans le microcontrôleur du robot."
+  },
+  {
+    id: 2, palier: "Palier 1 • Bases mBlock & mBot", type: "QCU",
+    title: "2. Déplacement simple",
+    prompt: "Que fait exactement le robot mBot avec ce script ?",
+    blocks: HAT_MBOT + B("act", `avancer à la puissance ${V("50%")} pendant ${V("2")} secondes`) + B("act", `arrêter de bouger`),
+    opts: [
+      "Il avance tout droit pendant 2 secondes à mi-puissance puis s'arrête",
+      "Il recule pendant 50 secondes à une puissance maximale de 2 %",
+      "Il tourne sur lui-même pendant 2 secondes puis accélère à 100 %",
+      "Il reste immobile car la boucle pour toujours est absente"
+    ],
+    ans: [0], exp: "Il avance à 50 % de puissance durant 2 s puis coupe ses moteurs."
+  },
+  {
+    id: 3, palier: "Palier 1 • Bases mBlock & mBot", type: "QCU",
+    title: "3. LED RVB embarquées",
+    prompt: "Dans le bloc <code>LED [toutes] affiche R: 255 V: 0 B: 0</code>, de quelle couleur s'allument les LED du mBot ?",
+    blocks: HAT_MBOT + B("act", `LED ${V("toutes")} affiche R:${V(255)} V:${V(0)} B:${V(0)}`),
+    opts: ["Rouge pur", "Vert pur", "Bleu pur", "Blanc"],
+    ans: [0], exp: "R=255, V=0, B=0 correspond au rouge maximal en synthèse additive RVB."
+  },
+  {
+    id: 4, palier: "Palier 1 • Bases mBlock & mBot", type: "TEXTE",
+    title: "4. Durée totale d'une boucle",
+    prompt: "Combien de secondes dure au total ce signal lumineux ?",
+    blocks: HAT_MBOT + B("co", `répéter ${V(4)} fois`) + W(B("act", `LED toutes R:${V(0)} V:${V(255)} B:${V(0)}`) + B("co", `attendre ${V(0.5)} s`) + B("act", `éteindre LED`) + B("co", `attendre ${V(0.5)} s`)),
+    ans: ["4"], exp: "Chaque tour dure 0,5 + 0,5 = 1 seconde. Sur 4 tours : 4 × 1 = 4 secondes."
+  },
+  {
+    id: 5, palier: "Palier 1 • Bases mBlock & mBot", type: "QCU",
+    title: "5. Boucle « pour toujours »",
+    prompt: "Pourquoi place-t-on la lecture d'un capteur dans une boucle <code>pour toujours</code> sur mBot / Arduino ?",
+    opts: [
+      "Pour que le microcontrôleur mesure le capteur en continu sans s'arrêter",
+      "Pour éviter d'avoir à brancher la batterie sur la carte électronique",
+      "Pour effacer automatiquement la mémoire interne après chaque mesure",
+      "Pour convertir un signal analogique en tension continue de 230 V"
+    ],
+    ans: [0], exp: "Un système automatisé doit surveiller son environnement en permanence (équivalent de loop() en Arduino)."
+  },
+
+  // PALIER 2 : Capteurs mBot (Ultrason & Suiveur de ligne) (6-10)
+  {
+    id: 6, palier: "Palier 2 • Capteurs mBot", type: "QCU",
+    title: "6. Évitement d'obstacle (Ultrason)",
+    prompt: "Si un mur se trouve à <strong>10 cm</strong> devant le capteur ultrason, que fait le robot ?",
+    blocks: HAT_MBOT + B("co", "pour toujours") + W(B("co", `si ${C("capteur ultrasons port 3 distance < 15")} alors`) + W(B("act", `tourner à droite ${V("50%")} pendant ${V("0.5")} s`)) + B("co", "sinon") + W(B("act", `avancer à la puissance ${V("50%")}`))),
+    opts: [
+      "Il tourne à droite pendant 0,5 seconde pour éviter le mur",
+      "Il continue d'avancer tout droit à 50 % jusqu'au mur",
+      "Il s'arrête définitivement et allume ses LED en rouge",
+      "Il recule à pleine puissance pendant 15 secondes"
+    ],
+    ans: [0], exp: "10 < 15 est vrai, donc le robot exécute le bloc « alors » et tourne à droite."
+  },
+  {
+    id: 7, palier: "Palier 2 • Capteurs mBot", type: "TEXTE",
+    title: "7. Valeurs du suiveur de ligne",
+    prompt: "Le capteur suiveur de ligne renvoie <code>0</code> quand les 2 capteurs voient noir, <code>1</code> (gauche noir), <code>2</code> (droite noir), <code>3</code> (les 2 sur blanc). Quelle valeur renvoie-t-il si le robot est parfaitement centré sur une ligne noire ?",
+    ans: ["0"], exp: "Les deux capteurs sur le noir renvoient la valeur 0."
+  },
+  {
+    id: 8, palier: "Palier 2 • Capteurs mBot", type: "QCU",
+    title: "8. Correction sur ligne noire",
+    prompt: "Sur une piste noire, le capteur renvoie <code>1</code> (seul le capteur gauche est sur la ligne noire). Dans quel sens doit tourner le mBot pour se recentrer ?",
+    opts: [
+      "Tourner légèrement à gauche pour ramener le capteur droit sur la ligne",
+      "Tourner légèrement à droite pour sortir complètement de la piste noire",
+      "Reculer à pleine puissance pendant trois secondes sans tourner",
+      "Couper immédiatement l'alimentation des deux moteurs électriques"
+    ],
+    ans: [0], exp: "Si la ligne est à gauche, il faut tourner à gauche pour se réaligner dessus."
+  },
+  {
+    id: 9, palier: "Palier 2 • Capteurs mBot", type: "QCU",
+    title: "9. Capteur de luminosité intégré",
+    prompt: "On programme : <code>si capteur de lumière &lt; 200 alors allumer LED sinon éteindre LED</code>. Dans quel cas les phares du robot s'allument-ils ?",
+    opts: [
+      "Lorsque le robot entre dans une zone sombre ou un tunnel",
+      "Lorsque le robot est placé en plein soleil à midi",
+      "Uniquement lorsque le bouton intégré est maintenu appuyé",
+      "Uniquement lorsque la batterie est totalement déchargée"
+    ],
+    ans: [0], exp: "Une faible luminosité (< 200) déclenche l'allumage des phares."
+  },
+  {
+    id: 10, palier: "Palier 2 • Capteurs mBot", type: "LISTES",
+    title: "10. Associer capteur et grandeur",
+    prompt: "Associez chaque module mBlock à la grandeur qu'il mesure.",
+    fields: [
+      { label:"Capteur à ultrasons :", opts:["Distance (cm)","Suivi de piste (noir/blanc)","Éclairement ambiant"], ans:"Distance (cm)" },
+      { label:"Suiveur de ligne :", opts:["Distance (cm)","Suivi de piste (noir/blanc)","Éclairement ambiant"], ans:"Suivi de piste (noir/blanc)" },
+      { label:"Capteur de lumière :", opts:["Distance (cm)","Suivi de piste (noir/blanc)","Éclairement ambiant"], ans:"Éclairement ambiant" }
+    ],
+    exp: "Ultrasons = distance ; Suiveur de ligne = contraste noir/blanc ; Capteur de lumière = éclairement."
+  },
+
+  // PALIER 3 : Arduino / Broches & Actionneurs (11-15)
+  {
+    id: 11, palier: "Palier 3 • Arduino & Broches", type: "QCU",
+    title: "11. Sortie numérique HAUT / BAS",
+    prompt: "Sur une carte Arduino, quelle instruction permet d'allumer une LED branchée sur la broche <code>9</code> ?",
+    blocks: HAT_ARD + B("pin", `régler la broche numérique ${V(9)} sur ${V("HAUT")}`),
+    opts: [
+      "Régler la broche numérique 9 sur HAUT (5 V)",
+      "Lire la broche analogique A0 sur BAS (0 V)",
+      "Régler la broche numérique 9 sur BAS (0 V)",
+      "Lire l'état du port série à 9600 bauds"
+    ],
+    ans: [0], exp: "HAUT (HIGH) envoie 5 V sur la broche numérique et allume la LED."
+  },
+  {
+    id: 12, palier: "Palier 3 • Arduino & Broches", type: "QCU",
+    title: "12. Broche numérique vs analogique",
+    prompt: "Pour lire une <strong>photorésistance (LDR)</strong> dont la tension varie continûment entre 0 et 5 V, quel type de broche Arduino faut-il utiliser ?",
+    opts: [
+      "Une broche d'entrée analogique (ex. A0 à A5)",
+      "Une broche de sortie numérique (ex. D13 uniquement)",
+      "La broche de masse GND reliée au moins de la pile",
+      "Le port d'alimentation VIN réservé à la batterie"
+    ],
+    ans: [0], exp: "Les broches A0–A5 possèdent un convertisseur analogique-numérique (CAN) de 0 à 1023."
+  },
+  {
+    id: 13, palier: "Palier 3 • Arduino & Broches", type: "TEXTE",
+    title: "13. Servomoteur (angle)",
+    prompt: "Une barrière de parking est pilotée par un servomoteur : <code>0°</code> = fermée, <code>90°</code> = ouverte. Quel angle faut-il envoyer pour ouvrir complètement la barrière ?",
+    blocks: HAT_ARD + B("pin", `régler l'angle du servomoteur broche ${V(6)} à ${V("?")}`),
+    ans: ["90", "90°"], exp: "L'énoncé indique que la position ouverte correspond à 90°."
+  },
+  {
+    id: 14, palier: "Palier 3 • Arduino & Broches", type: "QCU",
+    title: "14. Signal PWM (Intensité variable)",
+    prompt: "Dans mBlock, le bloc <code>régler la sortie PWM broche 5 à 128</code> (sur 255) permet par exemple de...",
+    opts: [
+      "Faire briller une LED à environ 50 % de sa luminosité maximale",
+      "Lire la température extérieure mesurée par un capteur analogique",
+      "Couper définitivement l'alimentation électrique de la carte Arduino",
+      "Envoyer un fichier texte vers un smartphone via Bluetooth"
+    ],
+    ans: [0], exp: "La PWM (0 à 255) permet de moduler la puissance moyenne d'une LED ou d'un moteur."
+  },
+  {
+    id: 15, palier: "Palier 3 • Arduino & Broches", type: "QCM",
+    title: "15. Entrées vs Sorties sur Arduino",
+    prompt: "Cochez les <strong>2 composants</strong> qui sont des <strong>actionneurs (sorties)</strong> pilotés par mBlock.",
+    opts: [
+      "Un servomoteur ouvrant une barrière",
+      "Un buzzer produisant un bip sonore",
+      "Un capteur de distance à ultrasons",
+      "Un bouton poussoir de demande d'ouverture"
+    ],
+    ans: [0, 1], exp: "Servomoteur et buzzer sont des actionneurs (sorties) ; ultrason et bouton sont des capteurs (entrées)."
+  },
+
+  // PALIER 4 : Logique combinée & Sujets DNB (16-20)
+  {
+    id: 16, palier: "Palier 4 • Projets DNB mBlock", type: "QCU",
+    title: "16. Portail sécurisé (ET)",
+    prompt: "Dans ce programme mBlock, quand la barrière s'ouvre-t-elle ?",
+    blocks: HAT_ARD + B("co", "pour toujours") + W(B("co", `si ${C("(bouton = 1) et (obstacle = 0)")} alors`) + W(B("pin", `servomoteur à ${V(90)}°`)) + B("co", "sinon") + W(B("pin", `servomoteur à ${V(0)}°`))),
+    opts: [
+      "Uniquement si on appuie sur le bouton ET qu'aucun obstacle n'est détecté",
+      "Dès qu'un obstacle est détecté devant le capteur, même sans appui",
+      "Uniquement si le bouton vaut 0 et l'obstacle vaut 1 en même temps",
+      "Dès que la carte démarre, sans tenir compte des deux capteurs"
+    ],
+    ans: [0], exp: "L'opérateur « et » impose que les deux conditions soient vraies simultanément."
+  },
+  {
+    id: 17, palier: "Palier 4 • Projets DNB mBlock", type: "QCU",
+    title: "17. Bug du moteur qui ne s'arrête pas",
+    prompt: "Un élève écrit <code>si distance &lt; 20 alors avancer 50%</code> (sans <code>sinon</code>). Le robot continue d'avancer même quand la distance repasse au-dessus de 20. Pourquoi ?",
+    opts: [
+      "Aucun bloc ne lui ordonne d'arrêter les moteurs lorsque la condition devient fausse",
+      "Le capteur ultrason ne fonctionne qu'une seule fois après le démarrage",
+      "La puissance 50 % est trop faible pour que les roues puissent tourner",
+      "Il faut obligatoirement utiliser trois capteurs ultrasons en parallèle"
+    ],
+    ans: [0], exp: "Une consigne moteur reste active tant qu'on ne donne pas l'ordre d'arrêter (dans un bloc sinon)."
+  },
+  {
+    id: 18, palier: "Palier 4 • Projets DNB mBlock", type: "TEXTE",
+    title: "18. Compteur de pièces sur tapis",
+    prompt: "Un capteur détecte <code>6</code> pièces qui passent devant lui. À chaque détection, la variable <code>nb</code> augmente de <code>1</code>. Quelle valeur affiche la variable <code>nb</code> si elle valait <code>2</code> au départ ?",
+    ans: ["8"], exp: "2 + 6 = 8."
+  },
+  {
+    id: 19, palier: "Palier 4 • Projets DNB mBlock", type: "QCU",
+    title: "19. Communication sans fil (Radio / Bluetooth)",
+    prompt: "Pour piloter un robot mBot à distance depuis un smartphone ou une autre carte sans fil, quelle technologie utilise-t-on ?",
+    opts: [
+      "Une liaison sans fil Bluetooth ou radio 2,4 GHz",
+      "Un câble électrique de 230 V branché sur la prise murale",
+      "Une liaison mécanique par courroie et poulies crantées",
+      "Un interrupteur fin de course mécanique collé sur la roue"
+    ],
+    ans: [0], exp: "Les robots mBot communiquent sans fil par module Bluetooth ou dongle 2,4 GHz."
+  },
+  {
+    id: 20, palier: "Palier 4 • Projets DNB mBlock", type: "QCM",
+    title: "20. Mission DNB : Robot d'intervention",
+    prompt: "Un robot doit s'arrêter devant un mur (< 15 cm) <strong>OU</strong> si on appuie sur son bouton d'urgence. Cochez les <strong>2 blocs nécessaires</strong> pour la condition d'arrêt.",
+    opts: [
+      "Un opérateur logique « OU »",
+      "Un bloc « si ... alors » dans la boucle « pour toujours »",
+      "Un opérateur logique « ET » qui exige les deux pannes ensemble",
+      "Un bloc « relever le stylo » issu de la catégorie Dessin"
+    ],
+    ans: [0, 1], exp: "Il faut tester en continu (« pour toujours » + « si ») avec l'opérateur « OU »."
+  }
+];
+
+function seededRand(seed) {
+  let t = seed + 0x6D2B79F5;
+  return function() {
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffleOptions() {
+  QUESTIONS.forEach(q => {
+    const rng = seededRand(q.id * 7919 + 101);
+    if (q.opts && Array.isArray(q.ans)) {
+      const paired = q.opts.map((txt, idx) => ({ txt, ok: q.ans.includes(idx) }));
+      for (let i = paired.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [paired[i], paired[j]] = [paired[j], paired[i]];
+      }
+      q.opts = paired.map(p => p.txt);
+      q.ans = paired.map((p, idx) => p.ok ? idx : -1).filter(idx => idx !== -1);
+    }
+    if (q.fields) {
+      q.fields.forEach((f, fi) => {
+        if (!f.opts) return;
+        const r2 = seededRand(q.id * 1013 + fi * 317 + 41);
+        const arr = [...f.opts];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(r2() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        f.opts = arr;
+      });
+    }
+  });
+}
+shuffleOptions();
+
+let currentIdx = 0;
+let solvedSet = new Set();
+let focusPenalized = false;
+const $ = (id) => document.getElementById(id);
+
+function triggerPenalty(reason) {
+  focusPenalized = true;
+  $("focusAlert").textContent = `⚠️ Mode Focus (${reason}) : vous êtes sorti de la fenêtre. Le point de cette question ne sera pas accordé.`;
+  $("focusAlert").style.display = "block";
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) triggerPenalty("changement d'onglet"); });
+if (window.parent === window) document.documentElement.addEventListener("mouseleave", (e) => { if (e.relatedTarget === null && (e.clientY <= 0 || e.clientX <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight)) triggerPenalty("curseur sorti de la fenêtre"); });
+
+function initSelect() {
+  const sel = $("qSelect");
+  sel.innerHTML = "";
+  QUESTIONS.forEach((q, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = (solvedSet.has(q.id) ? "✅ " : "") + q.title;
+    sel.appendChild(opt);
+  });
+  sel.value = currentIdx;
+}
+
+function loadQuestion(idx) {
+  if ($("validateBtn")) $("validateBtn").style.display = "inline-block";
+  if ($("nextBtn")) $("nextBtn").style.display = "none";
+  currentIdx = idx;
+  focusPenalized = false;
+  $("focusAlert").style.display = "none";
+  const q = QUESTIONS[idx];
+  $("palierPill").textContent = q.palier;
+  $("typePill").textContent = q.type;
+  $("questionText").innerHTML = q.prompt;
+
+  if (q.blocks) {
+    $("stageArea").style.display = "flex";
+    $("stageArea").innerHTML = q.blocks;
+  } else {
+    $("stageArea").style.display = "none";
+    $("stageArea").innerHTML = "";
+  }
+
+  const band = $("answerBand");
+  band.innerHTML = "";
+  if (q.type === "TEXTE") {
+    band.innerHTML = `<div class="ans-row"><label for="txtAns">Votre réponse :</label><input id="txtAns" class="ans-input" type="text" placeholder="Saisir..." autocomplete="off"></div>`;
+    $("txtAns").addEventListener("keydown", (e) => { if (e.key === "Enter") validate(); });
+  } else if (q.type === "LISTES") {
+    q.fields.forEach((f, i) => {
+      const row = document.createElement("div"); row.className = "ans-row";
+      row.innerHTML = `<label for="fld-${i}">${f.label}</label>`;
+      const sel = document.createElement("select"); sel.id = `fld-${i}`; sel.className = "ans-select";
+      const def = document.createElement("option"); def.value=""; def.textContent="- Sélectionner -"; sel.appendChild(def);
+      f.opts.forEach(o => { const op = document.createElement("option"); op.value=o; op.textContent=o; sel.appendChild(op); });
+      row.appendChild(sel); band.appendChild(row);
+    });
+  } else {
+    const isMulti = q.type === "QCM";
+    band.innerHTML = `<p class="ans-hint">${isMulti ? "Sélectionnez plusieurs réponses." : "Sélectionnez une seule réponse."}</p><div class="opt-list" id="optList"></div>`;
+    const list = $("optList");
+    q.opts.forEach((opt, i) => {
+      const lbl = document.createElement("label"); lbl.className = "opt-item";
+      lbl.innerHTML = `<input type="${isMulti ? 'checkbox' : 'radio'}" name="pixOpt" value="${i}"> <span>${opt}</span>`;
+      list.appendChild(lbl);
+    });
+  }
+
+  $("feedbackBox").className = "feedback-box";
+  $("feedbackBox").innerHTML = "";
+  initSelect();
+}
+
+function validate() {
+  const q = QUESTIONS[currentIdx];
+  const fb = $("feedbackBox");
+  let isOk = false;
+
+  if (q.type === "TEXTE") {
+    const val = ($("txtAns")?.value || "").trim().replace(/\s+/g, "");
+    if (!val) { fb.className = "feedback-box ko"; fb.textContent = "Saisissez une réponse."; return; }
+    isOk = q.ans.some(a => a.toLowerCase() === val.toLowerCase());
+  } else if (q.type === "LISTES") {
+    let allFilled = true; isOk = true;
+    q.fields.forEach((f, i) => { const v = $(`fld-${i}`).value; if (!v) allFilled = false; if (v !== f.ans) isOk = false; });
+    if (!allFilled) { fb.className = "feedback-box ko"; fb.textContent = "Complétez toutes les listes avant de valider."; return; }
+  } else {
+    const checked = Array.from(document.querySelectorAll('input[name="pixOpt"]:checked')).map(el => parseInt(el.value, 10));
+    if (checked.length === 0) { fb.className = "feedback-box ko"; fb.textContent = "Sélectionnez au moins une réponse."; return; }
+    isOk = checked.length === q.ans.length && checked.every((v, i) => v === q.ans[i]);
+  }
+
+  if (isOk) {
+    if (window.__tekFocusLost || focusPenalized) {
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bonne réponse</strong>, mais <strong>point non accordé</strong> (sortie de fenêtre détectée). ${q.exp} <em>(Question suivante...)</em>`;
+    } else {
+      solvedSet.add(q.id);
+      if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'TEK_POINT' }, '*');
+      $("scoreBadge").textContent = `Réussis : ${solvedSet.size} / ${QUESTIONS.length}`;
+      initSelect();
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bravo !</strong> ${q.exp} <em>(Question suivante...)</em>`;
+    }
+    setTimeout(() => loadQuestion((currentIdx + 1) % QUESTIONS.length), 1300);
+  } else {
+    fb.className = "feedback-box ko";
+    fb.innerHTML = `❌ <strong>Mauvaise réponse (0 TEK).</strong> ${q.exp}`;
+    $("validateBtn").style.display = "none";
+    $("nextBtn").style.display = "inline-block";
+    $("nextBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+  }
+}
+
+$("validateBtn").onclick = validate;
+$("skipBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+$("qSelect").onchange = (e) => loadQuestion(parseInt(e.target.value, 10));
+
+loadQuestion(0);
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>

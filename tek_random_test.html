@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEK — Mode Random (Mix des 12 modules • 3ème)</title>
+<style>
+  :root {
+    --bg: #070d1f; --card: #121b2f; --card-soft: #1a243b;
+    --violet: #8b5cf6; --cyan: #00f5d4; --orange: #ff6b35;
+    --text: #ffffff; --muted: #94a3b8; --border: rgba(139, 92, 246, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top right, #1a103d 0%, var(--bg) 60%);
+    color: var(--text); padding: 16px; min-height: 100vh;
+  }
+  .tek-shell { max-width: 1040px; margin: 0 auto; }
+  .tek-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; background: var(--card); padding: 12px 18px;
+    border-radius: 14px; border: 1px solid var(--border);
+  }
+  .tek-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--cyan); }
+  .tek-brand span.badge {
+    background: rgba(139,92,246,0.18); color: #e9d5ff; font-size: 0.75rem;
+    padding: 3px 10px; border-radius: 999px; font-weight: 700; border: 1px solid var(--border);
+  }
+  .tek-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-score {
+    font-weight: 700; font-size: 0.9rem; background: rgba(0,245,212,0.14);
+    color: var(--cyan); padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(0,245,212,0.35);
+  }
+  .btn-reshuffle {
+    background: rgba(255,107,53,0.18); color: var(--orange); border: 1px solid rgba(255,107,53,0.45);
+    padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+  }
+  .focus-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: rgba(0,245,212,0.12); border: 1px solid rgba(0,245,212,0.35);
+    color: var(--cyan); border-radius: 10px; padding: 7px 14px; font-size: 0.84rem;
+    font-weight: 700; margin-bottom: 12px;
+  }
+  .focus-alert {
+    background: rgba(239,68,68,0.18); border: 1px solid #ef4444; color: #fecaca;
+    padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 0.88rem;
+    font-weight: 700; display: none;
+  }
+  .tek-card {
+    background: var(--card); border-radius: 16px; border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); padding: 24px 28px;
+  }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(0,245,212,0.15); color: var(--cyan); }
+  .pill.mod { background: rgba(255,107,53,0.18); color: var(--orange); }
+  .pill.type { background: rgba(139,92,246,0.2); color: #e9d5ff; }
+  .question-text { font-size: 1.05rem; line-height: 1.55; margin: 0 0 16px 0; }
+  .code-box {
+    background: #0b1222; border: 1px solid #334155; border-radius: 10px; padding: 12px 16px;
+    font-family: 'Consolas', monospace; font-size: 0.92rem; line-height: 1.55;
+    white-space: pre-wrap; margin-bottom: 16px; color: #e2e8f0;
+  }
+  .answer-band {
+    background: var(--card-soft); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .ans-hint { font-size: 0.88rem; color: var(--muted); margin: 0 0 6px 0; font-weight: 600; }
+  .opt-list { display: flex; flex-direction: column; gap: 9px; }
+  .opt-item { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.96rem; padding: 6px 8px; border-radius: 8px; }
+  .opt-item input { width: 17px; height: 17px; accent-color: var(--cyan); cursor: pointer; }
+  .ans-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ans-row label { font-weight: 700; min-width: 175px; }
+  .ans-select, .ans-input {
+    padding: 8px 12px; font-size: 0.95rem; font-weight: 600; border: 1.5px solid #475569;
+    border-radius: 8px; background: var(--bg); color: var(--text); min-width: 220px;
+  }
+  .tek-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn-skip {
+    background: transparent; color: var(--cyan); border: 1.5px solid var(--cyan);
+    border-radius: 999px; padding: 9px 20px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .btn-validate {
+    background: linear-gradient(90deg, var(--violet), #6d28d9); color: #fff; border: none; border-radius: 999px;
+    padding: 9px 24px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .feedback-box { margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.92rem; line-height: 1.45; display: none; }
+  .feedback-box.ok { display: block; background: rgba(22,163,74,0.18); border: 1px solid #22c55e; color: #bbf7d0; }
+  .feedback-box.ko { display: block; background: rgba(220,38,38,0.18); border: 1px solid #ef4444; color: #fecaca; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">⚡ TEK <span class="badge">Mode Random • Mix des 12 modules</span></div>
+    <div class="tek-controls">
+      <button class="btn-reshuffle" id="reshuffleBtn" type="button">🎲 Nouveau tirage</button>
+      <div class="tek-score" id="scoreBadge">Réussis : 0 / 24</div>
+    </div>
+  </div>
+
+  <div class="focus-bar">
+    <span>🔒 Mode Focus ACTIF (obligatoire) — Tirage aléatoire sur l'ensemble des 12 compétences TEK.</span>
+    <span id="progressLbl">Question 1 / 24</span>
+  </div>
+  <div id="focusAlert" class="focus-alert"></div>
+
+  <div class="tek-card">
+    <div class="meta-row">
+      <span class="pill mod" id="modPill">Module</span>
+      <span class="pill type" id="typePill">QCU</span>
+    </div>
+    <p class="question-text" id="questionText"></p>
+    <div class="code-box" id="codeBox" style="display:none;"></div>
+    <div class="answer-band" id="answerBand"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+    <div class="tek-footer">
+      <button class="btn-skip" id="skipBtn" type="button">Je passe</button>
+      <button class="btn-validate" id="validateBtn" type="button">Je valide →</button>
+        <button class="btn-validate" id="nextBtn" type="button" style="display:none;">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 24 questions représentatives piochées dans les 12 modules (2 par module) et mélangées aléatoirement
+const POOL = [
+  // 1. Algorithme (Blockly)
+  { id:1, mod:"Algorithme (Blockly)", type:"QCU", prompt:"Un drone doit arroser 5 fleurs réparties sur une ligne de 8 cases. Quelle structure est la plus efficace pour respecter une limite de 5 blocs ?",
+    opts:["Une boucle « répéter 8 fois » contenant « si fleur survolée alors arroser »","Huit blocs « avancer » collés à la suite avec cinq blocs « arroser »","Une boucle infinie sans aucune condition de détection de fleur","Uniquement des blocs « tourner à droite » répétés quatre fois"],
+    ans:[0], exp:"La boucle + condition permet de factoriser le déplacement et de respecter la limite de blocs." },
+  { id:2, mod:"Algorithme (Blockly)", type:"QCU", prompt:"Dans un labyrinthe de longueur inconnue, quelle boucle choisir pour avancer jusqu'à l'objectif ?",
+    opts:["La boucle conditionnelle « répéter jusqu'à [objectif atteint] »","La boucle « répéter 3 fois » avec un nombre fixe d'étapes","Une séquence sans boucle composée uniquement d'instructions simples","Un bloc « si ... alors » exécuté une seule fois au démarrage"],
+    ans:[0], exp:"Quand la longueur est inconnue, on utilise « répéter jusqu'à »." },
+
+  // 2. Organigrammes
+  { id:3, mod:"Organigrammes", type:"TEXTE", prompt:"Un pion part de <strong>C3</strong>. Il se déplace d'une case vers la <strong>DROITE</strong>, puis d'une case vers le <strong>HAUT</strong>. Dans quelle case arrive-t-il ?",
+    ans:["D2"], exp:"C3 + droite = D3 ; D3 + haut = D2." },
+  { id:4, mod:"Organigrammes", type:"TEXTE", prompt:"Un robot part de <strong>A5</strong>. Il répète <strong>3 fois</strong> « Déplacer vers la DROITE ». Dans quelle case arrive-t-il ?",
+    ans:["D5"], exp:"A5 → B5 → C5 → D5." },
+
+  // 3. Python
+  { id:5, mod:"Python", type:"TEXTE", prompt:"Quelle valeur affiche ce programme Python ?", code:"x = 5\ny = 3\nprint(x + y * 2)", ans:["11"], exp:"3 * 2 = 6, puis 5 + 6 = 11." },
+  { id:6, mod:"Python", type:"QCU", prompt:"Que va afficher ce script Python ?", code:'a = "12"\nb = "3"\nprint(a + b)',
+    opts:["123 (concaténation de deux chaînes de caractères)","15 (addition mathématique de deux nombres entiers)","Une erreur TypeError car + est interdit sur les textes","12 + 3 affiché tel quel avec le symbole plus"],
+    ans:[0], exp:"Entre guillemets, ce sont des chaînes (str) collées bout à bout." },
+
+  // 4. Fonctions Python
+  { id:7, mod:"Fonctions Python", type:"TEXTE", prompt:"Quelle valeur renvoie l'appel imbriqué <code>g(f(4))</code> ?", code:"def f(x):\n    return x + 2\ndef g(x):\n    return x * 3\nprint(g(f(4)))", ans:["18"], exp:"f(4) = 6, puis g(6) = 18." },
+  { id:8, mod:"Fonctions Python", type:"QCU", prompt:"Que se passe-t-il si une fonction affiche une valeur avec <code>print()</code> mais n'a pas de <code>return</code> ?",
+    opts:["La fonction renvoie automatiquement la valeur None à l'appelant","La fonction renvoie automatiquement la dernière valeur affichée","Le programme refuse de démarrer et lève une SyntaxError","La fonction recommence son exécution depuis la première ligne"],
+    ans:[0], exp:"Sans return, une fonction Python retourne toujours None." },
+
+  // 5. Scratch
+  { id:9, mod:"Scratch", type:"TEXTE", prompt:"Pour tracer un <strong>triangle équilatéral</strong> avec le stylo Scratch, de quel angle (en degrés) faut-il tourner à chaque sommet ?",
+    ans:["120", "120°"], exp:"360° / 3 = 120°." },
+  { id:10, mod:"Scratch", type:"TEXTE", prompt:"Un lutin part de <code>x = -40</code> et répète <code>3 fois</code> « ajouter <code>30</code> à x ». Quelle est son abscisse <code>x</code> finale ?",
+    ans:["50"], exp:"-40 + 3 × 30 = 50." },
+
+  // 6. mBlock
+  { id:11, mod:"mBlock", type:"QCU", prompt:"Quel mode de mBlock permet d'enregistrer le programme dans le robot mBot pour qu'il soit autonome sans PC ?",
+    opts:["Le mode « Téléverser » vers la mémoire du microcontrôleur","Le mode « En direct » qui nécessite de garder le câble branché","Le mode « Scène » réservé aux animations du lutin panda","Le mode « Export » qui génère uniquement un document PDF"],
+    ans:[0], exp:"Téléverser compile et transfère le code dans le robot." },
+  { id:12, mod:"mBlock", type:"QCU", prompt:"Pour lire une photorésistance (signal continu 0–5 V) sur Arduino, quelle broche utilise-t-on ?",
+    opts:["Une broche d'entrée analogique (ex. A0 à A5)","Une broche d'alimentation fixe 5 V ou GND","Une broche de sortie numérique réglée sur HAUT","Le port USB réservé au téléversement du code"],
+    ans:[0], exp:"Les broches analogiques A0–A5 convertissent la tension continue (CAN)." },
+
+  // 7. Caractéristiques & Tableaux
+  { id:13, mod:"Caractéristiques", type:"TEXTE", prompt:"Un moteur est alimenté sous <code>24 V</code> avec un courant de <code>2 A</code>. Quelle est sa puissance électrique <code>P = U × I</code> (en W) ?",
+    ans:["48"], exp:"24 × 2 = 48 W." },
+  { id:14, mod:"Caractéristiques", type:"TEXTE", prompt:"En codage binaire, quel nombre décimal correspond à <code>110</code> ?",
+    ans:["6"], exp:"1×4 + 1×2 + 0×1 = 6." },
+
+  // 8. Chaîne d'information
+  { id:15, mod:"Chaîne d'information", type:"LISTES", prompt:"Replacez dans l'ordre les 3 fonctions de la chaîne d'information.",
+    fields:[
+      {label:"1 :", opts:["ACQUÉRIR","TRAITER","COMMUNIQUER"], ans:"ACQUÉRIR"},
+      {label:"2 :", opts:["ACQUÉRIR","TRAITER","COMMUNIQUER"], ans:"TRAITER"},
+      {label:"3 :", opts:["ACQUÉRIR","TRAITER","COMMUNIQUER"], ans:"COMMUNIQUER"}
+    ],
+    exp:"ACQUÉRIR → TRAITER → COMMUNIQUER." },
+  { id:16, mod:"Chaîne d'information", type:"QCU", prompt:"Une photorésistance délivre une tension continue entre 0 V et 5 V. Quel est ce type de signal ?",
+    opts:["Un signal analogique","Un signal logique Tout Ou Rien (TOR)","Un signal binaire sur 1 bit","Un signal mécanique de rotation"],
+    ans:[0], exp:"Une tension qui varie de façon continue est analogique." },
+
+  // 9. Chaîne d'énergie
+  { id:17, mod:"Chaîne d'énergie", type:"LISTES", prompt:"Replacez dans l'ordre les 4 fonctions de la chaîne d'énergie.",
+    fields:[
+      {label:"1 :", opts:["ALIMENTER","DISTRIBUER","CONVERTIR","TRANSMETTRE"], ans:"ALIMENTER"},
+      {label:"2 :", opts:["ALIMENTER","DISTRIBUER","CONVERTIR","TRANSMETTRE"], ans:"DISTRIBUER"},
+      {label:"3 :", opts:["ALIMENTER","DISTRIBUER","CONVERTIR","TRANSMETTRE"], ans:"CONVERTIR"},
+      {label:"4 :", opts:["ALIMENTER","DISTRIBUER","CONVERTIR","TRANSMETTRE"], ans:"TRANSMETTRE"}
+    ],
+    exp:"ALIMENTER → DISTRIBUER → CONVERTIR → TRANSMETTRE." },
+  { id:18, mod:"Chaîne d'énergie", type:"TEXTE", prompt:"Un moteur reçoit <code>200 W</code> et fournit <code>160 W</code> utiles. Quel est son rendement (en %) ?",
+    ans:["80", "80%"], exp:"160 / 200 = 80 %." },
+
+  // 10. Analyse fonctionnelle
+  { id:19, mod:"Analyse fonctionnelle", type:"QCU", prompt:"Sur un diagramme pieuvre, comment reconnaît-on une Fonction Principale (FP) ?",
+    opts:["C'est un lien qui relie deux éléments extérieurs via l'objet","C'est un lien qui relie l'objet à un seul élément extérieur","C'est une flèche entrante par le haut dans un actigramme","C'est une contrainte chiffrée dans le cahier des charges"],
+    ans:[0], exp:"Une FP met en relation deux éléments extérieurs grâce à l'objet." },
+  { id:20, mod:"Analyse fonctionnelle", type:"QCU", prompt:"Dans un actigramme SADT d'un lave-linge, quelle est la matière d'œuvre sortante ?",
+    opts:["Le linge propre","La lessive en poudre","L'énergie électrique 230 V","Le tambour en acier inoxydable"],
+    ans:[0], exp:"Le linge sale entre et ressort propre." },
+
+  // 11. Analyse des besoins
+  { id:21, mod:"Analyse des besoins", type:"QCU", prompt:"Dans la Bête à cornes d'un aspirateur robot, à quelle question répond « Enlever la poussière des sols » ?",
+    opts:["Dans quel but ? (fonction d'usage)","À qui rend-il service ? (utilisateur)","Sur quoi agit-il ? (matière d'œuvre)","Comment est-il alimenté en énergie ?"],
+    ans:[0], exp:"Le but décrit le service rendu par l'objet." },
+  { id:22, mod:"Analyse des besoins", type:"QCU", prompt:"Choisir un objet pour son design et sa couleur correspond à une...",
+    opts:["Fonction d'estime","Fonction principale d'usage","Contrainte réglementaire","Donnée de contrôle SADT"],
+    ans:[0], exp:"L'esthétique et les goûts relèvent de la fonction d'estime." },
+
+  // 12. Développement durable & Réparabilité
+  { id:23, mod:"Développement durable", type:"TEXTE", prompt:"Sur quelle note maximale est évalué l'indice de réparabilité officiel en France ?",
+    ans:["10"], exp:"L'indice de réparabilité est noté sur 10." },
+  { id:24, mod:"Développement durable", type:"QCU", prompt:"Pour un smartphone, quelle étape de l'Analyse du Cycle de Vie génère le plus de CO₂ ?",
+    opts:["L'extraction des minerais et la fabrication des composants","La recharge électrique quotidienne pendant deux ans","Le transport local entre l'entrepôt et le magasin","Le démontage et le tri en borne de collecte DEEE"],
+    ans:[0], exp:"La fabrication concentre environ 75 % de l'empreinte carbone d'un smartphone." }
+];
+
+let deck = [];
+let currentIdx = 0;
+let solvedSet = new Set();
+let focusPenalized = false;
+const $ = (id) => document.getElementById(id);
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function prepareDeck() {
+  // Mélange aléatoire des 24 questions ET de leurs options à chaque tirage
+  deck = shuffleArray(POOL).map(q => {
+    const copy = JSON.parse(JSON.stringify(q));
+    if (copy.opts && Array.isArray(copy.ans)) {
+      const paired = copy.opts.map((txt, idx) => ({ txt, ok: copy.ans.includes(idx) }));
+      const sh = shuffleArray(paired);
+      copy.opts = sh.map(p => p.txt);
+      copy.ans = sh.map((p, idx) => p.ok ? idx : -1).filter(idx => idx !== -1);
+    }
+    if (copy.fields) {
+      copy.fields.forEach(f => { if (f.opts) f.opts = shuffleArray(f.opts); });
+    }
+    return copy;
+  });
+  solvedSet.clear();
+  $("scoreBadge").textContent = `Réussis : 0 / ${deck.length}`;
+  loadQuestion(0);
+}
+
+function triggerPenalty(reason) {
+  focusPenalized = true;
+  $("focusAlert").textContent = `⚠️ Mode Focus (${reason}) : vous êtes sorti de la fenêtre. Le point de cette question ne sera pas accordé.`;
+  $("focusAlert").style.display = "block";
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) triggerPenalty("changement d'onglet"); });
+if (window.parent === window) document.documentElement.addEventListener("mouseleave", (e) => { if (e.relatedTarget === null && (e.clientY <= 0 || e.clientX <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight)) triggerPenalty("curseur sorti de la fenêtre"); });
+
+function loadQuestion(idx) {
+  if ($("validateBtn")) $("validateBtn").style.display = "inline-block";
+  if ($("nextBtn")) $("nextBtn").style.display = "none";
+  currentIdx = idx;
+  focusPenalized = false;
+  $("focusAlert").style.display = "none";
+  const q = deck[idx];
+  $("modPill").textContent = q.mod;
+  $("typePill").textContent = q.type;
+  $("progressLbl").textContent = `Question ${idx + 1} / ${deck.length}`;
+  $("questionText").innerHTML = q.prompt;
+
+  if (q.code) {
+    $("codeBox").style.display = "block";
+    $("codeBox").textContent = q.code;
+  } else {
+    $("codeBox").style.display = "none";
+  }
+
+  const band = $("answerBand");
+  band.innerHTML = "";
+  if (q.type === "TEXTE") {
+    band.innerHTML = `<div class="ans-row"><label for="txtAns">Votre réponse :</label><input id="txtAns" class="ans-input" type="text" placeholder="Saisir..." autocomplete="off"></div>`;
+    $("txtAns").addEventListener("keydown", (e) => { if (e.key === "Enter") validate(); });
+  } else if (q.type === "LISTES") {
+    q.fields.forEach((f, i) => {
+      const row = document.createElement("div"); row.className = "ans-row";
+      row.innerHTML = `<label for="fld-${i}">${f.label}</label>`;
+      const sel = document.createElement("select"); sel.id = `fld-${i}`; sel.className = "ans-select";
+      const def = document.createElement("option"); def.value=""; def.textContent="- Sélectionner -"; sel.appendChild(def);
+      f.opts.forEach(o => { const op = document.createElement("option"); op.value=o; op.textContent=o; sel.appendChild(op); });
+      row.appendChild(sel); band.appendChild(row);
+    });
+  } else {
+    const isMulti = q.type === "QCM";
+    band.innerHTML = `<p class="ans-hint">${isMulti ? "Sélectionnez plusieurs réponses." : "Sélectionnez une seule réponse."}</p><div class="opt-list" id="optList"></div>`;
+    const list = $("optList");
+    q.opts.forEach((opt, i) => {
+      const lbl = document.createElement("label"); lbl.className = "opt-item";
+      lbl.innerHTML = `<input type="${isMulti ? 'checkbox' : 'radio'}" name="pixOpt" value="${i}"> <span>${opt}</span>`;
+      list.appendChild(lbl);
+    });
+  }
+
+  $("feedbackBox").className = "feedback-box";
+  $("feedbackBox").innerHTML = "";
+}
+
+function validate() {
+  const q = deck[currentIdx];
+  const fb = $("feedbackBox");
+  let isOk = false;
+
+  if (q.type === "TEXTE") {
+    const val = ($("txtAns")?.value || "").trim().replace(/\s+/g, "");
+    if (!val) { fb.className = "feedback-box ko"; fb.textContent = "Saisissez une réponse."; return; }
+    isOk = q.ans.some(a => a.toLowerCase() === val.toLowerCase());
+  } else if (q.type === "LISTES") {
+    let allFilled = true; isOk = true;
+    q.fields.forEach((f, i) => { const v = $(`fld-${i}`).value; if (!v) allFilled = false; if (v !== f.ans) isOk = false; });
+    if (!allFilled) { fb.className = "feedback-box ko"; fb.textContent = "Complétez toutes les listes avant de valider."; return; }
+  } else {
+    const checked = Array.from(document.querySelectorAll('input[name="pixOpt"]:checked')).map(el => parseInt(el.value, 10));
+    if (checked.length === 0) { fb.className = "feedback-box ko"; fb.textContent = "Sélectionnez au moins une réponse."; return; }
+    isOk = checked.length === q.ans.length && checked.every((v, i) => v === q.ans[i]);
+  }
+
+  if (isOk) {
+    if (window.__tekFocusLost || focusPenalized) {
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bonne réponse</strong>, mais <strong>point non accordé</strong> (sortie de fenêtre détectée). ${q.exp} <em>(Suivante...)</em>`;
+    } else {
+      solvedSet.add(q.id);
+      if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'TEK_POINT' }, '*');
+      $("scoreBadge").textContent = `Réussis : ${solvedSet.size} / ${deck.length}`;
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bravo !</strong> ${q.exp} <em>(Suivante...)</em>`;
+    }
+    setTimeout(() => loadQuestion((currentIdx + 1) % deck.length), 1200);
+  } else {
+    fb.className = "feedback-box ko";
+    fb.innerHTML = `❌ <strong>Mauvaise réponse (0 TEK).</strong> ${q.exp}`;
+    $("validateBtn").style.display = "none";
+    $("nextBtn").style.display = "inline-block";
+    $("nextBtn").onclick = () => loadQuestion((currentIdx + 1) % deck.length);
+  }
+}
+
+$("validateBtn").onclick = validate;
+$("skipBtn").onclick = () => loadQuestion((currentIdx + 1) % deck.length);
+$("reshuffleBtn").onclick = prepareDeck;
+
+prepareDeck();
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>

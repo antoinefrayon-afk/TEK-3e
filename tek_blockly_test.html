@@ -1,0 +1,1240 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tek — Programmer par blocs (3ème)</title>
+<script src="https://unpkg.com/blockly/blockly.min.js"></script>
+<style>
+  :root {
+    --pix-purple: #6c4ce4;
+    --pix-purple-dark: #5535cc;
+    --pix-lavender: #f3f1fc;
+    --pix-border: #e0dcf4;
+    --pix-yellow-bg: #fff9db;
+    --pix-green: #16a34a;
+    --pix-red: #dc2626;
+    --pix-text: #1e293b;
+    --pix-muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f6f7fb;
+    color: var(--pix-text);
+    padding: 16px;
+  }
+  .tek-shell { max-width: 1140px; margin: 0 auto; }
+
+  .tek-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    background: #fff;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--pix-border);
+    box-shadow: 0 2px 6px rgba(30,41,59,0.04);
+  }
+  .tek-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: var(--pix-purple);
+  }
+  .tek-brand span.badge {
+    background: var(--pix-lavender);
+    color: var(--pix-purple);
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .tek-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .tek-select {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.9rem;
+    background: #fff;
+    color: var(--pix-text);
+    max-width: 340px;
+  }
+  .tek-score {
+    font-weight: 700;
+    font-size: 0.9rem;
+    background: var(--pix-lavender);
+    color: var(--pix-purple);
+    padding: 6px 12px;
+    border-radius: 8px;
+  }
+
+  .focus-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--pix-yellow-bg);
+    border: 1px solid #f5d061;
+    border-radius: 8px 8px 0 0;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #5c4300;
+    margin-left: 12px;
+  }
+  .focus-icon {
+    background: #f5b700;
+    color: #fff;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+  }
+
+  .pix-card {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid var(--pix-border);
+    box-shadow: 0 6px 24px rgba(108, 76, 228, 0.08);
+    padding: 22px 24px;
+  }
+  .question-header { margin-bottom: 16px; }
+  .meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #4338ca;
+  }
+  .pill.palier { background: #fef3c7; color: #92400e; }
+  .question-text { font-size: 1.02rem; line-height: 1.5; margin: 0; }
+
+  .workspace-box {
+    background: var(--pix-lavender);
+    border-radius: 12px;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 14px;
+    align-items: stretch;
+  }
+  @media (max-width: 920px) {
+    .workspace-box { grid-template-columns: 1fr; }
+  }
+
+  .blockly-wrap {
+    position: relative;
+    height: 430px;
+    border: 1px solid #d7d2ee;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f5f5f5;
+  }
+  #blocklyDiv {
+    width: 100%;
+    height: 100%;
+  }
+  .blocks-remaining-float {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 20;
+    background: rgba(255,255,255,0.92);
+    border: 1px solid #cbd5e1;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1e293b;
+    pointer-events: none;
+  }
+  .blocks-remaining-float.over { color: var(--pix-red); border-color: #fca5a5; background: #fef2f2; }
+
+  /* Grille de simulation */
+  .stage-col {
+    background: #fff;
+    border: 1px solid #dfdcf0;
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .compass-wrap {
+    display: grid;
+    grid-template-areas:
+      ". n ."
+      "w g e"
+      ". s .";
+    align-items: center;
+    justify-items: center;
+    gap: 4px;
+  }
+  .dir-lbl {
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #475569;
+    letter-spacing: 0.05em;
+  }
+  .dir-n { grid-area: n; }
+  .dir-s { grid-area: s; }
+  .dir-w { grid-area: w; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .dir-e { grid-area: e; writing-mode: vertical-rl; }
+  .grid-board {
+    grid-area: g;
+    display: grid;
+    border: 2px solid #334155;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #4e733b;
+  }
+  .cell {
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(255,255,255,0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    position: relative;
+    transition: background 0.15s;
+  }
+  .cell.watered { background: rgba(56, 189, 248, 0.35); }
+  .cell.done { background: rgba(74, 222, 128, 0.35); }
+  .cell.wall { background: #334155; }
+  .cell.crater { background: #451a03; }
+  .robot-token {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    z-index: 2;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.45));
+  }
+  .stage-status {
+    width: 100%;
+    margin-top: 8px;
+    font-size: 0.82rem;
+    text-align: center;
+    color: #334155;
+    min-height: 20px;
+    font-weight: 600;
+  }
+  .stage-btns {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    margin-top: 8px;
+  }
+  .btn-exec {
+    flex: 1;
+    background: #00b359;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #008a44;
+  }
+  .btn-exec:hover { background: #009e4e; }
+  .btn-exec:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-reset {
+    background: #fff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .btn-reset:hover { background: #f8fafc; }
+
+  .pix-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .pix-actions { display: flex; gap: 10px; margin-left: auto; }
+  .btn-skip {
+    background: #fff;
+    color: var(--pix-purple);
+    border: 1.5px solid var(--pix-purple);
+    border-radius: 999px;
+    padding: 9px 20px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .btn-skip:hover { background: var(--pix-lavender); }
+  .btn-validate {
+    background: var(--pix-purple);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 24px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(108, 76, 228, 0.25);
+  }
+  .btn-validate:hover { background: var(--pix-purple-dark); }
+  .btn-reinit {
+    background: none;
+    border: none;
+    color: var(--pix-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+  .btn-reinit:hover { color: var(--pix-purple); text-decoration: underline; }
+
+  .feedback-box {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    display: none;
+  }
+  .feedback-box.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  .feedback-box.ko { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+
+  /* Style boîte à outils Blockly */
+  .blocklyFlyoutBackground { fill: #e4e2ee !important; fill-opacity: 1 !important; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">
+      ⚡ Tek <span class="badge">Technologie • 3ème • Programmer</span>
+    </div>
+    <div class="tek-controls">
+      <select id="challengeSelect" class="tek-select" aria-label="Choisir un défi"></select>
+      <div class="tek-score" id="scoreBadge">Réussis : 0 / 20</div>
+    </div>
+  </div>
+
+  <div class="focus-banner">
+    <span class="focus-icon">?</span>
+    <span>Mode focus — Glissez et emboîtez les blocs sous « Programme du robot ».</span>
+  </div>
+
+  <div class="pix-card">
+    <div class="question-header">
+      <div class="meta-row">
+        <span class="pill palier" id="palierPill">Palier 1</span>
+        <span class="pill" id="universePill">Univers</span>
+        <span class="pill" id="limitPill">Limite : 5 blocs</span>
+      </div>
+      <p class="question-text" id="questionText"></p>
+    </div>
+
+    <div class="workspace-box">
+      <div class="blockly-wrap">
+        <div id="blocklyDiv"></div>
+        <div class="blocks-remaining-float" id="blocksRemaining">5 blocs restants</div>
+      </div>
+
+      <div class="stage-col">
+        <div class="compass-wrap">
+          <div class="dir-lbl dir-n">NORD</div>
+          <div class="dir-lbl dir-w">OUEST</div>
+          <div class="grid-board" id="gridBoard"></div>
+          <div class="dir-lbl dir-e">EST</div>
+          <div class="dir-lbl dir-s">SUD</div>
+        </div>
+        <div class="stage-status" id="stageStatus">Prêt à exécuter.</div>
+        <div class="stage-btns">
+          <button class="btn-exec" id="execBtn" type="button">EXÉCUTER &gt;&gt;</button>
+          <button class="btn-reset" id="resetGridBtn" type="button">RECOMMENCER</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="feedback-box" id="feedbackBox"></div>
+
+    <div class="pix-footer">
+      <button class="btn-reinit" id="clearProgBtn" type="button">↻ Réinitialiser le programme</button>
+      <div class="pix-actions">
+        <button class="btn-skip" id="skipBtn" type="button">Je passe</button>
+        <button class="btn-validate" id="validateBtn" type="button">Je valide →</button>
+        <button class="btn-validate" id="nextBtn" type="button" style="display:none;">Suivant →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DIRS = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
+const DIR_RIGHT = { N: 'E', E: 'S', S: 'W', W: 'N' };
+const DIR_LEFT = { N: 'W', W: 'S', S: 'E', E: 'N' };
+const DIR_BACK = { N: 'S', S: 'N', E: 'W', W: 'E' };
+
+const CHALLENGES = [
+  // PALIER 1
+  {
+    id: 1, palier: "Palier 1 • Séquences & Boucles", universe: "Agriculture connectée",
+    title: "1. Drone jardinier",
+    text: "Un drone survole un jardin pour arroser les fleurs.<br>Écrivez le programme pour qu'il arrose <strong>uniquement</strong> les fleurs.<br><strong>Utilisez 5 blocs seulement.</strong>",
+    limit: 5, w: 9, h: 7, bg: "#4e733b", robotIcon: "🚁",
+    start: { x: 7, y: 3, dir: "W" },
+    items: [ {x:1,y:3,t:"flower"}, {x:3,y:3,t:"flower"}, {x:4,y:3,t:"flower"}, {x:5,y:3,t:"flower"}, {x:6,y:3,t:"flower"} ],
+    toolbox: ["tek_move_dir", "tek_act_water", "tek_cond_on_flower", "tek_repeat_n", "tek_if"],
+    check: (st) => st.watered === 5 && st.wrongAction === 0,
+    hint: "Emboîtez « avancer vers l'ouest » et « si [fleur survolée] alors arroser » dans « répéter 8 fois »."
+  },
+  {
+    id: 2, palier: "Palier 1 • Séquences & Boucles", universe: "Logistique automatisée",
+    title: "2. Robot livreur d'entrepôt",
+    text: "Le robot doit avancer de 6 cases vers l'est, déposer son colis sur la zone cible 🎯, faire demi-tour et revenir à sa base.<br><strong>Utilisez 6 blocs seulement.</strong>",
+    limit: 6, w: 8, h: 3, bg: "#475569", robotIcon: "🤖",
+    start: { x: 0, y: 1, dir: "E" },
+    items: [ {x:6,y:1,t:"dropzone"}, {x:0,y:1,t:"base"} ],
+    toolbox: ["tek_move", "tek_turn_back", "tek_act_drop", "tek_repeat_n"],
+    check: (st) => st.dropped === 1 && st.robot.x === 0 && st.robot.y === 1 && st.wrongAction === 0,
+    hint: "Répétez 6 fois avancer, déposez le colis, faites demi-tour, puis répétez 6 fois avancer."
+  },
+  {
+    id: 3, palier: "Palier 1 • Séquences & Boucles", universe: "Fabrication numérique",
+    title: "3. Graveuse CNC de circuit",
+    text: "La tête de gravure doit tracer un <strong>carré de 4 cases de côté</strong> sur la plaque de cuivre.<br><strong>Utilisez 4 blocs seulement.</strong>",
+    limit: 4, w: 7, h: 7, bg: "#78350f", robotIcon: "⚡",
+    start: { x: 1, y: 1, dir: "E" },
+    items: [],
+    toolbox: ["tek_act_engrave_move", "tek_turn_right", "tek_repeat_n"],
+    check: (st) => st.engraved === 16 && st.robot.x === 1 && st.robot.y === 1,
+    hint: "Imbriquez deux boucles « répéter 4 fois » : une pour les 4 côtés, une pour les 4 pas."
+  },
+  {
+    id: 4, palier: "Palier 1 • Séquences & Boucles", universe: "Énergie renouvelable",
+    title: "4. Nettoyeur de panneaux solaires",
+    text: "Nettoyez les <strong>5 panneaux solaires</strong> alignés. Attention : il y a une case vide entre chaque panneau.<br><strong>Utilisez 5 blocs seulement.</strong>",
+    limit: 5, w: 9, h: 3, bg: "#334155", robotIcon: "🧽",
+    start: { x: 0, y: 1, dir: "E" },
+    items: [ {x:0,y:1,t:"panel"}, {x:2,y:1,t:"panel"}, {x:4,y:1,t:"panel"}, {x:6,y:1,t:"panel"}, {x:8,y:1,t:"panel"} ],
+    toolbox: ["tek_move", "tek_act_clean", "tek_repeat_n"],
+    check: (st) => st.cleaned === 5 && st.wrongAction === 0,
+    hint: "Répétez 4 fois : nettoyer, avancer, avancer — puis ajoutez un dernier « nettoyer » après la boucle."
+  },
+  {
+    id: 5, palier: "Palier 1 • Séquences & Boucles", universe: "Domotique de jardin",
+    title: "5. Tondeuse autonome",
+    text: "Tondez les 2 bandes de pelouse (5 cases vers le nord, puis virage en U pour tondre les 5 cases vers le sud).<br><strong>Utilisez 7 blocs seulement.</strong>",
+    limit: 7, w: 6, h: 7, bg: "#3f6212", robotIcon: "🚜",
+    start: { x: 1, y: 5, dir: "N" },
+    items: [
+      {x:1,y:5,t:"grass"},{x:1,y:4,t:"grass"},{x:1,y:3,t:"grass"},{x:1,y:2,t:"grass"},{x:1,y:1,t:"grass"},
+      {x:2,y:1,t:"grass"},{x:2,y:2,t:"grass"},{x:2,y:3,t:"grass"},{x:2,y:4,t:"grass"},{x:2,y:5,t:"grass"}
+    ],
+    toolbox: ["tek_act_mow_move", "tek_move", "tek_turn_right", "tek_repeat_n"],
+    check: (st) => st.mowed === 10 && st.wrongAction === 0,
+    hint: "Répétez 5 fois « tondre et avancer », tournez à droite, avancez, tournez à droite, puis répétez 5 fois « tondre et avancer »."
+  },
+
+  // PALIER 2
+  {
+    id: 6, palier: "Palier 2 • Capteurs & Conditions", universe: "Exploration spatiale",
+    title: "6. Rover martien",
+    text: "Le rover doit atteindre le drapeau 🚩 à l'est. S'il détecte un cratère 🕳️ devant lui, il doit le <strong>contourner</strong>, sinon <strong>avancer</strong>.<br><strong>Utilisez 6 blocs seulement.</strong>",
+    limit: 6, w: 9, h: 3, bg: "#9a3412", robotIcon: "🛰️",
+    start: { x: 0, y: 1, dir: "E" },
+    items: [ {x:2,y:1,t:"crater"}, {x:5,y:1,t:"crater"}, {x:8,y:1,t:"flag"} ],
+    toolbox: ["tek_move", "tek_act_bypass", "tek_cond_on_flag", "tek_cond_crater_ahead", "tek_repeat_until", "tek_if_else"],
+    check: (st) => st.onFlag && !st.crashed,
+    hint: "Répétez jusqu'à [drapeau atteint] : si [cratère devant] alors contourner, sinon avancer."
+  },
+  {
+    id: 7, palier: "Palier 2 • Capteurs & Conditions", universe: "Écoconception & Recyclage",
+    title: "7. Trieur de déchets",
+    text: "Le bras robotisé longe le tapis. Il doit ramasser <strong>uniquement les bouteilles en plastique</strong> 🧴 et laisser les canettes en métal 🥫.<br><strong>Utilisez 5 blocs seulement.</strong>",
+    limit: 5, w: 8, h: 3, bg: "#475569", robotIcon: "🦾",
+    start: { x: 0, y: 1, dir: "E" },
+    items: [
+      {x:1,y:1,t:"plastic"}, {x:2,y:1,t:"metal"}, {x:3,y:1,t:"plastic"},
+      {x:4,y:1,t:"metal"}, {x:5,y:1,t:"metal"}, {x:6,y:1,t:"plastic"}
+    ],
+    toolbox: ["tek_move", "tek_act_collect", "tek_cond_is_plastic", "tek_repeat_n", "tek_if"],
+    check: (st) => st.collected === 3 && st.wrongAction === 0,
+    hint: "Répétez 6 fois : avancer, puis si [objet = plastique] alors ramasser."
+  },
+  {
+    id: 8, palier: "Palier 2 • Capteurs & Conditions", universe: "Mobilité intelligente",
+    title: "8. Voiture autonome",
+    text: "La voiture doit rejoindre l'arrivée 🚩. Si un feu rouge 🚦 est devant elle, elle doit <strong>attendre</strong> qu'il passe au vert, sinon <strong>avancer</strong>.<br><strong>Utilisez 6 blocs seulement.</strong>",
+    limit: 6, w: 8, h: 3, bg: "#334155", robotIcon: "🚗",
+    start: { x: 0, y: 1, dir: "E" },
+    items: [ {x:2,y:1,t:"redlight"}, {x:5,y:1,t:"redlight"}, {x:7,y:1,t:"flag"} ],
+    toolbox: ["tek_move", "tek_act_wait", "tek_cond_on_flag2", "tek_cond_red_ahead", "tek_repeat_until", "tek_if_else"],
+    check: (st) => st.onFlag && st.wrongAction === 0,
+    hint: "Répétez jusqu'à [arrivée atteinte] : si [feu rouge devant] alors attendre, sinon avancer."
+  },
+  {
+    id: 9, palier: "Palier 2 • Capteurs & Conditions", universe: "Environnement marin",
+    title: "9. Bateau dépollueur",
+    text: "Aspirez toutes les nappes de pétrole 🛢️ devant vous, mais <strong>arrêtez le bateau (stop)</strong> dès qu'un récif 🧱 est juste devant.<br><strong>Utilisez 8 blocs seulement.</strong>",
+    limit: 8, w: 9, h: 3, bg: "#0369a1", robotIcon: "⛵",
+    start: { x: 0, y: 1, dir: "E" },
+    items: [ {x:1,y:1,t:"oil"}, {x:3,y:1,t:"oil"}, {x:4,y:1,t:"oil"}, {x:7,y:1,t:"wall"} ],
+    toolbox: ["tek_move", "tek_act_vacuum_oil", "tek_stop", "tek_cond_on_oil", "tek_cond_reef_ahead", "tek_repeat_n", "tek_if"],
+    check: (st) => st.oilCleaned === 3 && st.stoppedCleanly && !st.crashed,
+    hint: "Dans la boucle (8 fois) : si [récif devant] alors stop, puis avancer, puis si [nappe détectée] alors aspirer."
+  },
+  {
+    id: 10, palier: "Palier 2 • Capteurs & Conditions", universe: "Santé connectée",
+    title: "10. Robot infirmier",
+    text: "Passez devant les 6 chambres. Déposez un plateau uniquement devant les chambres ayant un appel patient 🔴.<br><strong>Utilisez 5 blocs seulement.</strong>",
+    limit: 5, w: 8, h: 3, bg: "#0f766e", robotIcon: "🏥",
+    start: { x: 0, y: 1, dir: "E" },
+    items: [ {x:2,y:1,t:"call"}, {x:4,y:1,t:"call"}, {x:5,y:1,t:"call"} ],
+    toolbox: ["tek_move", "tek_act_deliver", "tek_cond_patient_call", "tek_repeat_n", "tek_if"],
+    check: (st) => st.delivered === 3 && st.wrongAction === 0,
+    hint: "Répétez 6 fois : avancer, puis si [appel patient] alors déposer plateau."
+  },
+
+  // PALIER 3
+  {
+    id: 11, palier: "Palier 3 • Boucles conditionnelles", universe: "Sécurité civile",
+    title: "11. Robot pompier",
+    text: "Rejoignez l'incendie 🔥 au bout du couloir en L en tournant devant le mur, puis <strong>éteignez le feu</strong>.<br><strong>Utilisez 7 blocs seulement.</strong>",
+    limit: 7, w: 7, h: 7, bg: "#475569", robotIcon: "🚒",
+    start: { x: 1, y: 5, dir: "N" },
+    items: [
+      {x:1,y:0,t:"wall"}, {x:0,y:1,t:"wall"}, {x:2,y:2,t:"wall"}, {x:2,y:3,t:"wall"}, {x:2,y:4,t:"wall"}, {x:2,y:5,t:"wall"},
+      {x:5,y:1,t:"fire"}
+    ],
+    toolbox: ["tek_move", "tek_turn_right", "tek_act_extinguish", "tek_cond_on_fire", "tek_cond_wall_ahead", "tek_repeat_until", "tek_if_else"],
+    check: (st) => st.fireOut && !st.crashed,
+    hint: "Répétez jusqu'à [feu atteint] : si [mur devant] alors tourner à droite, sinon avancer. Puis « éteindre feu »."
+  },
+  {
+    id: 12, palier: "Palier 3 • Boucles conditionnelles", universe: "Océanographie",
+    title: "12. Sous-marin abyssal",
+    text: "Descendez jusqu'au fond marin ⚓ et prenez en photo chaque poisson bioluminescent 🐠 croisé en chemin.<br><strong>Utilisez 6 blocs seulement.</strong>",
+    limit: 6, w: 5, h: 8, bg: "#1e3a8a", robotIcon: "🤿",
+    start: { x: 2, y: 0, dir: "S" },
+    items: [ {x:2,y:2,t:"fish"}, {x:2,y:4,t:"fish"}, {x:2,y:5,t:"fish"}, {x:2,y:7,t:"anchor"} ],
+    toolbox: ["tek_move_down", "tek_act_photo", "tek_cond_on_anchor", "tek_cond_on_fish", "tek_repeat_until", "tek_if"],
+    check: (st) => st.onAnchor && st.photos === 3 && st.wrongAction === 0,
+    hint: "Répétez jusqu'à [fond atteint] : descendre, puis si [poisson détecté] alors photographier."
+  },
+  {
+    id: 13, palier: "Palier 3 • Boucles conditionnelles", universe: "Domotique",
+    title: "13. Aspirateur robot",
+    text: "Aspirez le couloir jusqu'à la base de recharge 🔋. Si un obstacle bloque le passage, tournez à droite.<br><strong>Utilisez 6 blocs seulement.</strong>",
+    limit: 6, w: 7, h: 7, bg: "#64748b", robotIcon: "🧹",
+    start: { x: 1, y: 1, dir: "E" },
+    items: [ {x:6,y:1,t:"wall"}, {x:5,y:6,t:"wall"}, {x:0,y:5,t:"wall"}, {x:1,y:5,t:"battery"} ],
+    toolbox: ["tek_act_vac_move", "tek_turn_right", "tek_cond_on_battery", "tek_cond_wall_ahead", "tek_repeat_until", "tek_if_else"],
+    check: (st) => st.onBattery && !st.crashed,
+    hint: "Répétez jusqu'à [sur base] : si [obstacle devant] alors tourner à droite, sinon avancer et aspirer."
+  },
+  {
+    id: 14, palier: "Palier 3 • Boucles conditionnelles", universe: "Transport ferroviaire",
+    title: "14. Chariot sur rails",
+    text: "Avancez jusqu'au quai 🚩. À chaque panneau flèche gauche ↖️, tournez à gauche pour suivre la voie.<br><strong>Utilisez 6 blocs seulement.</strong>",
+    limit: 6, w: 7, h: 7, bg: "#57534e", robotIcon: "🚋",
+    start: { x: 1, y: 5, dir: "E" },
+    items: [ {x:5,y:5,t:"arrowL"}, {x:5,y:1,t:"arrowL"}, {x:1,y:1,t:"flag"} ],
+    toolbox: ["tek_move", "tek_turn_left", "tek_cond_on_dock", "tek_cond_arrow_left", "tek_repeat_until", "tek_if"],
+    check: (st) => st.onFlag && !st.crashed,
+    hint: "Répétez jusqu'à [quai atteint] : avancer, puis si [flèche gauche] alors tourner à gauche."
+  },
+  {
+    id: 15, palier: "Palier 3 • Boucles conditionnelles", universe: "Télédétection",
+    title: "15. Drone de secours en montagne",
+    text: "Le drone cherche une balise de détresse 📡. S'il atteint un bord de zone, il fait demi-tour. Une fois sur la balise, il largue le kit.<br><strong>Utilisez 7 blocs seulement.</strong>",
+    limit: 7, w: 9, h: 3, bg: "#334155", robotIcon: "🚁",
+    start: { x: 4, y: 1, dir: "E" },
+    items: [ {x:1,y:1,t:"beacon"} ],
+    toolbox: ["tek_move", "tek_turn_back", "tek_act_drop_kit", "tek_cond_on_beacon", "tek_cond_edge_ahead", "tek_repeat_until", "tek_if"],
+    check: (st) => st.kitDropped && !st.crashed,
+    hint: "Répétez jusqu'à [balise détectée] : si [bord atteint] alors demi-tour, puis avancer. Larguez le kit après la boucle."
+  },
+
+  // PALIER 4
+  {
+    id: 16, palier: "Palier 4 • Logique & Imbrication (DNB)", universe: "Agriculture intelligente",
+    title: "16. Serre connectée 2D",
+    text: "Arrosez toutes les plantes 🌱 de la serre 4×4 en serpentin (aller-retour ligne par ligne).<br><strong>Utilisez 14 blocs seulement.</strong>",
+    limit: 14, w: 4, h: 4, bg: "#3f6212", robotIcon: "🤖",
+    start: { x: 0, y: 0, dir: "E" },
+    items: Array.from({length:16}, (_,i)=>({x:i%4, y:Math.floor(i/4), t:"plant"})),
+    toolbox: ["tek_act_water_move", "tek_act_water", "tek_move", "tek_turn_right", "tek_turn_left", "tek_repeat_n"],
+    check: (st) => st.watered === 16,
+    hint: "Répétez 2 fois : (répéter 3 arroser+avancer, arroser, droite, avancer, droite, répéter 3 arroser+avancer, arroser, gauche, avancer, gauche)."
+  },
+  {
+    id: 17, palier: "Palier 4 • Logique & Imbrication (DNB)", universe: "Industrie 4.0",
+    title: "17. Contrôle qualité (OU logique)",
+    text: "Inspectez 7 pièces sur le tapis. Rejetez la pièce si elle a une <strong>fissure OU un poids &lt; 10g</strong>, sinon validez-la.<br><strong>Utilisez 6 blocs seulement.</strong>",
+    limit: 6, w: 9, h: 3, bg: "#334155", robotIcon: "🦾",
+    start: { x: 0, y: 1, dir: "E" },
+    items: [
+      {x:1,y:1,t:"part_ok"}, {x:2,y:1,t:"part_crack"}, {x:3,y:1,t:"part_light"},
+      {x:4,y:1,t:"part_ok"}, {x:5,y:1,t:"part_both"}, {x:6,y:1,t:"part_ok"}, {x:7,y:1,t:"part_crack"}
+    ],
+    toolbox: ["tek_move_part", "tek_act_reject", "tek_act_accept", "tek_cond_crack_or_light", "tek_cond_crack_only", "tek_repeat_n", "tek_if_else"],
+    check: (st) => st.sortedOk === 3 && st.sortedBad === 4 && st.wrongAction === 0,
+    hint: "Répétez 7 fois : pièce suivante, puis si [fissure OU poids < 10g] alors rejeter, sinon valider."
+  },
+  {
+    id: 18, palier: "Palier 4 • Logique & Imbrication (DNB)", universe: "Génie civil",
+    title: "18. Écluse automatisée (ET logique)",
+    text: "Tant que la porte n'est pas ouverte : si <strong>bateau détecté ET niveau égal</strong>, ouvrez la porte ; sinon ajustez le niveau d'eau.<br><strong>Utilisez 6 blocs seulement.</strong>",
+    limit: 6, w: 5, h: 3, bg: "#0284c7", robotIcon: "🚢",
+    start: { x: 1, y: 1, dir: "E" },
+    items: [ {x:2,y:1,t:"gate"} ],
+    toolbox: ["tek_act_open_gate", "tek_act_level_water", "tek_cond_gate_open", "tek_cond_boat_and_level", "tek_cond_boat_only", "tek_repeat_until", "tek_if_else"],
+    check: (st) => st.gateOpen,
+    hint: "Répétez jusqu'à [porte ouverte] : si [bateau ET niveau égal] alors ouvrir porte, sinon ajuster niveau."
+  },
+  {
+    id: 19, palier: "Palier 4 • Logique & Imbrication (DNB)", universe: "Patrimoine & Robotique",
+    title: "19. Robot archéologue",
+    text: "Montez les 5 marches de la pyramide (1 case haut, 1 case droite) et scannez <strong>uniquement</strong> les hiéroglyphes 📜.<br><strong>Utilisez 6 blocs seulement.</strong>",
+    limit: 6, w: 7, h: 7, bg: "#92400e", robotIcon: "🤖",
+    start: { x: 0, y: 6, dir: "E" },
+    items: [ {x:2,y:4,t:"glyph"}, {x:3,y:3,t:"glyph"}, {x:5,y:1,t:"glyph"} ],
+    toolbox: ["tek_act_step_up", "tek_act_step_right", "tek_act_scan", "tek_cond_on_glyph", "tek_repeat_n", "tek_if"],
+    check: (st) => st.scanned === 3 && st.wrongAction === 0,
+    hint: "Répétez 5 fois : monter, avancer à droite, puis si [hiéroglyphe détecté] alors scanner."
+  },
+  {
+    id: 20, palier: "Palier 4 • Logique & Imbrication (DNB)", universe: "Aérospatiale",
+    title: "20. Satellite de maintenance",
+    text: "Rejoignez la station 🔋 en longeant les bords. Réparez 🔧 uniquement si <strong>panneau cassé ET énergie &gt; 20%</strong>.<br><strong>Utilisez 9 blocs seulement.</strong>",
+    limit: 9, w: 6, h: 6, bg: "#0f172a", robotIcon: "🛰️",
+    start: { x: 1, y: 1, dir: "E" },
+    items: [
+      {x:5,y:1,t:"wall"}, {x:4,y:5,t:"wall"},
+      {x:2,y:1,t:"panel_broken_ok"}, {x:3,y:1,t:"panel_broken_low"}, {x:4,y:2,t:"panel_broken_ok"},
+      {x:4,y:4,t:"battery"}
+    ],
+    toolbox: ["tek_move", "tek_turn_right", "tek_act_repair", "tek_cond_on_station", "tek_cond_wall_ahead", "tek_cond_broken_power", "tek_repeat_until", "tek_if_else", "tek_if"],
+    check: (st) => st.onBattery && st.repaired === 2 && st.wrongAction === 0 && !st.crashed,
+    hint: "Répétez jusqu'à [sur station] : si [obstacle devant] alors tourner à droite sinon avancer ; puis si [panneau cassé ET énergie > 20%] alors réparer."
+  }
+];
+
+/* Définition des blocs Blockly */
+const jsGen = (window.javascript && window.javascript.javascriptGenerator) || Blockly.JavaScript;
+
+function defineBlocks() {
+  if (typeof Blockly === "undefined") return;
+  // Chapeau violet "Programme du robot"
+  Blockly.Blocks['tek_start_hat'] = {
+    init: function() {
+      this.appendDummyInput().appendField("Programme du robot");
+      this.setNextStatement(true, null);
+      this.setColour("#9966ff");
+    }
+  };
+  jsGen.forBlock['tek_start_hat'] = () => "";
+
+  // Helper pour blocs d'action simples
+  function defStmt(type, label, fnName) {
+    Blockly.Blocks[type] = {
+      init: function() {
+        this.appendDummyInput().appendField(label);
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour("#4c97ff");
+      }
+    };
+    jsGen.forBlock[type] = (block) => `await __step('${block.id}', '${fnName}');\n`;
+  }
+
+  // Helper pour capteurs booléens (vert turquoise comme dans Pix)
+  function defCond(type, label, condId) {
+    Blockly.Blocks[type] = {
+      init: function() {
+        this.appendDummyInput().appendField(label);
+        this.setOutput(true, "Boolean");
+        this.setColour("#0fbd8c");
+      }
+    };
+    jsGen.forBlock[type] = () => [`__cond('${condId}')`, 0];
+  }
+
+  // Avancer vers [direction]
+  Blockly.Blocks['tek_move_dir'] = {
+    init: function() {
+      this.appendDummyInput()
+        .appendField("avancer vers")
+        .appendField(new Blockly.FieldDropdown([["le nord","N"],["le sud","S"],["l'est","E"],["l'ouest","W"]]), "DIR");
+      this.setPreviousStatement(true, null);
+      this.setNextStatement(true, null);
+      this.setColour("#4c97ff");
+    }
+  };
+  jsGen.forBlock['tek_move_dir'] = (block) => {
+    const dir = block.getFieldValue('DIR');
+    return `await __step('${block.id}', 'move_${dir}');\n`;
+  };
+
+  // Actions
+  defStmt('tek_move', 'avancer', 'move');
+  defStmt('tek_move_down', 'descendre', 'move');
+  defStmt('tek_move_part', 'pièce suivante', 'move');
+  defStmt('tek_turn_right', 'tourner à droite 90°', 'turnRight');
+  defStmt('tek_turn_left', 'tourner à gauche 90°', 'turnLeft');
+  defStmt('tek_turn_back', 'demi-tour', 'turnBack');
+  defStmt('tek_stop', 'stop', 'stop');
+
+  defStmt('tek_act_water', 'arroser', 'water');
+  defStmt('tek_act_water_move', 'arroser et avancer', 'water_move');
+  defStmt('tek_act_drop', 'déposer colis', 'drop');
+  defStmt('tek_act_engrave_move', 'graver et avancer', 'engrave_move');
+  defStmt('tek_act_clean', 'nettoyer', 'clean');
+  defStmt('tek_act_mow_move', 'tondre et avancer', 'mow_move');
+  defStmt('tek_act_bypass', 'contourner', 'bypass');
+  defStmt('tek_act_collect', 'ramasser', 'collect_plastic');
+  defStmt('tek_act_wait', 'attendre', 'wait_light');
+  defStmt('tek_act_vacuum_oil', 'aspirer', 'vacuum_oil');
+  defStmt('tek_act_deliver', 'déposer plateau', 'deliver_tray');
+  defStmt('tek_act_extinguish', 'éteindre feu', 'extinguish');
+  defStmt('tek_act_photo', 'photographier', 'photo');
+  defStmt('tek_act_vac_move', 'avancer et aspirer', 'vac_move');
+  defStmt('tek_act_drop_kit', 'larguer kit', 'drop_kit');
+  defStmt('tek_act_reject', 'rejeter', 'reject');
+  defStmt('tek_act_accept', 'valider', 'accept');
+  defStmt('tek_act_open_gate', 'ouvrir porte', 'open_gate');
+  defStmt('tek_act_level_water', 'ajuster niveau', 'level_water');
+  defStmt('tek_act_step_up', 'monter', 'step_up');
+  defStmt('tek_act_step_right', 'avancer à droite', 'step_right');
+  defStmt('tek_act_scan', 'scanner', 'scan');
+  defStmt('tek_act_repair', 'réparer', 'repair');
+
+  // Conditions
+  defCond('tek_cond_on_flower', 'fleur survolée', 'on_flower');
+  defCond('tek_cond_on_flag', 'drapeau atteint', 'on_flag');
+  defCond('tek_cond_on_flag2', 'arrivée atteinte', 'on_flag');
+  defCond('tek_cond_on_dock', 'quai atteint', 'on_flag');
+  defCond('tek_cond_crater_ahead', 'cratère devant', 'crater_ahead');
+  defCond('tek_cond_is_plastic', 'objet = plastique', 'is_plastic');
+  defCond('tek_cond_red_ahead', 'feu rouge devant', 'red_ahead');
+  defCond('tek_cond_on_oil', 'nappe détectée', 'on_oil');
+  defCond('tek_cond_reef_ahead', 'récif devant', 'wall_ahead');
+  defCond('tek_cond_wall_ahead', 'obstacle devant', 'wall_ahead');
+  defCond('tek_cond_edge_ahead', 'bord atteint', 'edge_ahead');
+  defCond('tek_cond_patient_call', 'appel patient', 'patient_call');
+  defCond('tek_cond_on_fire', 'feu atteint', 'on_fire');
+  defCond('tek_cond_on_anchor', 'fond atteint', 'on_anchor');
+  defCond('tek_cond_on_fish', 'poisson détecté', 'on_fish');
+  defCond('tek_cond_on_battery', 'sur base', 'on_battery');
+  defCond('tek_cond_on_station', 'sur station', 'on_battery');
+  defCond('tek_cond_arrow_left', 'flèche gauche', 'on_arrowL');
+  defCond('tek_cond_on_beacon', 'balise détectée', 'on_beacon');
+  defCond('tek_cond_crack_or_light', 'fissure OU poids < 10g', 'crack_or_light');
+  defCond('tek_cond_crack_only', 'fissure seule', 'crack_only');
+  defCond('tek_cond_gate_open', 'porte ouverte', 'gate_open');
+  defCond('tek_cond_boat_and_level', 'bateau ET niveau égal', 'boat_and_level');
+  defCond('tek_cond_boat_only', 'bateau seul', 'boat_only');
+  defCond('tek_cond_on_glyph', 'hiéroglyphe détecté', 'on_glyph');
+  defCond('tek_cond_broken_power', 'panneau cassé ET énergie > 20%', 'broken_and_power');
+
+  // Répéter N fois
+  Blockly.Blocks['tek_repeat_n'] = {
+    init: function() {
+      this.appendDummyInput()
+        .appendField("répéter")
+        .appendField(new Blockly.FieldNumber(2, 1, 20, 1), "TIMES")
+        .appendField("fois");
+      this.appendStatementInput("DO");
+      this.setPreviousStatement(true, null);
+      this.setNextStatement(true, null);
+      this.setColour("#ffab19");
+    }
+  };
+  jsGen.forBlock['tek_repeat_n'] = (block, generator) => {
+    const n = Number(block.getFieldValue('TIMES')) || 1;
+    const branch = generator.statementToCode(block, 'DO');
+    return `for (let __i = 0; __i < ${n}; __i++) {\n${branch}}\n`;
+  };
+
+  // Répéter jusqu'à
+  Blockly.Blocks['tek_repeat_until'] = {
+    init: function() {
+      this.appendValueInput("COND").setCheck("Boolean").appendField("répéter jusqu'à");
+      this.appendStatementInput("DO");
+      this.setPreviousStatement(true, null);
+      this.setNextStatement(true, null);
+      this.setColour("#ffab19");
+    }
+  };
+  jsGen.forBlock['tek_repeat_until'] = (block, generator) => {
+    const cond = generator.valueToCode(block, 'COND', 0) || 'false';
+    const branch = generator.statementToCode(block, 'DO');
+    return `let __g = 0;\nwhile (!(${cond}) && __g++ < 60) {\n${branch}}\n`;
+  };
+
+  // Si ... alors
+  Blockly.Blocks['tek_if'] = {
+    init: function() {
+      this.appendValueInput("COND").setCheck("Boolean").appendField("si");
+      this.appendStatementInput("DO").appendField("alors");
+      this.setPreviousStatement(true, null);
+      this.setNextStatement(true, null);
+      this.setColour("#ffab19");
+    }
+  };
+  jsGen.forBlock['tek_if'] = (block, generator) => {
+    const cond = generator.valueToCode(block, 'COND', 0) || 'false';
+    const branch = generator.statementToCode(block, 'DO');
+    return `if (${cond}) {\n${branch}}\n`;
+  };
+
+  // Si ... alors ... sinon
+  Blockly.Blocks['tek_if_else'] = {
+    init: function() {
+      this.appendValueInput("COND").setCheck("Boolean").appendField("si");
+      this.appendStatementInput("DO").appendField("alors");
+      this.appendStatementInput("ELSE").appendField("sinon");
+      this.setPreviousStatement(true, null);
+      this.setNextStatement(true, null);
+      this.setColour("#ffab19");
+    }
+  };
+  jsGen.forBlock['tek_if_else'] = (block, generator) => {
+    const cond = generator.valueToCode(block, 'COND', 0) || 'false';
+    const branch = generator.statementToCode(block, 'DO');
+    const elseBranch = generator.statementToCode(block, 'ELSE');
+    return `if (${cond}) {\n${branch}} else {\n${elseBranch}}\n`;
+  };
+}
+
+defineBlocks();
+
+let workspace = null;
+let hatBlock = null;
+let currentIdx = 0;
+let solvedSet = new Set();
+let running = false;
+let simState = null;
+
+const $ = (id) => document.getElementById(id);
+
+function initSelect() {
+  const sel = $("challengeSelect");
+  sel.innerHTML = "";
+  CHALLENGES.forEach((c, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = (solvedSet.has(c.id) ? "✅ " : "") + c.title;
+    sel.appendChild(opt);
+  });
+  sel.value = currentIdx;
+}
+
+function buildWorkspace(ch) {
+  if (typeof Blockly === "undefined") {
+    document.getElementById("blocklyDiv").innerHTML = "<div style='padding:20px;color:#991b1b;font-weight:700;'>⚠️ Google Blockly nécessite une connexion Internet pour charger le glisser-déposer.</div>";
+    return;
+  }
+  if (workspace) workspace.dispose();
+  const toolboxXml = {
+    kind: "flyoutToolbox",
+    contents: ch.toolbox.map(t => ({ kind: "block", type: t }))
+  };
+  workspace = Blockly.inject('blocklyDiv', {
+    toolbox: toolboxXml,
+    renderer: 'zelos',
+    trashcan: true,
+    maxBlocks: ch.limit + 1, // +1 pour le bloc chapeau
+    move: { scrollbars: true, drag: true, wheel: false },
+    zoom: { controls: false, wheel: false, startScale: 0.86 }
+  });
+  resetHat();
+  workspace.addChangeListener(updateRemaining);
+  updateRemaining();
+}
+
+function resetHat() {
+  workspace.clear();
+  hatBlock = workspace.newBlock('tek_start_hat');
+  hatBlock.initSvg();
+  hatBlock.render();
+  hatBlock.setDeletable(false);
+  hatBlock.moveBy(24, 24);
+  updateRemaining();
+}
+
+function getUserBlockCount() {
+  if (!workspace) return 0;
+  return Math.max(0, workspace.getAllBlocks(false).length - 1);
+}
+
+function updateRemaining() {
+  const ch = CHALLENGES[currentIdx];
+  const used = getUserBlockCount();
+  const rem = ch.limit - used;
+  const el = $("blocksRemaining");
+  if (rem >= 0) {
+    el.textContent = `${rem} bloc${rem > 1 ? 's' : ''} restant${rem > 1 ? 's' : ''}`;
+    el.className = "blocks-remaining-float";
+  } else {
+    el.textContent = `Limite dépassée (${used}/${ch.limit})`;
+    el.className = "blocks-remaining-float over";
+  }
+}
+
+function loadChallenge(idx) {
+  if (running) return;
+  $("validateBtn").style.display = "inline-block";
+  $("nextBtn").style.display = "none";
+  currentIdx = idx;
+  const ch = CHALLENGES[idx];
+  $("palierPill").textContent = ch.palier;
+  $("universePill").textContent = ch.universe;
+  $("limitPill").textContent = `Limite : ${ch.limit} blocs`;
+  $("questionText").innerHTML = ch.text;
+  $("feedbackBox").className = "feedback-box";
+  $("feedbackBox").innerHTML = "";
+  initSelect();
+  buildWorkspace(ch);
+  resetSim();
+}
+
+/* Moteur de simulation sur grille */
+function resetSim() {
+  const ch = CHALLENGES[currentIdx];
+  simState = {
+    robot: { ...ch.start },
+    items: ch.items.map(it => ({ ...it })),
+    wateredCells: new Set(),
+    doneCells: new Set(),
+    engravedCells: new Set(),
+    watered: 0, dropped: 0, engraved: 0, cleaned: 0, mowed: 0,
+    collected: 0, oilCleaned: 0, delivered: 0, photos: 0,
+    scanned: 0, repaired: 0, sortedOk: 0, sortedBad: 0,
+    wrongAction: 0, crashed: false, stoppedCleanly: false,
+    onFlag: false, fireOut: false, onAnchor: false, onBattery: false,
+    kitDropped: false, gateOpen: false, waterLevelEqual: false,
+    steps: 0
+  };
+  $("stageStatus").textContent = "Prêt à exécuter.";
+  renderGrid();
+}
+
+const ICONS = {
+  flower: "🌸", dropzone: "🎯", base: "🏠", panel: "☀️", grass: "🌿",
+  crater: "🕳️", flag: "🚩", plastic: "🧴", metal: "🥫", redlight: "🚦",
+  greenlight: "🟢", oil: "🛢️", wall: "🧱", call: "🔴", fire: "🔥",
+  fish: "🐠", anchor: "⚓", battery: "🔋", arrowL: "↖️", beacon: "📡",
+  plant: "🌱", part_ok: "⚙️", part_crack: "💔", part_light: "🪶", part_both: "⚠️",
+  gate: "🚧", glyph: "📜", panel_broken_ok: "🔧", panel_broken_low: "🪫"
+};
+
+function renderGrid() {
+  const ch = CHALLENGES[currentIdx];
+  const board = $("gridBoard");
+  board.style.gridTemplateColumns = `repeat(${ch.w}, 30px)`;
+  board.style.background = ch.bg;
+  board.innerHTML = "";
+
+  for (let y = 0; y < ch.h; y++) {
+    for (let x = 0; x < ch.w; x++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      const key = `${x},${y}`;
+      if (simState.wateredCells.has(key)) cell.classList.add("watered");
+      if (simState.doneCells.has(key)) cell.classList.add("done");
+      if (simState.engravedCells.has(key)) cell.classList.add("watered");
+
+      const it = simState.items.find(i => i.x === x && i.y === y);
+      if (it) {
+        if (it.t === "wall") cell.classList.add("wall");
+        else if (it.t === "crater") cell.classList.add("crater");
+        else cell.textContent = ICONS[it.t] || "•";
+      }
+
+      if (simState.robot.x === x && simState.robot.y === y) {
+        const tok = document.createElement("div");
+        tok.className = "robot-token";
+        tok.textContent = ch.robotIcon;
+        cell.appendChild(tok);
+      }
+      board.appendChild(cell);
+    }
+  }
+}
+
+function itemAt(x, y) { return simState.items.find(i => i.x === x && i.y === y); }
+
+function evalCond(cond) {
+  const ch = CHALLENGES[currentIdx];
+  const r = simState.robot;
+  const [dx, dy] = DIRS[r.dir];
+  const nx = r.x + dx, ny = r.y + dy;
+  const ahead = itemAt(nx, ny);
+  const here = itemAt(r.x, r.y);
+
+  switch (cond) {
+    case "on_flower": return !!(here && here.t === "flower");
+    case "on_flag": return !!(here && here.t === "flag");
+    case "crater_ahead": return !!(ahead && ahead.t === "crater");
+    case "is_plastic": return !!(here && here.t === "plastic");
+    case "red_ahead": return !!(ahead && ahead.t === "redlight");
+    case "on_oil": return !!(here && here.t === "oil");
+    case "wall_ahead": return (nx < 0 || ny < 0 || nx >= ch.w || ny >= ch.h) || !!(ahead && ahead.t === "wall");
+    case "edge_ahead": return (nx < 0 || ny < 0 || nx >= ch.w || ny >= ch.h);
+    case "patient_call": return !!(here && here.t === "call");
+    case "on_fire": return !!(here && here.t === "fire");
+    case "on_anchor": return !!(here && here.t === "anchor");
+    case "on_fish": return !!(here && here.t === "fish");
+    case "on_battery": return !!(here && here.t === "battery");
+    case "on_arrowL": return !!(here && here.t === "arrowL");
+    case "on_beacon": return !!(here && here.t === "beacon");
+    case "crack_or_light": return !!(here && (here.t === "part_crack" || here.t === "part_light" || here.t === "part_both"));
+    case "crack_only": return !!(here && here.t === "part_crack");
+    case "gate_open": return simState.gateOpen;
+    case "boat_and_level": return simState.waterLevelEqual;
+    case "boat_only": return true;
+    case "on_glyph": return !!(here && here.t === "glyph");
+    case "broken_and_power": return !!(here && here.t === "panel_broken_ok");
+    default: return false;
+  }
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function execStep(blockId, fnName) {
+  if (!running || simState.crashed || simState.stoppedCleanly) return;
+  if (++simState.steps > 220) {
+    simState.crashed = true;
+    $("stageStatus").textContent = "⚠️ Boucle trop longue (arrêt sécurité).";
+    return;
+  }
+  workspace.highlightBlock(blockId);
+  await sleep(165);
+
+  const ch = CHALLENGES[currentIdx];
+  const r = simState.robot;
+  const here = itemAt(r.x, r.y);
+  const key = `${r.x},${r.y}`;
+
+  if (fnName === "move" || fnName.startsWith("move_")) {
+    if (fnName.startsWith("move_")) r.dir = fnName.split("_")[1];
+    const [dx, dy] = DIRS[r.dir];
+    const nx = r.x + dx, ny = r.y + dy;
+    if (nx < 0 || ny < 0 || nx >= ch.w || ny >= ch.h) {
+      simState.crashed = true;
+      $("stageStatus").textContent = "💥 Sortie de la grille !";
+    } else {
+      const ahead = itemAt(nx, ny);
+      if (ahead && (ahead.t === "wall" || ahead.t === "crater" || ahead.t === "redlight")) {
+        simState.crashed = true;
+        $("stageStatus").textContent = "💥 Collision ou feu rouge grillé !";
+      } else {
+        r.x = nx; r.y = ny;
+        const nh = itemAt(r.x, r.y);
+        if (nh && nh.t === "flag") simState.onFlag = true;
+        if (nh && nh.t === "anchor") simState.onAnchor = true;
+        if (nh && nh.t === "battery") simState.onBattery = true;
+      }
+    }
+  } else if (fnName === "turnRight") r.dir = DIR_RIGHT[r.dir];
+  else if (fnName === "turnLeft") r.dir = DIR_LEFT[r.dir];
+  else if (fnName === "turnBack") r.dir = DIR_BACK[r.dir];
+  else if (fnName === "stop") {
+    simState.stoppedCleanly = true;
+    $("stageStatus").textContent = "⏹️ Programme arrêté proprement.";
+  } else if (fnName === "water") {
+    if (here && (here.t === "flower" || here.t === "plant") && !simState.wateredCells.has(key)) {
+      simState.wateredCells.add(key); simState.watered++;
+    } else simState.wrongAction++;
+  } else if (fnName === "water_move") {
+    if (here && here.t === "plant" && !simState.wateredCells.has(key)) {
+      simState.wateredCells.add(key); simState.watered++;
+    }
+    const [wx, wy] = DIRS[r.dir];
+    if (r.x+wx<0||r.y+wy<0||r.x+wx>=ch.w||r.y+wy>=ch.h) simState.crashed=true;
+    else { r.x += wx; r.y += wy; }
+  } else if (fnName === "drop") {
+    if (here && here.t === "dropzone") simState.dropped = 1; else simState.wrongAction++;
+  } else if (fnName === "engrave_move") {
+    simState.engravedCells.add(key); simState.engraved = simState.engravedCells.size;
+    const [ex, ey] = DIRS[r.dir];
+    if (r.x+ex<0||r.y+ey<0||r.x+ex>=ch.w||r.y+ey>=ch.h) simState.crashed=true;
+    else { r.x += ex; r.y += ey; }
+  } else if (fnName === "clean") {
+    if (here && here.t === "panel" && !simState.doneCells.has(key)) { simState.doneCells.add(key); simState.cleaned++; }
+    else simState.wrongAction++;
+  } else if (fnName === "mow_move") {
+    if (here && here.t === "grass" && !simState.doneCells.has(key)) { simState.doneCells.add(key); simState.mowed++; }
+    const [mx, my] = DIRS[r.dir];
+    if (r.x+mx>=0&&r.y+my>=0&&r.x+mx<ch.w&&r.y+my<ch.h) { r.x += mx; r.y += my; }
+  } else if (fnName === "bypass") {
+    const [bx, by] = DIRS[r.dir];
+    if (r.x + 2*bx < ch.w) { r.x += 2*bx; r.y += 2*by; } else simState.crashed = true;
+    if (itemAt(r.x, r.y)?.t === "flag") simState.onFlag = true;
+  } else if (fnName === "collect_plastic") {
+    if (here && here.t === "plastic") { here.t = "done"; simState.doneCells.add(key); simState.collected++; }
+    else simState.wrongAction++;
+  } else if (fnName === "wait_light") {
+    const [lx, ly] = DIRS[r.dir];
+    const lt = itemAt(r.x + lx, r.y + ly);
+    if (lt && lt.t === "redlight") lt.t = "greenlight";
+  } else if (fnName === "vacuum_oil") {
+    if (here && here.t === "oil") { here.t = "done"; simState.doneCells.add(key); simState.oilCleaned++; }
+    else simState.wrongAction++;
+  } else if (fnName === "deliver_tray") {
+    if (here && here.t === "call" && !simState.doneCells.has(key)) { simState.doneCells.add(key); simState.delivered++; }
+    else simState.wrongAction++;
+  } else if (fnName === "extinguish") {
+    if (here && here.t === "fire") { here.t = "done"; simState.doneCells.add(key); simState.fireOut = true; }
+    else simState.wrongAction++;
+  } else if (fnName === "photo") {
+    if (here && here.t === "fish" && !simState.doneCells.has(key)) { simState.doneCells.add(key); simState.photos++; }
+    else simState.wrongAction++;
+  } else if (fnName === "vac_move") {
+    const [vx, vy] = DIRS[r.dir];
+    if (r.x+vx<0||r.y+vy<0||r.x+vx>=ch.w||r.y+vy>=ch.h || itemAt(r.x+vx,r.y+vy)?.t==="wall") simState.crashed = true;
+    else {
+      simState.doneCells.add(key);
+      r.x += vx; r.y += vy;
+      if (itemAt(r.x, r.y)?.t === "battery") simState.onBattery = true;
+    }
+  } else if (fnName === "drop_kit") {
+    if (here && here.t === "beacon") { simState.doneCells.add(key); simState.kitDropped = true; }
+    else simState.wrongAction++;
+  } else if (fnName === "reject") {
+    if (here && (here.t === "part_crack" || here.t === "part_light" || here.t === "part_both")) {
+      simState.doneCells.add(key); simState.sortedBad++;
+    } else simState.wrongAction++;
+  } else if (fnName === "accept") {
+    if (here && here.t === "part_ok") { simState.doneCells.add(key); simState.sortedOk++; }
+    else simState.wrongAction++;
+  } else if (fnName === "level_water") {
+    simState.waterLevelEqual = true;
+  } else if (fnName === "open_gate") {
+    if (simState.waterLevelEqual) {
+      simState.gateOpen = true;
+      const g = simState.items.find(i => i.t === "gate");
+      if (g) g.t = "flag";
+    } else simState.wrongAction++;
+  } else if (fnName === "step_up") {
+    if (r.y - 1 >= 0) r.y -= 1; else simState.crashed = true;
+  } else if (fnName === "step_right") {
+    if (r.x + 1 < ch.w) r.x += 1; else simState.crashed = true;
+  } else if (fnName === "scan") {
+    if (here && here.t === "glyph" && !simState.doneCells.has(key)) { simState.doneCells.add(key); simState.scanned++; }
+    else simState.wrongAction++;
+  } else if (fnName === "repair") {
+    if (here && here.t === "panel_broken_ok" && !simState.doneCells.has(key)) { simState.doneCells.add(key); simState.repaired++; }
+    else simState.wrongAction++;
+  }
+  renderGrid();
+}
+
+async function runSimulation() {
+  if (running) return false;
+  resetSim();
+  jsGen.init(workspace);
+  const code = jsGen.blockToCode(hatBlock);
+  if (!code || !code.trim()) {
+    $("stageStatus").textContent = "Emboîtez des blocs sous « Programme du robot » !";
+    return false;
+  }
+  running = true;
+  $("execBtn").disabled = true;
+  $("stageStatus").textContent = "Exécution en cours...";
+  try {
+    const fn = new Function('__step', '__cond', `return (async () => {\n${code}\n})();`);
+    await fn(execStep, evalCond);
+  } catch (err) {
+    console.error(err);
+    simState.crashed = true;
+  }
+  workspace.highlightBlock(null);
+  running = false;
+  $("execBtn").disabled = false;
+  if (!simState.crashed && !simState.stoppedCleanly) {
+    $("stageStatus").textContent = "Exécution terminée.";
+  }
+  return true;
+}
+
+$("execBtn").onclick = () => runSimulation();
+$("resetGridBtn").onclick = () => { if (!running) resetSim(); };
+$("clearProgBtn").onclick = () => { if (!running) { resetHat(); resetSim(); } };
+
+$("validateBtn").onclick = async () => {
+  if (running) return;
+  const ok = await runSimulation();
+  if (!ok) return;
+  const ch = CHALLENGES[currentIdx];
+  const used = getUserBlockCount();
+  const fb = $("feedbackBox");
+
+  if (ch.check(simState) && used <= ch.limit) { if (window.__tekFocusLost) { fb.className = "feedback-box ok"; fb.innerHTML = "✅ <strong>Défi réussi</strong>, mais <strong>0 TEK accordé</strong> (sortie de fenêtre détectée)."; setTimeout(() => { if (!running) loadChallenge((currentIdx + 1) % CHALLENGES.length); }, 1300); return; } if (window.parent && window.parent !== window) window.parent.postMessage({ type: "TEK_POINT" }, "*");
+    solvedSet.add(ch.id);
+    $("scoreBadge").textContent = `Réussis : ${solvedSet.size} / ${CHALLENGES.length}`;
+    initSelect();
+    fb.className = "feedback-box ok";
+    fb.innerHTML = `✅ <strong>Bravo ! Défi réussi en ${used} bloc${used>1?'s':''}.</strong> Passage au défi suivant...`;
+    setTimeout(() => { if (!running) loadChallenge((currentIdx + 1) % CHALLENGES.length); }, 1200);
+  } else {
+    fb.className = "feedback-box ko";
+    let reason = "L'objectif de la mission n'est pas encore atteint.";
+    if (used > ch.limit) reason = `Votre programme utilise ${used} blocs, alors que la limite est de ${ch.limit} blocs.`;
+    else if (simState.wrongAction > 0) reason = "Une action a été déclenchée au mauvais endroit (ou sur le mauvais objet).";
+    fb.innerHTML = `❌ <strong>Mauvaise réponse (0 TEK).</strong> ${reason}<br><em>Indice :</em> ${ch.hint}`;
+    $("validateBtn").style.display = "none";
+    $("nextBtn").style.display = "inline-block";
+  }
+};
+
+$("nextBtn").onclick = () => {
+  if (running) return;
+  loadChallenge((currentIdx + 1) % CHALLENGES.length);
+};
+
+$("skipBtn").onclick = () => {
+  if (running) return;
+  loadChallenge((currentIdx + 1) % CHALLENGES.length);
+};
+
+$("challengeSelect").onchange = (e) => {
+  loadChallenge(parseInt(e.target.value, 10));
+};
+
+loadChallenge(0);
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>

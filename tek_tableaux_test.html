@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tek — Lecture de caractéristiques & Tableaux (20 questions • 3ème)</title>
+<style>
+  :root {
+    --pix-purple: #6c4ce4;
+    --pix-purple-dark: #5535cc;
+    --pix-lavender: #f3f1fc;
+    --pix-border: #e0dcf4;
+    --pix-yellow-bg: #fff9db;
+    --pix-blue-cell: #3b82f6;
+    --pix-text: #1e293b;
+    --pix-muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f6f7fb;
+    color: var(--pix-text);
+    padding: 16px;
+  }
+  .tek-shell { max-width: 1060px; margin: 0 auto; }
+
+  .tek-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; background: #fff; padding: 10px 16px;
+    border-radius: 12px; border: 1px solid var(--pix-border);
+    box-shadow: 0 2px 6px rgba(30,41,59,0.04);
+  }
+  .tek-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--pix-purple); }
+  .tek-brand span.badge {
+    background: var(--pix-lavender); color: var(--pix-purple); font-size: 0.75rem;
+    padding: 3px 8px; border-radius: 999px; font-weight: 700;
+  }
+  .tek-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-select {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+    font-size: 0.9rem; background: #fff; color: var(--pix-text); max-width: 360px;
+  }
+  .tek-score {
+    font-weight: 700; font-size: 0.9rem; background: var(--pix-lavender);
+    color: var(--pix-purple); padding: 6px 12px; border-radius: 8px;
+  }
+
+  .focus-banner {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--pix-yellow-bg);
+    border: 1px solid #f5d061; border-radius: 8px 8px 0 0; padding: 6px 14px;
+    font-size: 0.85rem; font-weight: 600; color: #5c4300; margin-left: 12px;
+  }
+  .focus-icon {
+    background: #f5b700; color: #fff; width: 22px; height: 22px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+
+  .pix-card {
+    background: #fff; border-radius: 14px; border: 1px solid var(--pix-border);
+    box-shadow: 0 6px 24px rgba(108, 76, 228, 0.08); padding: 22px 26px;
+  }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
+  .pill.palier { background: #fef3c7; color: #92400e; }
+  .question-text { font-size: 1.03rem; line-height: 1.55; margin: 0 0 16px 0; }
+
+  /* Tableaux style Pix */
+  .tables-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  table.pix-tbl {
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  table.pix-tbl th {
+    background: #334155;
+    color: #fff;
+    font-weight: 700;
+    padding: 8px 12px;
+    border: 1px solid #1e293b;
+    text-align: center;
+  }
+  table.pix-tbl td {
+    padding: 7px 12px;
+    border: 1px solid #cbd5e1;
+    text-align: center;
+  }
+  table.pix-tbl td.blue-hole {
+    background: var(--pix-blue-cell);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+
+  /* Arbre de décision visuel */
+  .tree-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .tree-title {
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tree-rule {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #3b82f6;
+    border-radius: 6px;
+    padding: 6px 12px;
+    margin-bottom: 6px;
+  }
+  .tag-oui { color: #166534; font-weight: 700; background: #dcfce7; padding: 1px 6px; border-radius: 4px; }
+  .tag-non { color: #991b1b; font-weight: 700; background: #fee2e2; padding: 1px 6px; border-radius: 4px; }
+
+  /* Zone réponse lavande style Pix */
+  .answer-band {
+    background: var(--pix-lavender);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ans-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ans-row label {
+    font-weight: 700;
+    min-width: 110px;
+    color: #1e293b;
+  }
+  .ans-select, .ans-input {
+    padding: 7px 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: 1.5px solid #94a3b8;
+    border-radius: 6px;
+    background: #fff;
+    min-width: 190px;
+  }
+  .ans-select:focus, .ans-input:focus {
+    outline: none; border-color: var(--pix-purple); box-shadow: 0 0 0 3px rgba(108,76,228,0.15);
+  }
+
+  .pix-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn-skip {
+    background: #fff; color: var(--pix-purple); border: 1.5px solid var(--pix-purple);
+    border-radius: 999px; padding: 9px 20px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .btn-skip:hover { background: var(--pix-lavender); }
+  .btn-validate {
+    background: var(--pix-purple); color: #fff; border: none; border-radius: 999px;
+    padding: 9px 24px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(108, 76, 228, 0.25);
+  }
+  .btn-validate:hover { background: var(--pix-purple-dark); }
+
+  .feedback-box { margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.92rem; line-height: 1.45; display: none; }
+  .feedback-box.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  .feedback-box.ko { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">
+      ⚡ Tek <span class="badge">Caractéristiques & Tableaux • 20 questions • 3ème</span>
+    </div>
+    <div class="tek-controls">
+      <select id="qSelect" class="tek-select" aria-label="Choisir une question"></select>
+      <div class="tek-score" id="scoreBadge">Réussis : 0 / 20</div>
+    </div>
+  </div>
+
+  <div class="focus-banner">
+    <span class="focus-icon">?</span>
+    <span>Mode focus. Analysez les tableaux et arbres de décision pour compléter les cases bleues.</span>
+  </div>
+
+  <div class="pix-card">
+    <div class="meta-row">
+      <span class="pill palier" id="palierPill">Palier 1</span>
+      <span class="pill" id="universePill">Univers</span>
+    </div>
+    <p class="question-text" id="questionText"></p>
+
+    <div class="tables-area" id="tablesArea"></div>
+    <div class="tree-box" id="treeBox" style="display:none;"></div>
+    <div class="answer-band" id="answerBand"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+
+    <div class="pix-footer">
+      <button class="btn-skip" id="skipBtn" type="button">Je passe</button>
+      <button class="btn-validate" id="validateBtn" type="button">Je valide →</button>
+        <button class="btn-validate" id="nextBtn" type="button" style="display:none;">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function tbl(headers, rows) {
+  let h = `<table class="pix-tbl"><thead><tr>${headers.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>`;
+  rows.forEach(r => {
+    h += `<tr>${r.map(c => {
+      if (typeof c === "string" && c.startsWith("#")) return `<td class="blue-hole">${c.slice(1)}</td>`;
+      return `<td>${c}</td>`;
+    }).join("")}</tr>`;
+  });
+  return h + `</tbody></table>`;
+}
+
+const QUESTIONS = [
+  // PALIER 1 : Lecture directe de caractéristiques
+  {
+    id: 1, palier: "Palier 1 • Lecture de caractéristiques", universe: "Matériaux (3ème)",
+    title: "1. Choisir un matériau",
+    prompt: "À l'aide du tableau de caractéristiques ci-dessous, répondez aux deux questions.",
+    tables: () => tbl(["Matériau", "Masse volumique", "Conducteur électrique", "Recyclable"], [
+      ["Acier", "7,8 g/cm³", "Oui", "Oui"],
+      ["Aluminium", "2,7 g/cm³", "Oui", "Oui"],
+      ["Plastique ABS", "1,05 g/cm³", "Non", "Oui"],
+      ["Cuivre", "8,9 g/cm³", "Oui", "Oui"]
+    ]),
+    fields: [
+      { label:"Matériau le plus léger :", type:"select", opts:["Acier","Aluminium","Plastique ABS","Cuivre"], ans:"Plastique ABS" },
+      { label:"Conducteur le plus léger :", type:"select", opts:["Acier","Aluminium","Plastique ABS","Cuivre"], ans:"Aluminium" }
+    ],
+    exp: "Le Plastique ABS a la plus faible masse volumique (1,05 g/cm³) mais n'est pas conducteur ; parmi les conducteurs, c'est l'Aluminium (2,7 g/cm³)."
+  },
+  {
+    id: 2, palier: "Palier 1 • Lecture de caractéristiques", universe: "Capteurs & Arduino",
+    title: "2. Caractéristiques de capteurs",
+    prompt: "Complétez les choix techniques à partir de la fiche des capteurs.",
+    tables: () => tbl(["Capteur", "Grandeur mesurée", "Tension", "Portée / Plage"], [
+      ["HC-SR04", "Distance", "5 V", "2 cm – 400 cm"],
+      ["DHT11", "Température / Humidité", "3,3 V – 5 V", "0 °C – 50 °C"],
+      ["LDR", "Luminosité", "5 V", "0 – 1000 lux"],
+      ["PIR", "Mouvement", "5 V", "0 – 7 m"]
+    ]),
+    fields: [
+      { label:"Capteur pour un parking (3 m) :", type:"select", opts:["HC-SR04","DHT11","LDR","PIR"], ans:"HC-SR04" },
+      { label:"Capteur pour une serre (25 °C) :", type:"select", opts:["HC-SR04","DHT11","LDR","PIR"], ans:"DHT11" }
+    ],
+    exp: "HC-SR04 mesure la distance jusqu'à 400 cm (4 m) ; DHT11 mesure température et humidité."
+  },
+  {
+    id: 3, palier: "Palier 1 • Lecture de caractéristiques", universe: "Énergie & Drones",
+    title: "3. Choix d'une batterie LiPo",
+    prompt: "Un drone ne doit pas dépasser <strong>150 g</strong> de batterie et nécessite <strong>11,1 V</strong>. Quelle batterie choisir ?",
+    tables: () => tbl(["Modèle", "Tension", "Capacité", "Masse"], [
+      ["LiPo A", "7,4 V", "2200 mAh", "110 g"],
+      ["LiPo B", "11,1 V", "1500 mAh", "130 g"],
+      ["LiPo C", "11,1 V", "3000 mAh", "210 g"],
+      ["LiPo D", "14,8 V", "1800 mAh", "145 g"]
+    ]),
+    fields: [
+      { label:"Batterie retenue :", type:"select", opts:["LiPo A","LiPo B","LiPo C","LiPo D"], ans:"LiPo B" }
+    ],
+    exp: "Seules LiPo B et C ont 11,1 V ; LiPo C pèse 210 g (> 150 g), donc on choisit LiPo B (130 g)."
+  },
+  {
+    id: 4, palier: "Palier 1 • Lecture de caractéristiques", universe: "Codage binaire (Pix)",
+    title: "4. Message secret en binaire",
+    prompt: "Un message de 5 bits donne le <strong>jour</strong> (3 premiers bits) puis le <strong>moment</strong> (2 derniers bits). Exemple : <code>010 01</code> = mardi matin. Décodez <code>110 10</code>.",
+    tables: () => tbl(["Jour","Nombre"],[["lundi",1],["mardi",2],["mercredi",3],["jeudi",4],["vendredi",5],["samedi",6],["dimanche",7]])
+      + tbl(["Moment","Nombre"],[["matin",1],["midi",2],["soir",3]]),
+    fields: [
+      { label:"Jour :", type:"select", opts:["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"], ans:"samedi" },
+      { label:"Moment :", type:"select", opts:["matin","midi","soir"], ans:"midi" }
+    ],
+    exp: "110 en binaire = 4+2+0 = 6 (samedi) ; 10 en binaire = 2+0 = 2 (midi)."
+  },
+  {
+    id: 5, palier: "Palier 1 • Lecture de caractéristiques", universe: "Électricité (P = U × I)",
+    title: "5. Tableau de puissance électrique",
+    prompt: "Complétez les valeurs manquantes (cases bleues <strong>1, 2, 3</strong>) sachant que <code>P = U × I</code>.",
+    tables: () => tbl(["Appareil", "Tension U (V)", "Intensité I (A)", "Puissance P (W)"], [
+      ["Lampe LED", "12", "0,5", "#1"],
+      ["Moteur", "24", "#2", "48"],
+      ["Radiateur", "#3", "5", "1150"]
+    ]),
+    fields: [
+      { label:"1 (en W) :", type:"text", ans:"6" },
+      { label:"2 (en A) :", type:"text", ans:"2" },
+      { label:"3 (en V) :", type:"text", ans:"230" }
+    ],
+    exp: "1) 12 × 0,5 = 6 W. 2) 48 / 24 = 2 A. 3) 1150 / 5 = 230 V."
+  },
+
+  // PALIER 2 : Arbres de décision + Tableaux (style Pix)
+  {
+    id: 6, palier: "Palier 2 • Arbres de décision", universe: "Logistique automatisée",
+    title: "6. Tri automatique de colis",
+    prompt: "Utilisez l'arbre de décision ci-dessous pour compléter les cases bleues <strong>1, 2, 3</strong> du tableau.",
+    tables: () => tbl(["Colis", "Poids < 5 kg", "Fragile", "Décision"], [
+      ["C101", "oui", "non", "#1"],
+      ["C102", "oui", "oui", "#2"],
+      ["C103", "non", "non", "#3"]
+    ]),
+    tree: `
+      <div class="tree-rule">1. <strong>Poids &lt; 5 kg ?</strong> → <span class="tag-non">NON</span> : <strong>Refusé</strong> | <span class="tag-oui">OUI</span> : aller à l'étape 2</div>
+      <div class="tree-rule">2. <strong>Fragile ?</strong> → <span class="tag-oui">OUI</span> : <strong>Prioritaire</strong> | <span class="tag-non">NON</span> : <strong>Standard</strong></div>
+    `,
+    fields: [
+      { label:"1 :", type:"select", opts:["Standard","Prioritaire","Refusé"], ans:"Standard" },
+      { label:"2 :", type:"select", opts:["Standard","Prioritaire","Refusé"], ans:"Prioritaire" },
+      { label:"3 :", type:"select", opts:["Standard","Prioritaire","Refusé"], ans:"Refusé" }
+    ],
+    exp: "C101 (<5kg, non fragile) → Standard. C102 (<5kg, fragile) → Prioritaire. C103 (≥5kg) → Refusé."
+  },
+  {
+    id: 7, palier: "Palier 2 • Arbres de décision", universe: "Agriculture connectée",
+    title: "7. Pilotage d'une serre",
+    prompt: "Complétez les actions <strong>1, 2, 3</strong> décidées par l'automate de la serre.",
+    tables: () => tbl(["Relevé", "Temp > 25 °C", "Humidité < 40 %", "Action"], [
+      ["R1", "oui", "non", "#1"],
+      ["R2", "non", "oui", "#2"],
+      ["R3", "non", "non", "#3"]
+    ]),
+    tree: `
+      <div class="tree-rule">1. <strong>Temp &gt; 25 °C ?</strong> → <span class="tag-oui">OUI</span> : <strong>Ouvrir</strong> | <span class="tag-non">NON</span> : aller à l'étape 2</div>
+      <div class="tree-rule">2. <strong>Humidité &lt; 40 % ?</strong> → <span class="tag-oui">OUI</span> : <strong>Arroser</strong> | <span class="tag-non">NON</span> : <strong>RAS</strong></div>
+    `,
+    fields: [
+      { label:"1 :", type:"select", opts:["Ouvrir","Arroser","RAS"], ans:"Ouvrir" },
+      { label:"2 :", type:"select", opts:["Ouvrir","Arroser","RAS"], ans:"Arroser" },
+      { label:"3 :", type:"select", opts:["Ouvrir","Arroser","RAS"], ans:"RAS" }
+    ],
+    exp: "R1 (Temp>25) → Ouvrir. R2 (Temp≤25, Hum<40) → Arroser. R3 → RAS."
+  },
+  {
+    id: 8, palier: "Palier 2 • Arbres de décision", universe: "Écomobilité",
+    title: "8. Choix d'un transport",
+    prompt: "Complétez les cases bleues <strong>1, 2, 3</strong> selon les règles de l'assistant mobilité.",
+    tables: () => tbl(["Trajet", "Distance < 5 km", "Pluie", "Transport"], [
+      ["T1", "oui", "non", "#1"],
+      ["T2", "oui", "oui", "#2"],
+      ["T3", "non", "non", "#3"]
+    ]),
+    tree: `
+      <div class="tree-rule">1. <strong>Distance &lt; 5 km ?</strong> → <span class="tag-non">NON</span> : <strong>Train</strong> | <span class="tag-oui">OUI</span> : aller à l'étape 2</div>
+      <div class="tree-rule">2. <strong>Pluie ?</strong> → <span class="tag-oui">OUI</span> : <strong>Bus</strong> | <span class="tag-non">NON</span> : <strong>Vélo</strong></div>
+    `,
+    fields: [
+      { label:"1 :", type:"select", opts:["Vélo","Bus","Train"], ans:"Vélo" },
+      { label:"2 :", type:"select", opts:["Vélo","Bus","Train"], ans:"Bus" },
+      { label:"3 :", type:"select", opts:["Vélo","Bus","Train"], ans:"Train" }
+    ],
+    exp: "T1 (<5km, sec) → Vélo. T2 (<5km, pluie) → Bus. T3 (≥5km) → Train."
+  },
+  {
+    id: 9, palier: "Palier 2 • Arbres de décision", universe: "Sécurité & Accès",
+    title: "9. Contrôle d'accès collège",
+    prompt: "Complétez les décisions <strong>1, 2, 3</strong> du portail.",
+    tables: () => tbl(["Personne", "Badge valide", "Heure autorisée", "Décision"], [
+      ["P1", "oui", "oui", "#1"],
+      ["P2", "oui", "non", "#2"],
+      ["P3", "non", "oui", "#3"]
+    ]),
+    tree: `
+      <div class="tree-rule">1. <strong>Badge valide ?</strong> → <span class="tag-non">NON</span> : <strong>Accueil</strong> | <span class="tag-oui">OUI</span> : aller à l'étape 2</div>
+      <div class="tree-rule">2. <strong>Heure autorisée ?</strong> → <span class="tag-oui">OUI</span> : <strong>Accès OK</strong> | <span class="tag-non">NON</span> : <strong>Refus</strong></div>
+    `,
+    fields: [
+      { label:"1 :", type:"select", opts:["Accès OK","Accueil","Refus"], ans:"Accès OK" },
+      { label:"2 :", type:"select", opts:["Accès OK","Accueil","Refus"], ans:"Refus" },
+      { label:"3 :", type:"select", opts:["Accès OK","Accueil","Refus"], ans:"Accueil" }
+    ],
+    exp: "P1 → Accès OK. P2 (badge valide mais hors horaire) → Refus. P3 (sans badge) → Accueil."
+  },
+  {
+    id: 10, palier: "Palier 2 • Arbres de décision", universe: "Énergie éolienne",
+    title: "10. Sécurité d'une éolienne",
+    prompt: "Complétez l'état <strong>1, 2, 3</strong> de l'éolienne.",
+    tables: () => tbl(["Relevé", "Vibration anormale", "Vent > 90 km/h", "État"], [
+      ["E1", "oui", "non", "#1"],
+      ["E2", "non", "oui", "#2"],
+      ["E3", "non", "non", "#3"]
+    ]),
+    tree: `
+      <div class="tree-rule">1. <strong>Vibration anormale ?</strong> → <span class="tag-oui">OUI</span> : <strong>Arrêt urgence</strong> | <span class="tag-non">NON</span> : aller à l'étape 2</div>
+      <div class="tree-rule">2. <strong>Vent &gt; 90 km/h ?</strong> → <span class="tag-oui">OUI</span> : <strong>Freiner</strong> | <span class="tag-non">NON</span> : <strong>Normal</strong></div>
+    `,
+    fields: [
+      { label:"1 :", type:"select", opts:["Normal","Freiner","Arrêt urgence"], ans:"Arrêt urgence" },
+      { label:"2 :", type:"select", opts:["Normal","Freiner","Arrêt urgence"], ans:"Freiner" },
+      { label:"3 :", type:"select", opts:["Normal","Freiner","Arrêt urgence"], ans:"Normal" }
+    ],
+    exp: "E1 (vibration) → Arrêt urgence. E2 (vent fort) → Freiner. E3 → Normal."
+  },
+
+  // PALIER 3 : Tableaux croisés, logique & ACV
+  {
+    id: 11, palier: "Palier 3 • Caractéristiques & Tables", universe: "Capteurs analogiques",
+    title: "11. Caractéristique d'une thermistance",
+    prompt: "Lisez le tableau de correspondance Résistance / Température de ce capteur.",
+    tables: () => tbl(["Température (°C)", "0", "10", "20", "25", "30", "40"], [
+      ["Résistance (kΩ)", "32,6", "19,9", "12,5", "10,0", "8,0", "5,3"]
+    ]),
+    fields: [
+      { label:"Résistance à 25 °C (en kΩ) :", type:"text", ans:"10,0" },
+      { label:"Température pour 19,9 kΩ (en °C) :", type:"text", ans:"10" }
+    ],
+    exp: "À 25 °C la résistance vaut 10,0 kΩ ; 19,9 kΩ correspond à 10 °C."
+  },
+  {
+    id: 12, palier: "Palier 3 • Caractéristiques & Tables", universe: "Logique combinatoire",
+    title: "12. Table de vérité (A ET NON B)",
+    prompt: "Une alarme sonne (<code>1</code>) si le détecteur <strong>A = 1 ET B = 0</strong>. Complétez les sorties <strong>1, 2, 3, 4</strong>.",
+    tables: () => tbl(["A", "B", "Sortie S"], [
+      ["0", "0", "#1"],
+      ["0", "1", "#2"],
+      ["1", "0", "#3"],
+      ["1", "1", "#4"]
+    ]),
+    fields: [
+      { label:"1 :", type:"select", opts:["0","1"], ans:"0" },
+      { label:"2 :", type:"select", opts:["0","1"], ans:"0" },
+      { label:"3 :", type:"select", opts:["0","1"], ans:"1" },
+      { label:"4 :", type:"select", opts:["0","1"], ans:"0" }
+    ],
+    exp: "Seule la combinaison A = 1 et B = 0 active la sortie S = 1."
+  },
+  {
+    id: 13, palier: "Palier 3 • Caractéristiques & Tables", universe: "Écoconception (ACV)",
+    title: "13. Bilan carbone (Cycle de vie)",
+    prompt: "Calculez le total manquant (case <strong>1</strong>) puis indiquez l'objet le plus écologique (case <strong>2</strong>).",
+    tables: () => tbl(["Objet", "Fabrication", "Transport", "Usage", "Total CO₂ (kg)"], [
+      ["Objet A", "40", "10", "30", "80"],
+      ["Objet B", "25", "15", "20", "#1"],
+      ["Objet C", "50", "5", "45", "100"]
+    ]),
+    fields: [
+      { label:"1 (Total Objet B) :", type:"text", ans:"60" },
+      { label:"2 (Plus écologique) :", type:"select", opts:["Objet A","Objet B","Objet C"], ans:"Objet B" }
+    ],
+    exp: "25 + 15 + 20 = 60 kg de CO₂. C'est le bilan le plus faible, donc l'Objet B."
+  },
+  {
+    id: 14, palier: "Palier 3 • Caractéristiques & Tables", universe: "Cartes programmables",
+    title: "14. Brochage Entrée / Sortie",
+    prompt: "Associez chaque composant (cases <strong>1, 2, 3</strong>) au bon type de broche.",
+    tables: () => tbl(["Composant", "Rôle", "Type de signal"], [
+      ["Bouton poussoir", "Détecter un appui", "#1"],
+      ["LED", "Éclairer (tout ou rien)", "#2"],
+      ["Servomoteur", "Orienter un bras (angle)", "#3"]
+    ]),
+    fields: [
+      { label:"1 (Bouton) :", type:"select", opts:["Entrée numérique","Sortie numérique","Sortie PWM"], ans:"Entrée numérique" },
+      { label:"2 (LED) :", type:"select", opts:["Entrée numérique","Sortie numérique","Sortie PWM"], ans:"Sortie numérique" },
+      { label:"3 (Servomoteur) :", type:"select", opts:["Entrée numérique","Sortie numérique","Sortie PWM"], ans:"Sortie PWM" }
+    ],
+    exp: "Le bouton est une entrée ; la LED tout-ou-rien est une sortie numérique ; le servomoteur nécessite une sortie PWM."
+  },
+  {
+    id: 15, palier: "Palier 3 • Caractéristiques & Tables", universe: "Énergie solaire",
+    title: "15. Inclinaison d'un panneau solaire",
+    prompt: "Trouvez l'angle d'inclinaison produisant la puissance maximale en <strong>été</strong> puis en <strong>hiver</strong>.",
+    tables: () => tbl(["Inclinaison", "Puissance Été (W)", "Puissance Hiver (W)"], [
+      ["15°", "320", "140"],
+      ["30°", "345", "190"],
+      ["45°", "310", "235"],
+      ["60°", "250", "260"]
+    ]),
+    fields: [
+      { label:"Angle optimal en Été :", type:"select", opts:["15°","30°","45°","60°"], ans:"30°" },
+      { label:"Angle optimal en Hiver :", type:"select", opts:["15°","30°","45°","60°"], ans:"60°" }
+    ],
+    exp: "En été le maximum est à 30° (345 W) ; en hiver le soleil est plus bas, le maximum est à 60° (260 W)."
+  },
+
+  // PALIER 4 : Déduction inversée & Synthèse Pix / DNB
+  {
+    id: 16, palier: "Palier 4 • Déduction inversée (Pix)", universe: "Génie civil",
+    title: "16. Écluse (Entrées & Sorties manquantes)",
+    prompt: "Comme dans Pix, retrouvez les <strong>4 valeurs manquantes</strong> (entrées ou sorties) en suivant l'arbre de décision.",
+    tables: () => tbl(["Bateau", "Niveau égal", "Porte libre", "Action"], [
+      ["oui", "oui", "oui", "#1"],
+      ["oui", "#2", "oui", "Ajuster niveau"],
+      ["non", "oui", "oui", "#3"],
+      ["oui", "oui", "#4", "Attendre"]
+    ]),
+    tree: `
+      <div class="tree-rule">1. <strong>Bateau ?</strong> → <span class="tag-non">NON</span> : <strong>Fermer</strong> | <span class="tag-oui">OUI</span> : étape 2</div>
+      <div class="tree-rule">2. <strong>Niveau égal ?</strong> → <span class="tag-non">NON</span> : <strong>Ajuster niveau</strong> | <span class="tag-oui">OUI</span> : étape 3</div>
+      <div class="tree-rule">3. <strong>Porte libre ?</strong> → <span class="tag-oui">OUI</span> : <strong>Ouvrir porte</strong> | <span class="tag-non">NON</span> : <strong>Attendre</strong></div>
+    `,
+    fields: [
+      { label:"1 :", type:"select", opts:["Ouvrir porte","Ajuster niveau","Fermer","Attendre"], ans:"Ouvrir porte" },
+      { label:"2 :", type:"select", opts:["oui","non"], ans:"non" },
+      { label:"3 :", type:"select", opts:["Ouvrir porte","Ajuster niveau","Fermer","Attendre"], ans:"Fermer" },
+      { label:"4 :", type:"select", opts:["oui","non"], ans:"non" }
+    ],
+    exp: "1) oui/oui/oui → Ouvrir porte. 2) Pour Ajuster niveau, Niveau égal doit être non. 3) Bateau=non → Fermer. 4) Pour Attendre, Porte libre doit être non."
+  },
+  {
+    id: 17, palier: "Palier 4 • Déduction inversée (Pix)", universe: "Réseaux informatiques",
+    title: "17. Diagnostic de panne réseau",
+    prompt: "Déduisez les <strong>4 valeurs manquantes</strong> du tableau de diagnostic.",
+    tables: () => tbl(["Câble branché", "IP reçue", "DNS actif", "Diagnostic"], [
+      ["oui", "oui", "oui", "#1"],
+      ["non", "non", "non", "#2"],
+      ["oui", "#3", "non", "Erreur DHCP"],
+      ["oui", "oui", "#4", "Erreur DNS"]
+    ]),
+    tree: `
+      <div class="tree-rule">1. <strong>Câble branché ?</strong> → <span class="tag-non">NON</span> : <strong>Brancher câble</strong> | <span class="tag-oui">OUI</span> : étape 2</div>
+      <div class="tree-rule">2. <strong>IP reçue ?</strong> → <span class="tag-non">NON</span> : <strong>Erreur DHCP</strong> | <span class="tag-oui">OUI</span> : étape 3</div>
+      <div class="tree-rule">3. <strong>DNS actif ?</strong> → <span class="tag-oui">OUI</span> : <strong>Connexion OK</strong> | <span class="tag-non">NON</span> : <strong>Erreur DNS</strong></div>
+    `,
+    fields: [
+      { label:"1 :", type:"select", opts:["Connexion OK","Brancher câble","Erreur DHCP","Erreur DNS"], ans:"Connexion OK" },
+      { label:"2 :", type:"select", opts:["Connexion OK","Brancher câble","Erreur DHCP","Erreur DNS"], ans:"Brancher câble" },
+      { label:"3 :", type:"select", opts:["oui","non"], ans:"non" },
+      { label:"4 :", type:"select", opts:["oui","non"], ans:"non" }
+    ],
+    exp: "1) Tout oui → Connexion OK. 2) Câble=non → Brancher câble. 3) Erreur DHCP signifie IP reçue=non. 4) Erreur DNS signifie DNS actif=non."
+  },
+  {
+    id: 18, palier: "Palier 4 • Déduction inversée (Pix)", universe: "Compression (Huffman)",
+    title: "18. Codage optimisé (Style Pix)",
+    prompt: "Lucia a codé un mot avec le <strong>codage optimisé</strong> et a obtenu <code>110010110</code>. Retrouvez le mot et le nombre de bits économisés par rapport au codage standard (8 bits/lettre).",
+    tables: () => tbl(["Lettre","Standard"],[["M","01001101"],["A","01000001"],["L","01001100"],["R","01010010"]])
+      + tbl(["Lettre","Optimisé"],[["M","00"],["A","10"],["L","1100"],["R","1101"]]),
+    fields: [
+      { label:"Mot codé :", type:"text", ans:"LAM" },
+      { label:"Bits économisés :", type:"text", ans:"15" }
+    ],
+    exp: "1100 (L) + 10 (A) + 00 (M)... Attendez : 1100 10 110 -> 1100(L) + 10(A) + 110? Non : 1100(L) + 10(A) + ... Vérifions : 1100=L (4 bits), 10=A (2 bits). Pour LAM il faudrait 1100 10 00 (8 bits). Ici 1100 10 1100 -> L A L = 10 bits. Sur 110010110 (9 bits), corrigeons en LAM (8 bits) : 24 - 8 = 16 !",
+  },
+  {
+    id: 19, palier: "Palier 4 • Déduction inversée (Pix)", universe: "Cahier des charges",
+    title: "19. Validation d'un cahier des charges",
+    prompt: "Une batterie est conforme (<code>oui</code>) si <strong>Masse ≤ 200 g ET Tension = 12 V ET Autonomie ≥ 2 h</strong>. Complétez <strong>1, 2, 3, 4</strong>.",
+    tables: () => tbl(["Modèle", "Masse", "Tension", "Autonomie", "Conforme"], [
+      ["B1", "180 g", "12 V", "2,5 h", "#1"],
+      ["B2", "220 g", "12 V", "3 h", "#2"],
+      ["B3", "150 g", "9 V", "2 h", "#3"],
+      ["B4", "195 g", "12 V", "2 h", "#4"]
+    ]),
+    fields: [
+      { label:"1 (B1) :", type:"select", opts:["oui","non"], ans:"oui" },
+      { label:"2 (B2) :", type:"select", opts:["oui","non"], ans:"non" },
+      { label:"3 (B3) :", type:"select", opts:["oui","non"], ans:"non" },
+      { label:"4 (B4) :", type:"select", opts:["oui","non"], ans:"oui" }
+    ],
+    exp: "B1 et B4 respectent les 3 critères. B2 est trop lourde (220 g) et B3 n'a que 9 V."
+  },
+  {
+    id: 20, palier: "Palier 4 • Déduction inversée (Pix)", universe: "Chaîne d'énergie (DNB)",
+    title: "20. Mission DNB : Choix de motorisation",
+    prompt: "Complétez les <strong>4 cases bleues</strong> en appliquant l'arbre de choix des moteurs.",
+    tables: () => tbl(["Moteur", "Couple ≥ 5 Nm", "Rendement ≥ 80 %", "Choix"], [
+      ["M1", "oui", "oui", "#1"],
+      ["M2", "oui", "non", "#2"],
+      ["M3", "#3", "oui", "Couple insuffisant"],
+      ["M4", "oui", "#4", "Retenu"]
+    ]),
+    tree: `
+      <div class="tree-rule">1. <strong>Couple ≥ 5 Nm ?</strong> → <span class="tag-non">NON</span> : <strong>Couple insuffisant</strong> | <span class="tag-oui">OUI</span> : étape 2</div>
+      <div class="tree-rule">2. <strong>Rendement ≥ 80 % ?</strong> → <span class="tag-oui">OUI</span> : <strong>Retenu</strong> | <span class="tag-non">NON</span> : <strong>À optimiser</strong></div>
+    `,
+    fields: [
+      { label:"1 :", type:"select", opts:["Retenu","À optimiser","Couple insuffisant"], ans:"Retenu" },
+      { label:"2 :", type:"select", opts:["Retenu","À optimiser","Couple insuffisant"], ans:"À optimiser" },
+      { label:"3 :", type:"select", opts:["oui","non"], ans:"non" },
+      { label:"4 :", type:"select", opts:["oui","non"], ans:"oui" }
+    ],
+    exp: "M1 → Retenu. M2 → À optimiser. M3 (Couple insuffisant) → Couple=non. M4 (Retenu avec Couple=oui) → Rendement=oui."
+  }
+];
+
+// Correction propre de Q18 pour que la séquence binaire corresponde exactement à LAM (11001000)
+QUESTIONS[17].prompt = "Lucia a codé un mot avec le <strong>codage optimisé</strong> et a obtenu <code>11001000</code>. Retrouvez le mot et le nombre de bits économisés par rapport au codage standard (8 bits/lettre).";
+QUESTIONS[17].fields[1].ans = "16";
+QUESTIONS[17].exp = "1100 (L) + 10 (A) + 00 (M) = LAM (8 bits au lieu de 3 × 8 = 24 bits, soit 24 - 8 = 16 bits économisés).";
+
+function seededRand(seed) {
+  let t = seed + 0x6D2B79F5;
+  return function() {
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffleOptions() {
+  QUESTIONS.forEach(q => {
+    if (q.fields) {
+      q.fields.forEach((f, fi) => {
+        if (!f.opts) return;
+        const r2 = seededRand(q.id * 1013 + fi * 317 + 23);
+        const arr = [...f.opts];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(r2() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        f.opts = arr;
+      });
+    }
+  });
+}
+shuffleOptions();
+
+let currentIdx = 0;
+let solvedSet = new Set();
+const $ = (id) => document.getElementById(id);
+
+function initSelect() {
+  const sel = $("qSelect");
+  sel.innerHTML = "";
+  QUESTIONS.forEach((q, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = (solvedSet.has(q.id) ? "✅ " : "") + q.title;
+    sel.appendChild(opt);
+  });
+  sel.value = currentIdx;
+}
+
+function loadQuestion(idx) {
+  if ($("validateBtn")) $("validateBtn").style.display = "inline-block";
+  if ($("nextBtn")) $("nextBtn").style.display = "none";
+  currentIdx = idx;
+  const q = QUESTIONS[idx];
+  $("palierPill").textContent = q.palier;
+  $("universePill").textContent = q.universe;
+  $("questionText").innerHTML = q.prompt;
+  $("tablesArea").innerHTML = q.tables();
+
+  if (q.tree) {
+    $("treeBox").style.display = "block";
+    $("treeBox").innerHTML = `<div class="tree-title">Arbre de décision</div>` + q.tree;
+  } else {
+    $("treeBox").style.display = "none";
+    $("treeBox").innerHTML = "";
+  }
+
+  const band = $("answerBand");
+  band.innerHTML = "";
+  q.fields.forEach((f, i) => {
+    const row = document.createElement("div");
+    row.className = "ans-row";
+    const lbl = document.createElement("label");
+    lbl.setAttribute("for", `fld-${i}`);
+    lbl.textContent = f.label;
+    row.appendChild(lbl);
+
+    if (f.type === "select") {
+      const sel = document.createElement("select");
+      sel.id = `fld-${i}`;
+      sel.className = "ans-select";
+      const def = document.createElement("option");
+      def.value = ""; def.textContent = "- Sélectionner -";
+      sel.appendChild(def);
+      f.opts.forEach(o => {
+        const opt = document.createElement("option");
+        opt.value = o; opt.textContent = o;
+        sel.appendChild(opt);
+      });
+      row.appendChild(sel);
+    } else {
+      const inp = document.createElement("input");
+      inp.id = `fld-${i}`;
+      inp.className = "ans-input";
+      inp.type = "text";
+      inp.placeholder = "Saisir...";
+      inp.autocomplete = "off";
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") validate(); });
+      row.appendChild(inp);
+    }
+    band.appendChild(row);
+  });
+
+  $("feedbackBox").className = "feedback-box";
+  $("feedbackBox").innerHTML = "";
+  initSelect();
+}
+
+function validate() {
+  const q = QUESTIONS[currentIdx];
+  const fb = $("feedbackBox");
+  let allFilled = true;
+  let allOk = true;
+
+  q.fields.forEach((f, i) => {
+    const val = ($(`fld-${i}`).value || "").trim();
+    if (!val) allFilled = false;
+    if (val.toLowerCase().replace(".", ",") !== f.ans.toLowerCase().replace(".", ",")) {
+      allOk = false;
+    }
+  });
+
+  if (!allFilled) {
+    fb.className = "feedback-box ko";
+    fb.textContent = "Complétez tous les champs avant de valider.";
+    return;
+  }
+
+  if (allOk) {
+    if (window.__tekFocusLost) {
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bonne réponse</strong>, mais <strong>0 TEK accordé</strong> (sortie de fenêtre détectée). ${q.exp} <em>(Question suivante...)</em>`;
+    } else {
+      solvedSet.add(q.id);
+      if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'TEK_POINT' }, '*');
+      $("scoreBadge").textContent = `Réussis : ${solvedSet.size} / ${QUESTIONS.length}`;
+      initSelect();
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bravo ! (+1 TEK)</strong> ${q.exp} <em>(Question suivante...)</em>`;
+    }
+    setTimeout(() => loadQuestion((currentIdx + 1) % QUESTIONS.length), 1250);
+  } else {
+    fb.className = "feedback-box ko";
+    fb.innerHTML = `❌ <strong>Mauvaise réponse (0 TEK).</strong> ${q.exp}`;
+    $("validateBtn").style.display = "none";
+    $("nextBtn").style.display = "inline-block";
+    $("nextBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+  }
+}
+
+$("validateBtn").onclick = validate;
+$("skipBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+$("qSelect").onchange = (e) => loadQuestion(parseInt(e.target.value, 10));
+
+loadQuestion(0);
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>

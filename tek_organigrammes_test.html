@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tek — Algorithmes sur grille & Organigrammes (3ème)</title>
+<style>
+  :root {
+    --pix-purple: #6c4ce4;
+    --pix-purple-dark: #5535cc;
+    --pix-lavender: #f3f1fc;
+    --pix-border: #e0dcf4;
+    --pix-yellow-bg: #fff9db;
+    --pix-text: #1e293b;
+    --pix-muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f6f7fb;
+    color: var(--pix-text);
+    padding: 16px;
+  }
+  .tek-shell { max-width: 1020px; margin: 0 auto; }
+
+  .tek-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; background: #fff; padding: 10px 16px;
+    border-radius: 12px; border: 1px solid var(--pix-border);
+    box-shadow: 0 2px 6px rgba(30,41,59,0.04);
+  }
+  .tek-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--pix-purple); }
+  .tek-brand span.badge {
+    background: var(--pix-lavender); color: var(--pix-purple); font-size: 0.75rem;
+    padding: 3px 8px; border-radius: 999px; font-weight: 700;
+  }
+  .tek-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-select {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+    font-size: 0.9rem; background: #fff; color: var(--pix-text); max-width: 340px;
+  }
+  .tek-score {
+    font-weight: 700; font-size: 0.9rem; background: var(--pix-lavender);
+    color: var(--pix-purple); padding: 6px 12px; border-radius: 8px;
+  }
+
+  .focus-banner {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--pix-yellow-bg);
+    border: 1px solid #f5d061; border-radius: 8px 8px 0 0; padding: 6px 14px;
+    font-size: 0.85rem; font-weight: 600; color: #5c4300; margin-left: 12px;
+  }
+  .focus-icon {
+    background: #f5b700; color: #fff; width: 22px; height: 22px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+
+  .pix-card {
+    background: #fff; border-radius: 14px; border: 1px solid var(--pix-border);
+    box-shadow: 0 6px 24px rgba(108, 76, 228, 0.08); padding: 24px 28px;
+  }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
+  .pill.palier { background: #fef3c7; color: #92400e; }
+  .question-text { font-size: 1.04rem; line-height: 1.55; margin: 0 0 18px 0; }
+
+  .content-split {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 24px;
+    align-items: center;
+    justify-items: center;
+    padding: 10px 0 18px 0;
+  }
+  @media (max-width: 780px) {
+    .content-split { grid-template-columns: 1fr; }
+  }
+
+  /* Grille 5x5 style Pix */
+  .grid-wrap {
+    display: grid;
+    grid-template-columns: 26px repeat(5, 48px);
+    grid-template-rows: 26px repeat(5, 48px);
+    gap: 4px;
+    align-items: center;
+    justify-items: center;
+  }
+  .hdr-lbl { font-weight: 800; font-size: 0.92rem; color: #334155; }
+  .g-cell {
+    width: 48px; height: 48px;
+    background: #e2e5ea;
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    position: relative;
+  }
+  .g-pion {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 32%, #94a3b8, #334155);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #fff;
+  }
+
+  /* Organigramme */
+  .flow-box {
+    width: 100%;
+    background: #fafafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .fl-oval {
+    background: #334155; color: #fff; font-weight: 700; font-size: 0.85rem;
+    padding: 5px 22px; border-radius: 999px;
+  }
+  .fl-arrow { font-size: 0.9rem; color: #334155; font-weight: 800; line-height: 1; }
+  .fl-rect {
+    border: 1.8px solid #1e293b; background: #fff; padding: 7px 14px;
+    font-size: 0.88rem; font-weight: 600; text-align: center; border-radius: 3px;
+    max-width: 340px;
+  }
+  .fl-loop {
+    border: 2px dashed #6c4ce4; background: #f5f3ff; padding: 8px 14px;
+    border-radius: 8px; font-size: 0.86rem; font-weight: 600; text-align: center;
+    width: 100%; max-width: 380px;
+  }
+  .fl-branch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 400px;
+  }
+  .fl-cond {
+    border: 2px solid #0f172a; background: #fffbeb; padding: 7px 12px;
+    border-radius: 6px; font-size: 0.86rem; font-weight: 700; text-align: center;
+  }
+  .fl-sub {
+    border: 1.5px solid #475569; background: #fff; padding: 6px 8px;
+    border-radius: 4px; font-size: 0.82rem; text-align: center;
+  }
+  .fl-tag {
+    display: inline-block; font-size: 0.72rem; font-weight: 800;
+    padding: 1px 6px; border-radius: 4px; margin-bottom: 3px;
+  }
+  .fl-tag.oui { background: #dcfce7; color: #166534; }
+  .fl-tag.non { background: #fee2e2; color: #991b1b; }
+
+  /* Zone réponse lavande style Pix */
+  .answer-band {
+    background: var(--pix-lavender);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .answer-band label { font-weight: 600; font-size: 0.98rem; }
+  .answer-input {
+    width: 110px;
+    padding: 8px 12px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    border: 1.5px solid #94a3b8;
+    border-radius: 6px;
+    background: #fff;
+  }
+  .answer-input:focus { outline: none; border-color: var(--pix-purple); box-shadow: 0 0 0 3px rgba(108,76,228,0.15); }
+
+  .pix-footer {
+    display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px;
+  }
+  .btn-skip {
+    background: #fff; color: var(--pix-purple); border: 1.5px solid var(--pix-purple);
+    border-radius: 999px; padding: 9px 20px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .btn-skip:hover { background: var(--pix-lavender); }
+  .btn-validate {
+    background: var(--pix-purple); color: #fff; border: none; border-radius: 999px;
+    padding: 9px 24px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(108, 76, 228, 0.25);
+  }
+  .btn-validate:hover { background: var(--pix-purple-dark); }
+
+  .feedback-box {
+    margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.92rem; line-height: 1.45; display: none;
+  }
+  .feedback-box.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  .feedback-box.ko { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">
+      ⚡ Tek <span class="badge">Technologie • 3ème • Organigrammes</span>
+    </div>
+    <div class="tek-controls">
+      <select id="qSelect" class="tek-select" aria-label="Choisir une question"></select>
+      <div class="tek-score" id="scoreBadge">Réussis : 0 / 20</div>
+    </div>
+  </div>
+
+  <div class="focus-banner">
+    <span class="focus-icon">?</span>
+    <span>Mode focus. Vous devez rester sur cette page pour répondre.</span>
+  </div>
+
+  <div class="pix-card">
+    <div class="meta-row">
+      <span class="pill palier" id="palierPill">Palier 1</span>
+      <span class="pill" id="universePill">Univers</span>
+    </div>
+    <p class="question-text" id="questionText"></p>
+
+    <div class="content-split">
+      <div class="grid-wrap" id="gridWrap"></div>
+      <div class="flow-box" id="flowBox"></div>
+    </div>
+
+    <div class="answer-band">
+      <label for="caseInput">Case :</label>
+      <input id="caseInput" class="answer-input" type="text" placeholder="ex: D2" maxlength="4" autocomplete="off">
+    </div>
+
+    <div class="feedback-box" id="feedbackBox"></div>
+
+    <div class="pix-footer">
+      <button class="btn-skip" id="skipBtn" type="button">Je passe</button>
+      <button class="btn-validate" id="validateBtn" type="button">Je valide →</button>
+        <button class="btn-validate" id="nextBtn" type="button" style="display:none;">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLS = ["A","B","C","D","E"];
+
+const QUESTIONS = [
+  // PALIER 1 — 1 test simple
+  {
+    id: 1, palier: "Palier 1 • Test simple", universe: "Algorithmique Pix",
+    title: "1. Le pion et l'étoile",
+    start: "C3", items: { C2:"✖️", B3:"🔺", D3:"❤️", C4:"⭐" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer d'une case vers la DROITE" },
+      { t:"cond", q:"La case contient-elle une ⭐ ?", oui:"Déplacer vers le BAS", non:"Déplacer vers le HAUT" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "D2", exp: "Depuis C3, on va à droite → D3 (❤️). Ce n'est pas ⭐ (Non), donc on monte d'une case → D2."
+  },
+  {
+    id: 2, palier: "Palier 1 • Test simple", universe: "Logistique automatisée",
+    title: "2. Robot d'entrepôt",
+    start: "B4", items: { B3:"📦", C3:"🎯", A3:"🧱" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer d'une case vers le HAUT" },
+      { t:"cond", q:"La case contient-elle un 📦 ?", oui:"Déplacer vers la DROITE", non:"Déplacer vers la GAUCHE" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "C3", exp: "Depuis B4, on monte en B3 (📦). C'est Oui, donc on va à droite → C3."
+  },
+  {
+    id: 3, palier: "Palier 1 • Test simple", universe: "Maintenance réseau",
+    title: "3. Drone d'inspection",
+    start: "D2", items: { C2:"⚡", C3:"🔧", C1:"🧱" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer d'une case vers la GAUCHE" },
+      { t:"cond", q:"La case contient-elle un ⚡ ?", oui:"Déplacer vers le BAS", non:"Déplacer vers le HAUT" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "C3", exp: "Depuis D2, on va à gauche → C2 (⚡). C'est Oui, donc on descend → C3."
+  },
+  {
+    id: 4, palier: "Palier 1 • Test simple", universe: "Mobilité intelligente",
+    title: "4. Voiture autonome",
+    start: "A3", items: { B3:"🟢", C3:"🏁", B4:"🔴" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer d'une case vers la DROITE" },
+      { t:"cond", q:"La case contient-elle un 🔴 ?", oui:"Déplacer vers le BAS", non:"Déplacer vers la DROITE" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "C3", exp: "Depuis A3, on va à droite → B3 (🟢). Ce n'est pas 🔴 (Non), donc on va encore à droite → C3."
+  },
+  {
+    id: 5, palier: "Palier 1 • Test simple", universe: "Domotique de jardin",
+    title: "5. Tondeuse connectée",
+    start: "E5", items: { E4:"🪨", D4:"🌿", E3:"🌸" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer d'une case vers le HAUT" },
+      { t:"cond", q:"La case contient-elle un 🪨 ?", oui:"Déplacer vers la GAUCHE", non:"Déplacer vers le HAUT" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "D4", exp: "Depuis E5, on monte en E4 (🪨). C'est Oui, donc on va à gauche → D4."
+  },
+
+  // PALIER 2 — 2 tests enchaînés
+  {
+    id: 6, palier: "Palier 2 • Tests enchaînés", universe: "Exploration spatiale",
+    title: "6. Rover martien",
+    start: "A1", items: { B1:"🕳️", B2:"🔋", C1:"🪨" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer vers la DROITE" },
+      { t:"cond", q:"Contient 🕳️ ?", oui:"Déplacer vers le BAS", non:"Déplacer vers la DROITE" },
+      { t:"cond", q:"Contient 🔋 ?", oui:"Déplacer vers la DROITE", non:"Déplacer vers le BAS" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "C2", exp: "A1 → B1 (🕳️ → Oui → Bas → B2). B2 contient 🔋 (Oui → Droite) → C2."
+  },
+  {
+    id: 7, palier: "Palier 2 • Tests enchaînés", universe: "Océanographie",
+    title: "7. Sous-marin abyssal",
+    start: "C1", items: { C2:"🐠", D2:"🪨", D3:"⚓" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer vers le BAS" },
+      { t:"cond", q:"Contient 🐠 ?", oui:"Déplacer vers la DROITE", non:"Déplacer vers le BAS" },
+      { t:"cond", q:"Contient ⚓ ?", oui:"Déplacer vers la GAUCHE", non:"Déplacer vers le BAS" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "D3", exp: "C1 → C2 (🐠 → Oui → Droite → D2). D2 ne contient pas ⚓ (Non → Bas) → D3."
+  },
+  {
+    id: 8, palier: "Palier 2 • Tests enchaînés", universe: "Industrie 4.0",
+    title: "8. Chariot élévateur",
+    start: "E3", items: { D3:"⚠️", D4:"📦", D2:"🧱" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer vers la GAUCHE" },
+      { t:"cond", q:"Contient ⚠️ ?", oui:"Déplacer vers le BAS", non:"Déplacer vers le HAUT" },
+      { t:"cond", q:"Contient 📦 ?", oui:"Déplacer vers la GAUCHE", non:"Déplacer vers la DROITE" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "C4", exp: "E3 → D3 (⚠️ → Oui → Bas → D4). D4 contient 📦 (Oui → Gauche) → C4."
+  },
+  {
+    id: 9, palier: "Palier 2 • Tests enchaînés", universe: "Ville intelligente",
+    title: "9. Capteur de parking",
+    start: "B5", items: { B4:"🚗", C4:"🟩", B3:"🧱" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer vers le HAUT" },
+      { t:"cond", q:"Contient 🚗 ?", oui:"Déplacer vers la DROITE", non:"Déplacer vers le HAUT" },
+      { t:"cond", q:"Contient 🟩 ?", oui:"Déplacer vers le HAUT", non:"Déplacer vers la DROITE" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "C3", exp: "B5 → B4 (🚗 → Oui → Droite → C4). C4 contient 🟩 (Oui → Haut) → C3."
+  },
+  {
+    id: 10, palier: "Palier 2 • Tests enchaînés", universe: "Fabrication numérique",
+    title: "10. Bras CNC",
+    start: "D5", items: { C5:"🔩", C4:"⚡", B5:"🧱" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer vers la GAUCHE" },
+      { t:"cond", q:"Contient 🔩 ?", oui:"Déplacer vers le HAUT", non:"Déplacer vers la GAUCHE" },
+      { t:"cond", q:"Contient ⚡ ?", oui:"Déplacer vers la DROITE", non:"Déplacer vers le BAS" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "D4", exp: "D5 → C5 (🔩 → Oui → Haut → C4). C4 contient ⚡ (Oui → Droite) → D4."
+  },
+
+  // PALIER 3 — Boucles
+  {
+    id: 11, palier: "Palier 3 • Boucles", universe: "Domotique",
+    title: "11. Aspirateur devant un mur",
+    start: "A2", items: { D2:"🧱", E2:"🔋" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"loop", txt:"TANT QUE la case à DROITE n'est pas 🧱 : Déplacer vers la DROITE" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "C2", exp: "De A2, on avance vers la droite : B2, puis C2. Comme D2 est un 🧱, la boucle s'arrête en C2."
+  },
+  {
+    id: 12, palier: "Palier 3 • Boucles", universe: "Sécurité civile",
+    title: "12. Robot pompier",
+    start: "B1", items: { B4:"🔥", C4:"💧" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"loop", txt:"RÉPÉTER 3 FOIS : Déplacer vers le BAS" },
+      { t:"rect", txt:"Déplacer vers la DROITE" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "C4", exp: "3 fois vers le bas depuis B1 : B2 → B3 → B4. Puis 1 fois à droite → C4."
+  },
+  {
+    id: 13, palier: "Palier 3 • Boucles", universe: "Agriculture connectée",
+    title: "13. Drone agricole",
+    start: "E4", items: { D4:"🌸", C4:"🌸", B4:"🌿" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer vers la GAUCHE" },
+      { t:"loop", txt:"TANT QUE la case contient 🌸 : Déplacer vers la GAUCHE" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "B4", exp: "E4 → D4 (🌸 → gauche → C4) → C4 (🌸 → gauche → B4). B4 contient 🌿, arrêt en B4."
+  },
+  {
+    id: 14, palier: "Palier 3 • Boucles", universe: "Transport ferroviaire",
+    title: "14. Train automatisé",
+    start: "A5", items: { C4:"🏁", C5:"➡️", B5:"➡️" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"loop", txt:"RÉPÉTER 2 FOIS : Déplacer vers la DROITE" },
+      { t:"cond", q:"La case contient-elle 🏁 ?", oui:"Ne rien faire", non:"Déplacer vers le HAUT" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "C4", exp: "A5 + 2 droites = C5 (➡️). Ce n'est pas 🏁 (Non), donc on monte → C4."
+  },
+  {
+    id: 15, palier: "Palier 3 • Boucles", universe: "Écoconception & Tri",
+    title: "15. Robot trieur",
+    start: "C5", items: { C4:"🧴", C3:"🧴", C2:"🥫" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer vers le HAUT" },
+      { t:"loop", txt:"TANT QUE la case contient 🧴 : Déplacer vers le HAUT" },
+      { t:"rect", txt:"Déplacer vers la DROITE" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "D2", exp: "C5 → C4 (🧴) → C3 (🧴) → C2 (🥫, sortie de boucle), puis droite → D2."
+  },
+
+  // PALIER 4 — ET / OU & Boucles+Conditions (DNB)
+  {
+    id: 16, palier: "Palier 4 • Logique DNB (ET / OU)", universe: "Aérospatiale",
+    title: "16. Sonde spatiale (ET)",
+    start: "B2", items: { C2:"🪨", C3:"💧", D3:"📡" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer vers la DROITE" },
+      { t:"cond", q:"Contient 🪨 ET colonne = C ?", oui:"Déplacer vers le BAS", non:"Déplacer vers le HAUT" },
+      { t:"cond", q:"Contient 💧 ?", oui:"Déplacer vers la DROITE", non:"Déplacer vers la GAUCHE" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "D3", exp: "B2 → C2 (🪨 et colonne C → Oui → Bas → C3). C3 contient 💧 (Oui → Droite) → D3."
+  },
+  {
+    id: 17, palier: "Palier 4 • Logique DNB (ET / OU)", universe: "Environnement marin",
+    title: "17. Bateau autonome (OU)",
+    start: "D1", items: { D2:"🌊", C2:"🧭" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer vers le BAS" },
+      { t:"cond", q:"Contient 🪨 OU 🌊 ?", oui:"Déplacer vers la GAUCHE", non:"Déplacer vers le BAS" },
+      { t:"rect", txt:"Déplacer vers le BAS" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "C3", exp: "D1 → D2 (🌊 → condition OU vraie → Gauche → C2), puis Bas → C3."
+  },
+  {
+    id: 18, palier: "Palier 4 • Logique DNB (ET / OU)", universe: "Robotique industrielle",
+    title: "18. Robot de maintenance",
+    start: "A3", items: { B3:"🔧", C3:"⚡", D3:"🔧" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"loop", txt:"RÉPÉTER 3 FOIS : Déplacer à DROITE, puis SI case = 🔧 alors Déplacer vers le HAUT" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "D2", exp: "1) A3→B3 (🔧 → Haut → B2). 2) B2→C2 (vide). 3) C2→D2 (vide). Arrivée en D2."
+  },
+  {
+    id: 19, palier: "Palier 4 • Logique DNB (ET / OU)", universe: "Sécurité & Accès",
+    title: "19. Contrôle d'accès",
+    start: "E1", items: { D1:"🔑", D2:"🚪", C2:"🔴" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer vers la GAUCHE" },
+      { t:"cond", q:"Contient 🔑 ?", oui:"Déplacer vers le BAS", non:"Déplacer vers la GAUCHE" },
+      { t:"cond", q:"Contient 🚪 ?", oui:"Déplacer vers la GAUCHE", non:"Déplacer vers le BAS" },
+      { t:"cond", q:"Contient 🔴 ?", oui:"Déplacer vers le BAS", non:"Déplacer vers le HAUT" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "C3", exp: "E1 → D1 (🔑→Bas→D2) → D2 (🚪→Gauche→C2) → C2 (🔴→Bas→C3)."
+  },
+  {
+    id: 20, palier: "Palier 4 • Logique DNB (ET / OU)", universe: "Télédétection",
+    title: "20. Mission finale : Balise DNB",
+    start: "A5", items: { B5:"📡", B4:"📡", B3:"🕳️", C3:"🏁" },
+    flow: [
+      { t:"oval", txt:"Début" },
+      { t:"rect", txt:"Déplacer vers la DROITE" },
+      { t:"loop", txt:"TANT QUE la case contient 📡 : Déplacer vers le HAUT" },
+      { t:"cond", q:"La case contient-elle 🕳️ ?", oui:"Déplacer vers la DROITE", non:"Déplacer vers le HAUT" },
+      { t:"oval", txt:"Fin" }
+    ],
+    ans: "C3", exp: "A5 → B5 (📡→Haut→B4) → B4 (📡→Haut→B3). B3 contient 🕳️ (Oui → Droite) → C3."
+  }
+];
+
+let currentIdx = 0;
+let solvedSet = new Set();
+const $ = (id) => document.getElementById(id);
+
+function initSelect() {
+  const sel = $("qSelect");
+  sel.innerHTML = "";
+  QUESTIONS.forEach((q, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = (solvedSet.has(q.id) ? "✅ " : "") + q.title;
+    sel.appendChild(opt);
+  });
+  sel.value = currentIdx;
+}
+
+function renderGrid(q) {
+  const wrap = $("gridWrap");
+  wrap.innerHTML = "";
+  wrap.appendChild(document.createElement("div")); // coin
+  COLS.forEach(c => {
+    const d = document.createElement("div");
+    d.className = "hdr-lbl"; d.textContent = c;
+    wrap.appendChild(d);
+  });
+  for (let r = 1; r <= 5; r++) {
+    const rl = document.createElement("div");
+    rl.className = "hdr-lbl"; rl.textContent = r;
+    wrap.appendChild(rl);
+    for (let ci = 0; ci < 5; ci++) {
+      const coord = COLS[ci] + r;
+      const cell = document.createElement("div");
+      cell.className = "g-cell";
+      if (coord === q.start) {
+        const p = document.createElement("div");
+        p.className = "g-pion";
+        cell.appendChild(p);
+      } else if (q.items[coord]) {
+        cell.textContent = q.items[coord];
+      }
+      wrap.appendChild(cell);
+    }
+  }
+}
+
+function renderFlow(q) {
+  const box = $("flowBox");
+  box.innerHTML = "";
+  q.flow.forEach((step, idx) => {
+    if (idx > 0) {
+      const ar = document.createElement("div");
+      ar.className = "fl-arrow"; ar.textContent = "↓";
+      box.appendChild(ar);
+    }
+    if (step.t === "oval") {
+      const el = document.createElement("div"); el.className="fl-oval"; el.textContent=step.txt;
+      box.appendChild(el);
+    } else if (step.t === "rect") {
+      const el = document.createElement("div"); el.className="fl-rect"; el.textContent=step.txt;
+      box.appendChild(el);
+    } else if (step.t === "loop") {
+      const el = document.createElement("div"); el.className="fl-loop"; el.textContent=step.txt;
+      box.appendChild(el);
+    } else if (step.t === "cond") {
+      const cond = document.createElement("div"); cond.className="fl-cond"; cond.textContent = "◆ " + step.q;
+      box.appendChild(cond);
+      const br = document.createElement("div"); br.className="fl-branch";
+      br.innerHTML = `
+        <div class="fl-sub"><span class="fl-tag oui">OUI</span><br>${step.oui}</div>
+        <div class="fl-sub"><span class="fl-tag non">NON</span><br>${step.non}</div>`;
+      box.appendChild(br);
+    }
+  });
+}
+
+function loadQuestion(idx) {
+  if ($("validateBtn")) $("validateBtn").style.display = "inline-block";
+  if ($("nextBtn")) $("nextBtn").style.display = "none";
+  currentIdx = idx;
+  const q = QUESTIONS[idx];
+  $("palierPill").textContent = q.palier;
+  $("universePill").textContent = q.universe;
+  $("questionText").innerHTML = `Le pion (⚫) est dans la case <strong>${q.start}</strong> du tableau ci-dessous.<br>L'organigramme décrit l'algorithme de déplacement du pion, case par case.<br><strong>Dans quelle case le pion arrive-t-il ?</strong>`;
+  $("caseInput").value = "";
+  $("feedbackBox").className = "feedback-box";
+  $("feedbackBox").innerHTML = "";
+  initSelect();
+  renderGrid(q);
+  renderFlow(q);
+  $("caseInput").focus();
+}
+
+function validate() {
+  const q = QUESTIONS[currentIdx];
+  const val = $("caseInput").value.trim().toUpperCase();
+  const fb = $("feedbackBox");
+  if (!val) {
+    fb.className = "feedback-box ko";
+    fb.textContent = "Saisissez une coordonnée de case (ex : D2).";
+    return;
+  }
+  if (val === q.ans) {
+    if (window.__tekFocusLost) {
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bonne réponse</strong>, mais <strong>0 TEK accordé</strong> (sortie de fenêtre détectée). ${q.exp} <em>(Question suivante...)</em>`;
+    } else {
+      solvedSet.add(q.id);
+      if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'TEK_POINT' }, '*');
+      $("scoreBadge").textContent = `Réussis : ${solvedSet.size} / ${QUESTIONS.length}`;
+      initSelect();
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bravo ! (+1 TEK)</strong> Réponse : <strong>${q.ans}</strong>. <em>(Question suivante...)</em>`;
+    }
+    setTimeout(() => loadQuestion((currentIdx + 1) % QUESTIONS.length), 1250);
+  } else {
+    fb.className = "feedback-box ko";
+    fb.innerHTML = `❌ <strong>Mauvaise réponse (0 TEK).</strong> ${q.exp}`;
+    $("validateBtn").style.display = "none";
+    $("nextBtn").style.display = "inline-block";
+    $("nextBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+  }
+}
+
+$("validateBtn").onclick = validate;
+$("caseInput").addEventListener("keydown", (e) => { if (e.key === "Enter") validate(); });
+$("skipBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+$("qSelect").onchange = (e) => loadQuestion(parseInt(e.target.value, 10));
+
+loadQuestion(0);
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>

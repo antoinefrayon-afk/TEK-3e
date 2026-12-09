@@ -1,0 +1,137 @@
+/* Charte TEK unifiée (Sombre par défaut + mode Clair à la demande) */
+:root {
+  --tek-bg: #070d1f;
+  --tek-bg2: #0d1526;
+  --tek-card: #121b2f;
+  --tek-card-soft: #1a243b;
+  --tek-anthracite: #2a2f3a;
+  --tek-violet: #8b5cf6;
+  --tek-cyan: #00f5d4;
+  --tek-orange: #ff6b35;
+  --tek-text: #ffffff;
+  --tek-muted: #94a3b8;
+  --tek-border: rgba(139, 92, 246, 0.35);
+}
+
+body.tek-light {
+  --tek-bg: #f1f5f9;
+  --tek-bg2: #e2e8f0;
+  --tek-card: #ffffff;
+  --tek-card-soft: #f8fafc;
+  --tek-anthracite: #e2e8f0;
+  --tek-violet: #7c3aed;
+  --tek-cyan: #0d9488;
+  --tek-orange: #ea580c;
+  --tek-text: #0f172a;
+  --tek-muted: #475569;
+  --tek-border: rgba(124, 58, 237, 0.25);
+}
+
+body {
+  background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.16) 0%, var(--tek-bg) 60%) !important;
+  background-color: var(--tek-bg) !important;
+  color: var(--tek-text) !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tek-topbar, .pix-card, .tek-card, .challenge-card {
+  background: var(--tek-card) !important;
+  color: var(--tek-text) !important;
+  border: 1px solid var(--tek-border) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25) !important;
+}
+
+.tek-brand, .tek-score {
+  color: var(--tek-cyan) !important;
+}
+
+.tek-score {
+  background: rgba(0, 245, 212, 0.12) !important;
+  border: 1px solid rgba(0, 245, 212, 0.35) !important;
+}
+
+.tek-select, .ans-select, .ans-input, .text-ans-input, .answer-input {
+  background: var(--tek-bg) !important;
+  color: var(--tek-text) !important;
+  border: 1.5px solid #475569 !important;
+}
+
+.focus-banner {
+  background: rgba(255, 107, 53, 0.14) !important;
+  border: 1px solid rgba(255, 107, 53, 0.45) !important;
+  color: var(--tek-orange) !important;
+}
+
+.focus-icon {
+  background: var(--tek-orange) !important;
+}
+
+.answer-band, .workspace-box, .diagram-box, .chain-diagram, .visual-box, .scratch-stage, .mblock-stage, .flow-box, .tree-box, .stage-col {
+  background: var(--tek-card-soft) !important;
+  color: var(--tek-text) !important;
+  border: 1px solid var(--tek-border) !important;
+}
+
+.opt-item:hover {
+  background: rgba(0, 245, 212, 0.1) !important;
+}
+
+.opt-item input {
+  accent-color: var(--tek-cyan) !important;
+}
+
+.btn-validate {
+  background: linear-gradient(90deg, var(--tek-violet), #6d28d9) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35) !important;
+}
+
+.btn-skip {
+  background: transparent !important;
+  color: var(--tek-cyan) !important;
+  border: 1.5px solid var(--tek-cyan) !important;
+}
+
+.btn-theme-toggle {
+  background: var(--tek-anthracite);
+  color: var(--tek-text);
+  border: 1px solid var(--tek-border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-theme-toggle:hover {
+  border-color: var(--tek-cyan);
+}
+
+/* Tables & code panes inside dark/light */
+table.pix-tbl { background: var(--tek-card) !important; color: var(--tek-text) !important; }
+table.pix-tbl th { background: var(--tek-anthracite) !important; color: #fff !important; }
+table.pix-tbl td { border-color: #475569 !important; }
+.ide-wrap, .code-pane { background: var(--tek-bg2) !important; color: var(--tek-text) !important; border-color: #334155 !important; }
+.ide-header, .console-pane { background: var(--tek-card-soft) !important; color: var(--tek-text) !important; border-color: #334155 !important; }
+.lc { color: var(--tek-text) !important; }
+.tree-rule, .acv-step, .fl-rect, .fl-sub, .fl-cond, .fl-loop {
+  background: var(--tek-card) !important;
+  color: var(--tek-text) !important;
+  border-color: #475569 !important;
+}
+.c-box { background: rgba(0, 245, 212, 0.1) !important; border-color: var(--tek-cyan) !important; color: var(--tek-text) !important; }
+.c-comp, .c-io { color: var(--tek-text) !important; }
+.c-fn { color: var(--tek-cyan) !important; }
+
+/* Suppression du menu déroulant des questions & alerte Focus universelle */
+#qSelect, #challengeSelect { display: none !important; }
+.tek-q-progress {
+  font-weight: 700; font-size: 0.88rem; background: rgba(139, 92, 246, 0.16);
+  color: var(--tek-text); padding: 6px 12px; border-radius: 8px;
+  border: 1px solid var(--tek-border);
+}
+.tek-global-focus-alert {
+  background: rgba(239, 68, 68, 0.2); border: 1.5px solid #ef4444; color: #fecaca;
+  padding: 10px 14px; border-radius: 10px; margin: 0 auto 12px auto;
+  font-size: 0.88rem; font-weight: 700; display: none; max-width: 1140px;
+}
+body.tek-light .tek-global-focus-alert { color: #991b1b; }

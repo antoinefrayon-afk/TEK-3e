@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEK — Analyse des besoins (20 questions • 3ème)</title>
+<style>
+  :root {
+    --bg: #070d1f; --card: #111a2e; --card-soft: #18233d;
+    --violet: #a855f7; --cyan: #2dd4bf; --orange: #fb923c;
+    --text: #f8fafc; --muted: #94a3b8; --border: rgba(168, 85, 247, 0.28);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top right, #1a103d 0%, var(--bg) 60%);
+    color: var(--text); padding: 16px; min-height: 100vh;
+  }
+  .tek-shell { max-width: 1040px; margin: 0 auto; }
+  .tek-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; background: var(--card); padding: 12px 18px;
+    border-radius: 14px; border: 1px solid var(--border);
+  }
+  .tek-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--cyan); }
+  .tek-brand span.badge {
+    background: rgba(168,85,247,0.18); color: #e9d5ff; font-size: 0.75rem;
+    padding: 3px 10px; border-radius: 999px; font-weight: 700; border: 1px solid var(--border);
+  }
+  .tek-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-select {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid #334155;
+    font-size: 0.9rem; background: var(--bg); color: var(--text); max-width: 340px;
+  }
+  .tek-score {
+    font-weight: 700; font-size: 0.9rem; background: rgba(45,212,191,0.14);
+    color: var(--cyan); padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(45,212,191,0.35);
+  }
+  .focus-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: rgba(45,212,191,0.12); border: 1px solid rgba(45,212,191,0.35);
+    color: var(--cyan); border-radius: 10px; padding: 7px 14px; font-size: 0.84rem;
+    font-weight: 700; margin-bottom: 12px;
+  }
+  .focus-alert {
+    background: rgba(239,68,68,0.18); border: 1px solid #ef4444; color: #fecaca;
+    padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 0.88rem;
+    font-weight: 700; display: none;
+  }
+  .tek-card {
+    background: var(--card); border-radius: 16px; border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); padding: 24px 28px;
+  }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(45,212,191,0.15); color: var(--cyan); }
+  .pill.palier { background: rgba(251,146,60,0.16); color: var(--orange); }
+  .pill.type { background: rgba(168,85,247,0.2); color: #e9d5ff; }
+  .question-text { font-size: 1.05rem; line-height: 1.55; margin: 0 0 16px 0; }
+
+  .diagram-box {
+    background: var(--card-soft); border: 1px solid #334155; border-radius: 12px;
+    padding: 18px; margin-bottom: 18px; display: flex; flex-direction: column;
+    align-items: center; gap: 12px;
+  }
+  .horn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 560px; }
+  .horn-bubble { background: #0f172a; border: 2px solid var(--violet); border-radius: 14px; padding: 10px 14px; text-align: center; font-size: 0.88rem; }
+  .horn-center { grid-column: span 2; background: #0f172a; border: 2px solid var(--cyan); border-radius: 999px; padding: 10px 18px; text-align: center; font-weight: 700; }
+  .hole-tag { display: inline-block; background: var(--cyan); color: #042f2e; font-weight: 800; padding: 2px 10px; border-radius: 6px; }
+
+  .answer-band {
+    background: var(--card-soft); border: 1px solid #334155; border-radius: 12px;
+    padding: 16px 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .ans-hint { font-size: 0.88rem; color: var(--muted); margin: 0 0 6px 0; font-weight: 600; }
+  .opt-list { display: flex; flex-direction: column; gap: 9px; }
+  .opt-item { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.96rem; padding: 6px 8px; border-radius: 8px; }
+  .opt-item:hover { background: rgba(45,212,191,0.08); }
+  .opt-item input { width: 17px; height: 17px; accent-color: var(--cyan); cursor: pointer; }
+  .ans-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ans-row label { font-weight: 700; min-width: 175px; }
+  .ans-select, .ans-input {
+    padding: 8px 12px; font-size: 0.95rem; font-weight: 600; border: 1.5px solid #475569;
+    border-radius: 8px; background: var(--bg); color: var(--text); min-width: 220px;
+  }
+  .tek-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn-skip {
+    background: transparent; color: var(--cyan); border: 1.5px solid var(--cyan);
+    border-radius: 999px; padding: 9px 20px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .btn-validate {
+    background: linear-gradient(90deg, var(--violet), #7c3aed); color: #fff; border: none; border-radius: 999px;
+    padding: 9px 24px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .feedback-box { margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.92rem; line-height: 1.45; display: none; }
+  .feedback-box.ok { display: block; background: rgba(22,163,74,0.18); border: 1px solid #22c55e; color: #bbf7d0; }
+  .feedback-box.ko { display: block; background: rgba(220,38,38,0.18); border: 1px solid #ef4444; color: #fecaca; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">⚡ TEK <span class="badge">Analyse des besoins • 20 questions • 3ème</span></div>
+    <div class="tek-controls">
+      <select id="qSelect" class="tek-select" aria-label="Choisir une question"></select>
+      <div class="tek-score" id="scoreBadge">Réussis : 0 / 20</div>
+    </div>
+  </div>
+
+  <div class="focus-bar">
+    <span>🔒 Mode Focus ACTIF (obligatoire) — Ne sortez pas le curseur ou l'onglet de la fenêtre.</span>
+  </div>
+  <div id="focusAlert" class="focus-alert"></div>
+
+  <div class="tek-card">
+    <div class="meta-row">
+      <span class="pill palier" id="palierPill">Palier 1</span>
+      <span class="pill type" id="typePill">QCU</span>
+    </div>
+    <p class="question-text" id="questionText"></p>
+    <div class="diagram-box" id="diagramArea" style="display:none;"></div>
+    <div class="answer-band" id="answerBand"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+    <div class="tek-footer">
+      <button class="btn-skip" id="skipBtn" type="button">Je passe</button>
+      <button class="btn-validate" id="validateBtn" type="button">Je valide →</button>
+        <button class="btn-validate" id="nextBtn" type="button" style="display:none;">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // PALIER 1 : Notion de besoin & Usage vs Estime (1-5)
+  {
+    id: 1, palier: "Palier 1 • Notion de besoin", type: "QCU",
+    title: "1. Pourquoi crée-t-on un objet technique ?",
+    prompt: "À l'origine, pourquoi les humains inventent-ils et fabriquent-ils des objets techniques ?",
+    opts: [
+      "Pour répondre à un besoin identifié (se déplacer, communiquer, se protéger…)",
+      "Uniquement pour utiliser le surplus de métaux extrait des mines",
+      "Uniquement pour suivre les tendances esthétiques des réseaux sociaux",
+      "Pour consommer l'énergie électrique produite par les centrales"
+    ],
+    ans: [0], exp: "Tout objet technique naît d'un besoin humain à satisfaire."
+  },
+  {
+    id: 2, palier: "Palier 1 • Notion de besoin", type: "QCU",
+    title: "2. Besoin vs Solution technique",
+    prompt: "Laquelle de ces phrases exprime un <strong>besoin</strong> (et non une solution technique) ?",
+    opts: [
+      "Conserver les aliments au frais pendant plusieurs jours",
+      "Utiliser un compresseur de 120 W alimenté en 230 V alternatif",
+      "Fabriquer une porte en tôle d'acier laquée blanche de 4 cm",
+      "Souder un capteur de température sur une carte électronique"
+    ],
+    ans: [0], exp: "Le besoin décrit le service attendu sans imposer de solution matérielle."
+  },
+  {
+    id: 3, palier: "Palier 1 • Notion de besoin", type: "LISTES",
+    title: "3. Fonction d'usage ou d'estime",
+    prompt: "Classez ces critères d'achat d'une paire de baskets connectées.",
+    fields: [
+      { label:"Mesurer la distance parcourue en courant :", opts:["Fonction d'usage","Fonction d'estime"], ans:"Fonction d'usage" },
+      { label:"Avoir une semelle fluo à la mode :", opts:["Fonction d'usage","Fonction d'estime"], ans:"Fonction d'estime" },
+      { label:"Résister à la pluie lors du footing :", opts:["Fonction d'usage","Fonction d'estime"], ans:"Fonction d'usage" }
+    ],
+    exp: "Mesurer et résister = utilité (usage) ; couleur/mode = apparence et goût (estime)."
+  },
+  {
+    id: 4, palier: "Palier 1 • Notion de besoin", type: "QCU",
+    title: "4. Besoin explicite vs implicite",
+    prompt: "Un client achète un grille-pain pour griller son pain. Il s'attend aussi, sans le dire, à ne pas s'électrocuter en le touchant. Comment appelle-t-on ce second besoin ?",
+    opts: [
+      "Un besoin implicite (évident, lié à la sécurité ou aux normes)",
+      "Un besoin d'estime (lié à la couleur et au design du boîtier)",
+      "Une solution technique (liée à la puissance de la résistance)",
+      "Une obsolescence programmée (liée à la durée de garantie)"
+    ],
+    ans: [0], exp: "Les besoins implicites sont ceux que l'utilisateur considère comme évidents (sécurité, fiabilité)."
+  },
+  {
+    id: 5, palier: "Palier 1 • Notion de besoin", type: "QCM",
+    title: "5. Évolution d'un même besoin",
+    prompt: "Le besoin « Communiquer à distance » n'a pas changé, mais les objets ont évolué (télégraphe → téléphone fixe → smartphone). Cochez les <strong>2 raisons</strong> de cette évolution.",
+    opts: [
+      "Les progrès scientifiques et technologiques (miniaturisation, réseaux)",
+      "L'apparition de nouveaux usages (mobilité, photo, internet)",
+      "La disparition totale du besoin de parler à d'autres personnes",
+      "L'interdiction légale d'utiliser des câbles en cuivre dans les rues"
+    ],
+    ans: [0, 1], exp: "L'innovation technologique et les nouveaux modes de vie font évoluer les solutions pour un même besoin."
+  },
+
+  // PALIER 2 : Bête à cornes (6-10)
+  {
+    id: 6, palier: "Palier 2 • Bête à cornes", type: "LISTES",
+    title: "6. Bête à cornes d'une montre connectée",
+    prompt: "Complétez la bête à cornes d'une <strong>montre connectée</strong>.",
+    diagram: () => `
+      <div class="horn-grid">
+        <div class="horn-bubble">À qui rend-elle service ?<br><span class="hole-tag">1</span></div>
+        <div class="horn-bubble">Sur quoi agit-elle ?<br><span class="hole-tag">2</span></div>
+        <div class="horn-center">Montre connectée<br>Dans quel but ? <span class="hole-tag">3</span></div>
+      </div>`,
+    fields: [
+      { label:"1 (Utilisateur) :", opts:["À un sportif / utilisateur","Sur son rythme cardiaque et ses pas","Suivre son activité et recevoir des alertes"], ans:"À un sportif / utilisateur" },
+      { label:"2 (Matière d'œuvre) :", opts:["À un sportif / utilisateur","Sur son rythme cardiaque et ses pas","Suivre son activité et recevoir des alertes"], ans:"Sur son rythme cardiaque et ses pas" },
+      { label:"3 (But) :", opts:["À un sportif / utilisateur","Sur son rythme cardiaque et ses pas","Suivre son activité et recevoir des alertes"], ans:"Suivre son activité et recevoir des alertes" }
+    ],
+    exp: "Utilisateur = sportif ; Sur quoi = données corporelles/activité ; But = suivre son activité."
+  },
+  {
+    id: 7, palier: "Palier 2 • Bête à cornes", type: "QCU",
+    title: "7. Identifier l'erreur dans une Bête à cornes",
+    prompt: "Dans la bête à cornes d'un <strong>aspirateur robot</strong>, un élève écrit : « Sur quoi agit-il ? → Sur la batterie ». Pourquoi est-ce faux ?",
+    opts: [
+      "Il agit sur la poussière et les sols de la pièce, pas sur sa propre batterie",
+      "Un aspirateur robot n'utilise jamais de batterie pour se déplacer",
+      "La batterie doit être écrite dans la bulle « À qui rend-il service ? »",
+      "Il faut écrire « Sur l'usine qui fabrique les moteurs électriques »"
+    ],
+    ans: [0], exp: "« Sur quoi agit-il ? » désigne l'élément extérieur transformé (les sols/poussières), pas un composant interne."
+  },
+  {
+    id: 8, palier: "Palier 2 • Bête à cornes", type: "QCU",
+    title: "8. « À qui rend-il service ? » (Feu tricolore)",
+    prompt: "Dans la bête à cornes d'un <strong>feu tricolore de carrefour</strong>, à qui rend-il principalement service ?",
+    opts: [
+      "Aux usagers de la route (automobilistes, cyclistes, piétons)",
+      "À la mairie qui paie la facture d'électricité de la ville",
+      "Aux trois ampoules LED de couleurs rouge, orange et verte",
+      "Au poteau métallique qui supporte le boîtier en hauteur"
+    ],
+    ans: [0], exp: "Le service est rendu aux usagers qui traversent le carrefour en sécurité."
+  },
+  {
+    id: 9, palier: "Palier 2 • Bête à cornes", type: "TEXTE",
+    title: "9. Nombre de questions du diagramme",
+    prompt: "Combien de questions fondamentales pose le diagramme « Bête à cornes » pour exprimer le besoin ? (tapez un chiffre)",
+    ans: ["3"], exp: "3 questions : À qui rend-il service ? Sur quoi agit-il ? Dans quel but ?"
+  },
+  {
+    id: 10, palier: "Palier 2 • Bête à cornes", type: "QCU",
+    title: "10. Validation du besoin",
+    prompt: "Une fois la bête à cornes rédigée, que vérifie-t-on lors de l'étape de <strong>validation du besoin</strong> ?",
+    opts: [
+      "Pourquoi le besoin existe et s'il risque d'évoluer ou de disparaître bientôt",
+      "Quelle couleur de peinture coûtera le moins cher sur le boîtier",
+      "Combien de vis cruciformes seront nécessaires pour fermer le capot",
+      "Quel langage informatique (Python ou Scratch) sera utilisé en 3ème"
+    ],
+    ans: [0], exp: "On vérifie la pérennité du besoin avant d'investir dans la conception de l'objet."
+  },
+
+  // PALIER 3 : Contraintes & Contexte utilisateur (11-15)
+  {
+    id: 11, palier: "Palier 3 • Contraintes & Contexte", type: "LISTES",
+    title: "11. Types de contraintes",
+    prompt: "Associez chaque exigence à sa famille de contraintes.",
+    fields: [
+      { label:"Prix de vente inférieur à 40 € :", opts:["Contrainte économique","Contrainte ergonomique","Contrainte environnementale"], ans:"Contrainte économique" },
+      { label:"Prise en main confortable pour un gaucher :", opts:["Contrainte économique","Contrainte ergonomique","Contrainte environnementale"], ans:"Contrainte ergonomique" },
+      { label:"Matériaux recyclables à 90 % :", opts:["Contrainte économique","Contrainte ergonomique","Contrainte environnementale"], ans:"Contrainte environnementale" }
+    ],
+    exp: "Prix = économique ; confort/prise en main = ergonomique ; recyclabilité = environnementale."
+  },
+  {
+    id: 12, palier: "Palier 3 • Contraintes & Contexte", type: "QCU",
+    title: "12. Qu'est-ce que l'ergonomie ?",
+    prompt: "Lors de l'analyse des besoins, que cherche-t-on en étudiant l'<strong>ergonomie</strong> d'un objet ?",
+    opts: [
+      "Adapter l'objet au corps humain pour qu'il soit confortable, sûr et intuitif",
+      "Réduire au maximum la masse de l'objet en supprimant le plastique",
+      "Augmenter la vitesse de transmission des données sur le réseau Wi-Fi",
+      "Calculer le rendement énergétique du moteur électrique en pourcentage"
+    ],
+    ans: [0], exp: "L'ergonomie adapte l'objet aux capacités physiques et cognitives de l'utilisateur."
+  },
+  {
+    id: 13, palier: "Palier 3 • Contraintes & Contexte", type: "QCM",
+    title: "13. Étude de marché / Enquête utilisateurs",
+    prompt: "Avant de concevoir un nouveau cartable connecté pour collégiens, on réalise une enquête. Cochez les <strong>2 informations utiles</strong> à recueillir.",
+    opts: [
+      "Le poids maximal accepté et les dimensions des cahiers A4",
+      "Le budget moyen que les familles sont prêtes à consacrer",
+      "La note obtenue en mathématiques par le fabricant de tissu",
+      "Le nombre de satellites géostationnaires en orbite autour de Mars"
+    ],
+    ans: [0, 1], exp: "Dimensions/poids et budget sont essentiels pour définir le besoin réel des collégiens."
+  },
+  {
+    id: 14, palier: "Palier 3 • Contraintes & Contexte", type: "QCU",
+    title: "14. Contrainte normative / réglementaire",
+    prompt: "Un jouet pour enfant de moins de 3 ans ne doit contenir aucune petite pièce détachable. De quel type de contrainte s'agit-il ?",
+    opts: [
+      "D'une contrainte réglementaire / de sécurité (norme CE obligatoire)",
+      "D'une fonction d'estime destinée à rendre le jouet plus joli",
+      "D'une contrainte esthétique choisie librement par le dessinateur",
+      "D'une contrainte énergétique liée à la capacité des piles"
+    ],
+    ans: [0], exp: "La sécurité des enfants est encadrée par des normes légales strictes."
+  },
+  {
+    id: 15, palier: "Palier 3 • Contraintes & Contexte", type: "QCU",
+    title: "15. Accessibilité universelle",
+    prompt: "Ajouter un retour sonore et des touches en relief sur une borne de tramway répond à quel besoin ?",
+    opts: [
+      "L'accessibilité pour les personnes malvoyantes ou en situation de handicap",
+      "La réduction du coût de fabrication de la carte électronique interne",
+      "L'augmentation de la vitesse maximale de la rame sur les rails",
+      "La protection de la borne contre les surtensions du réseau EDF"
+    ],
+    ans: [0], exp: "La conception universelle veille à ce que tous les publics puissent utiliser le service."
+  },
+
+  // PALIER 4 : Cas concrets DNB (16-20)
+  {
+    id: 16, palier: "Palier 4 • Cas concrets DNB", type: "QCU",
+    title: "16. Cas DNB : Vélo à assistance électrique",
+    prompt: "Un cycliste souhaite monter une côte sans effort excessif tout en continuant de pédaler. Quel est le besoin principal ?",
+    opts: [
+      "Assister l'effort de pédalage du cycliste lors de ses déplacements",
+      "Remplacer le vélo par une moto thermique fonctionnant à l'essence",
+      "Mesurer uniquement la pression atmosphérique au sommet de la côte",
+      "Éclairer la route sur une distance minimale de deux cents mètres"
+    ],
+    ans: [0], exp: "Le VAE assiste (complète) l'effort du cycliste sans le supprimer totalement."
+  },
+  {
+    id: 17, palier: "Palier 4 • Cas concrets DNB", type: "QCM",
+    title: "17. Cas DNB : Arrosage automatique de jardin",
+    prompt: "Un jardinier part en vacances 2 semaines et veut que ses plantes survivent. Cochez les <strong>2 besoins</strong> auxquels doit répondre le système.",
+    opts: [
+      "Apporter la juste quantité d'eau aux plantes en autonomie",
+      "Éviter le gaspillage d'eau s'il pleut pendant son absence",
+      "Tondre automatiquement la pelouse tous les matins à 6 heures",
+      "Recharger le smartphone du jardinier par énergie solaire"
+    ],
+    ans: [0, 1], exp: "Arroser en autonomie et économiser l'eau en cas de pluie sont les deux besoins clés."
+  },
+  {
+    id: 18, palier: "Palier 4 • Cas concrets DNB", type: "QCU",
+    title: "18. Hiérarchisation des besoins",
+    prompt: "Dans un projet technologique au collège, pourquoi hiérarchise-t-on les besoins (indispensable / souhaitable) ?",
+    opts: [
+      "Pour prioriser les fonctions essentielles si le budget ou le temps manque",
+      "Pour supprimer automatiquement toutes les contraintes de sécurité",
+      "Pour éviter d'avoir à tester le prototype devant le professeur",
+      "Pour obliger chaque élève à utiliser uniquement du carton recyclé"
+    ],
+    ans: [0], exp: "Hiérarchiser permet de garantir d'abord ce qui est vital au service rendu."
+  },
+  {
+    id: 19, palier: "Palier 4 • Cas concrets DNB", type: "LISTES",
+    title: "19. Cas DNB : Casque antibruit de chantier",
+    prompt: "Identifiez les 3 éléments de l'analyse du besoin d'un <strong>casque antibruit</strong>.",
+    fields: [
+      { label:"À qui rend-il service ? :", opts:["À l'ouvrier exposé au bruit","Sur les ondes sonores perçues","Protéger l'audition de l'utilisateur"], ans:"À l'ouvrier exposé au bruit" },
+      { label:"Sur quoi agit-il ? :", opts:["À l'ouvrier exposé au bruit","Sur les ondes sonores perçues","Protéger l'audition de l'utilisateur"], ans:"Sur les ondes sonores perçues" },
+      { label:"Dans quel but ? :", opts:["À l'ouvrier exposé au bruit","Sur les ondes sonores perçues","Protéger l'audition de l'utilisateur"], ans:"Protéger l'audition de l'utilisateur" }
+    ],
+    exp: "Ouvrier (utilisateur) ; ondes sonores (milieu/grandeur) ; protéger l'audition (but)."
+  },
+  {
+    id: 20, palier: "Palier 4 • Cas concrets DNB", type: "QCU",
+    title: "20. Mission finale DNB : De l'idée au projet",
+    prompt: "Dans la démarche de projet en Technologie, à quel moment précis réalise-t-on l'<strong>analyse des besoins</strong> ?",
+    opts: [
+      "Tout au début du projet, avant de chercher les solutions techniques",
+      "Tout à la fin du projet, après avoir déjà fabriqué et vendu l'objet",
+      "Uniquement lorsque le prototype tombe en panne pendant les tests",
+      "Juste après avoir écrit la notice de recyclage en fin de vie"
+    ],
+    ans: [0], exp: "On définit d'abord le besoin (pourquoi ?), puis les fonctions, puis seulement les solutions techniques."
+  }
+];
+
+function seededRand(seed) {
+  let t = seed + 0x6D2B79F5;
+  return function() {
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffleOptions() {
+  QUESTIONS.forEach(q => {
+    const rng = seededRand(q.id * 7919 + 113);
+    if (q.opts && Array.isArray(q.ans)) {
+      const paired = q.opts.map((txt, idx) => ({ txt, ok: q.ans.includes(idx) }));
+      for (let i = paired.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [paired[i], paired[j]] = [paired[j], paired[i]];
+      }
+      q.opts = paired.map(p => p.txt);
+      q.ans = paired.map((p, idx) => p.ok ? idx : -1).filter(idx => idx !== -1);
+    }
+    if (q.fields) {
+      q.fields.forEach((f, fi) => {
+        if (!f.opts) return;
+        const r2 = seededRand(q.id * 1013 + fi * 317 + 53);
+        const arr = [...f.opts];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(r2() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        f.opts = arr;
+      });
+    }
+  });
+}
+shuffleOptions();
+
+let currentIdx = 0;
+let solvedSet = new Set();
+let focusPenalized = false;
+const $ = (id) => document.getElementById(id);
+
+function triggerPenalty(reason) {
+  focusPenalized = true;
+  $("focusAlert").textContent = `⚠️ Mode Focus (${reason}) : vous êtes sorti de la fenêtre. Le point de cette question ne sera pas accordé.`;
+  $("focusAlert").style.display = "block";
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) triggerPenalty("changement d'onglet"); });
+if (window.parent === window) document.documentElement.addEventListener("mouseleave", (e) => { if (e.relatedTarget === null && (e.clientY <= 0 || e.clientX <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight)) triggerPenalty("curseur sorti de la fenêtre"); });
+
+function initSelect() {
+  const sel = $("qSelect");
+  sel.innerHTML = "";
+  QUESTIONS.forEach((q, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = (solvedSet.has(q.id) ? "✅ " : "") + q.title;
+    sel.appendChild(opt);
+  });
+  sel.value = currentIdx;
+}
+
+function loadQuestion(idx) {
+  if ($("validateBtn")) $("validateBtn").style.display = "inline-block";
+  if ($("nextBtn")) $("nextBtn").style.display = "none";
+  currentIdx = idx;
+  focusPenalized = false;
+  $("focusAlert").style.display = "none";
+  const q = QUESTIONS[idx];
+  $("palierPill").textContent = q.palier;
+  $("typePill").textContent = q.type;
+  $("questionText").innerHTML = q.prompt;
+
+  if (q.diagram) {
+    $("diagramArea").style.display = "flex";
+    $("diagramArea").innerHTML = q.diagram();
+  } else {
+    $("diagramArea").style.display = "none";
+    $("diagramArea").innerHTML = "";
+  }
+
+  const band = $("answerBand");
+  band.innerHTML = "";
+  if (q.type === "TEXTE") {
+    band.innerHTML = `<div class="ans-row"><label for="txtAns">Votre réponse :</label><input id="txtAns" class="ans-input" type="text" placeholder="Saisir..." autocomplete="off"></div>`;
+    $("txtAns").addEventListener("keydown", (e) => { if (e.key === "Enter") validate(); });
+  } else if (q.type === "LISTES") {
+    q.fields.forEach((f, i) => {
+      const row = document.createElement("div"); row.className = "ans-row";
+      row.innerHTML = `<label for="fld-${i}">${f.label}</label>`;
+      const sel = document.createElement("select"); sel.id = `fld-${i}`; sel.className = "ans-select";
+      const def = document.createElement("option"); def.value=""; def.textContent="- Sélectionner -"; sel.appendChild(def);
+      f.opts.forEach(o => { const op = document.createElement("option"); op.value=o; op.textContent=o; sel.appendChild(op); });
+      row.appendChild(sel); band.appendChild(row);
+    });
+  } else {
+    const isMulti = q.type === "QCM";
+    band.innerHTML = `<p class="ans-hint">${isMulti ? "Sélectionnez plusieurs réponses." : "Sélectionnez une seule réponse."}</p><div class="opt-list" id="optList"></div>`;
+    const list = $("optList");
+    q.opts.forEach((opt, i) => {
+      const lbl = document.createElement("label"); lbl.className = "opt-item";
+      lbl.innerHTML = `<input type="${isMulti ? 'checkbox' : 'radio'}" name="pixOpt" value="${i}"> <span>${opt}</span>`;
+      list.appendChild(lbl);
+    });
+  }
+
+  $("feedbackBox").className = "feedback-box";
+  $("feedbackBox").innerHTML = "";
+  initSelect();
+}
+
+function validate() {
+  const q = QUESTIONS[currentIdx];
+  const fb = $("feedbackBox");
+  let isOk = false;
+
+  if (q.type === "TEXTE") {
+    const val = ($("txtAns")?.value || "").trim().replace(/\s+/g, "");
+    if (!val) { fb.className = "feedback-box ko"; fb.textContent = "Saisissez une réponse."; return; }
+    isOk = q.ans.some(a => a.toLowerCase() === val.toLowerCase());
+  } else if (q.type === "LISTES") {
+    let allFilled = true; isOk = true;
+    q.fields.forEach((f, i) => { const v = $(`fld-${i}`).value; if (!v) allFilled = false; if (v !== f.ans) isOk = false; });
+    if (!allFilled) { fb.className = "feedback-box ko"; fb.textContent = "Complétez toutes les listes avant de valider."; return; }
+  } else {
+    const checked = Array.from(document.querySelectorAll('input[name="pixOpt"]:checked')).map(el => parseInt(el.value, 10));
+    if (checked.length === 0) { fb.className = "feedback-box ko"; fb.textContent = "Sélectionnez au moins une réponse."; return; }
+    isOk = checked.length === q.ans.length && checked.every((v, i) => v === q.ans[i]);
+  }
+
+  if (isOk) {
+    if (window.__tekFocusLost || focusPenalized) {
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bonne réponse</strong>, mais <strong>point non accordé</strong> (sortie de fenêtre détectée). ${q.exp} <em>(Question suivante...)</em>`;
+    } else {
+      solvedSet.add(q.id);
+      if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'TEK_POINT' }, '*');
+      $("scoreBadge").textContent = `Réussis : ${solvedSet.size} / ${QUESTIONS.length}`;
+      initSelect();
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bravo !</strong> ${q.exp} <em>(Question suivante...)</em>`;
+    }
+    setTimeout(() => loadQuestion((currentIdx + 1) % QUESTIONS.length), 1300);
+  } else {
+    fb.className = "feedback-box ko";
+    fb.innerHTML = `❌ <strong>Mauvaise réponse (0 TEK).</strong> ${q.exp}`;
+    $("validateBtn").style.display = "none";
+    $("nextBtn").style.display = "inline-block";
+    $("nextBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+  }
+}
+
+$("validateBtn").onclick = validate;
+$("skipBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+$("qSelect").onchange = (e) => loadQuestion(parseInt(e.target.value, 10));
+
+loadQuestion(0);
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>

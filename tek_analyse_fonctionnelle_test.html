@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEK — Analyse Fonctionnelle & Évolution des OST (40 questions • 3ème / DNB)</title>
+<style>
+  :root {
+    --bg: #070d1f; --card: #121b2f; --card-soft: #1a243b;
+    --violet: #8b5cf6; --cyan: #00f5d4; --orange: #ff6b35;
+    --text: #ffffff; --muted: #94a3b8; --border: rgba(139, 92, 246, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top right, #1a103d 0%, var(--bg) 60%);
+    color: var(--text); padding: 16px; min-height: 100vh;
+  }
+  .tek-shell { max-width: 1040px; margin: 0 auto; }
+  .tek-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; background: var(--card); padding: 12px 18px;
+    border-radius: 14px; border: 1px solid var(--border);
+  }
+  .tek-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--cyan); }
+  .tek-brand span.badge {
+    background: rgba(139,92,246,0.18); color: #e9d5ff; font-size: 0.75rem;
+    padding: 3px 10px; border-radius: 999px; font-weight: 700; border: 1px solid var(--border);
+  }
+  .tek-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-select {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid #334155;
+    font-size: 0.9rem; background: var(--bg); color: var(--text); max-width: 340px;
+  }
+  .tek-score {
+    font-weight: 700; font-size: 0.9rem; background: rgba(0,245,212,0.14);
+    color: var(--cyan); padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(0,245,212,0.35);
+  }
+  .focus-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: rgba(0,245,212,0.12); border: 1px solid rgba(0,245,212,0.35);
+    color: var(--cyan); border-radius: 10px; padding: 7px 14px; font-size: 0.84rem;
+    font-weight: 700; margin-bottom: 12px;
+  }
+  .focus-alert {
+    background: rgba(239,68,68,0.18); border: 1px solid #ef4444; color: #fecaca;
+    padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 0.88rem;
+    font-weight: 700; display: none;
+  }
+  .tek-card {
+    background: var(--card); border-radius: 16px; border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); padding: 24px 28px;
+  }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(0,245,212,0.15); color: var(--cyan); }
+  .pill.palier { background: rgba(255,107,53,0.18); color: var(--orange); }
+  .pill.type { background: rgba(139,92,246,0.2); color: #e9d5ff; }
+  .question-text { font-size: 1.05rem; line-height: 1.55; margin: 0 0 16px 0; }
+
+  .diagram-box {
+    background: var(--card-soft); border: 1px solid #334155; border-radius: 12px;
+    padding: 18px; margin-bottom: 18px; display: flex; flex-direction: column;
+    align-items: center; gap: 12px;
+  }
+  .diag-title { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cyan); }
+  .sadt-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .sadt-io { border: 1.5px dashed var(--muted); padding: 8px 12px; border-radius: 8px; font-size: 0.86rem; }
+  .sadt-box { border: 2px solid var(--cyan); background: #0f172a; padding: 14px 20px; border-radius: 10px; font-weight: 700; text-align: center; }
+  .hole-tag { display: inline-block; background: var(--cyan); color: #042f2e; font-weight: 800; padding: 2px 10px; border-radius: 6px; }
+
+  /* Glisser-Ordonner */
+  .order-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .order-grid { grid-template-columns: 1fr; } }
+  .order-col {
+    background: rgba(10, 17, 34, 0.45); border: 1.5px dashed #475569;
+    border-radius: 10px; padding: 12px; min-height: 160px;
+  }
+  .order-col.over { border-color: var(--cyan); background: rgba(0,245,212,0.08); }
+  .order-chip {
+    background: #1e293b; border: 1.5px solid var(--violet); color: #fff;
+    padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 700;
+    cursor: grab; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .order-chip:hover { border-color: var(--cyan); }
+  .snap-btn {
+    background: #0f172a; color: #e2e8f0; border: 1px solid #475569; border-radius: 4px;
+    font-size: 0.74rem; padding: 2px 6px; cursor: pointer; font-weight: 700;
+  }
+
+  .answer-band {
+    background: var(--card-soft); border: 1px solid #334155; border-radius: 12px;
+    padding: 16px 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .ans-hint { font-size: 0.88rem; color: var(--muted); margin: 0 0 6px 0; font-weight: 600; }
+  .opt-list { display: flex; flex-direction: column; gap: 9px; }
+  .opt-item { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.96rem; padding: 6px 8px; border-radius: 8px; }
+  .opt-item input { width: 17px; height: 17px; accent-color: var(--cyan); cursor: pointer; }
+  .ans-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ans-row label { font-weight: 700; min-width: 190px; }
+  .ans-select, .ans-input {
+    padding: 8px 12px; font-size: 0.95rem; font-weight: 600; border: 1.5px solid #475569;
+    border-radius: 8px; background: var(--bg); color: var(--text); min-width: 220px;
+  }
+  .tek-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn-skip {
+    background: transparent; color: var(--cyan); border: 1.5px solid var(--cyan);
+    border-radius: 999px; padding: 9px 20px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .btn-validate {
+    background: linear-gradient(90deg, var(--violet), #6d28d9); color: #fff; border: none; border-radius: 999px;
+    padding: 9px 24px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .feedback-box { margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.92rem; line-height: 1.45; display: none; }
+  .feedback-box.ok { display: block; background: rgba(22,163,74,0.18); border: 1px solid #22c55e; color: #bbf7d0; }
+  .feedback-box.ko { display: block; background: rgba(220,38,38,0.18); border: 1px solid #ef4444; color: #fecaca; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">⚡ TEK <span class="badge">Analyse Fonctionnelle &amp; OST • 40 questions • 3ème</span></div>
+    <div class="tek-controls">
+      <select id="qSelect" class="tek-select" aria-label="Choisir une question"></select>
+      <div class="tek-score" id="scoreBadge">Réussis : 0 / 40</div>
+    </div>
+  </div>
+
+  <div class="focus-bar">
+    <span>🔒 Mode Focus ACTIF (obligatoire) — Ne sortez pas le curseur ou l'onglet de la fenêtre.</span>
+  </div>
+  <div id="focusAlert" class="focus-alert"></div>
+
+  <div class="tek-card">
+    <div class="meta-row">
+      <span class="pill palier" id="palierPill">Palier 1</span>
+      <span class="pill type" id="typePill">QCU</span>
+    </div>
+    <p class="question-text" id="questionText"></p>
+    <div class="diagram-box" id="diagramArea" style="display:none;"></div>
+    <div class="answer-band" id="answerBand"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+    <div class="tek-footer">
+      <button class="btn-skip" id="skipBtn" type="button">Je passe</button>
+      <button class="btn-validate" id="validateBtn" type="button">Je valide →</button>
+        <button class="btn-validate" id="nextBtn" type="button" style="display:none;">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // PALIER 1 : Besoin, Fonction d'usage & Fonction d'estime (1-10)
+  {
+    id: 1, palier: "Palier 1 • Besoin, Usage & Estime", type: "QCU",
+    title: "1. Exprimer un besoin sans solution",
+    prompt: "Pour concevoir un <strong>drone de secours en montagne</strong>, quelle est la bonne formulation du besoin ?",
+    opts: [
+      "Permettre aux secouristes de localiser rapidement une victime isolée",
+      "Utiliser quatre moteurs brushless alimentés par une batterie LiPo",
+      "Fabriquer une coque en plastique bleu pesant exactement 850 grammes",
+      "Intégrer une carte microcontrôleur programmée en langage Python"
+    ],
+    ans: [0], exp: "Le besoin décrit le service attendu par l'utilisateur, sans imposer de solution technique."
+  },
+  {
+    id: 2, palier: "Palier 1 • Besoin, Usage & Estime", type: "LISTES",
+    title: "2. Fonction d'usage ou Fonction d'estime",
+    prompt: "Classez ces 4 caractéristiques d'un <strong>casque audio</strong>.",
+    fields: [
+      { label:"Écouter de la musique sans fil :", opts:["Fonction d'usage","Fonction d'estime"], ans:"Fonction d'usage" },
+      { label:"Avoir une finition noir mat tendance :", opts:["Fonction d'usage","Fonction d'estime"], ans:"Fonction d'estime" },
+      { label:"Isoler des bruits extérieurs dans le bus :", opts:["Fonction d'usage","Fonction d'estime"], ans:"Fonction d'usage" },
+      { label:"Afficher un logo lumineux personnalisable :", opts:["Fonction d'usage","Fonction d'estime"], ans:"Fonction d'estime" }
+    ],
+    exp: "L'utilité pratique relève de la fonction d'usage ; le style et l'apparence relèvent de la fonction d'estime."
+  },
+  {
+    id: 3, palier: "Palier 1 • Besoin, Usage & Estime", type: "QCU",
+    title: "3. Besoin explicite vs implicite",
+    prompt: "Un utilisateur achète une bouilloire pour chauffer l'eau, mais s'attend sans le préciser à ne pas être électrocuté. De quel type de besoin s'agit-il ?",
+    opts: [
+      "Un besoin implicite lié à la sécurité évidente de l'utilisateur",
+      "Un besoin d'estime lié uniquement à la couleur du boîtier",
+      "Une solution technique imposée par le fabricant d'acier",
+      "Une fonction secondaire destinée à réduire le prix de vente"
+    ],
+    ans: [0], exp: "Les besoins implicites sont évidents pour l'usager (sécurité, fiabilité, conformité)."
+  },
+  {
+    id: 4, palier: "Palier 1 • Besoin, Usage & Estime", type: "DRAG_ORDER",
+    title: "4. Démarche de conception (Glisser-Ordonner)",
+    prompt: "Glissez et classez dans l'ordre chronologique les <strong>4 étapes</strong> de la conception d'un OST.",
+    pool: [
+      { id:"s1", txt:"1. Identifier le besoin" },
+      { id:"s2", txt:"2. Définir la fonction d'usage et les contraintes" },
+      { id:"s3", txt:"3. Identifier les fonctions techniques" },
+      { id:"s4", txt:"4. Choisir les principes et solutions techniques" }
+    ],
+    ans: ["s1", "s2", "s3", "s4"],
+    exp: "On part toujours du besoin, puis des fonctions, avant de choisir les principes et solutions."
+  },
+  {
+    id: 5, palier: "Palier 1 • Besoin, Usage & Estime", type: "TEXTE",
+    title: "5. Formuler la fonction d'usage",
+    prompt: "La fonction d'usage d'un réfrigérateur s'énonce par un verbe à l'infinitif : « Permettre à l'utilisateur de ______ les aliments au frais ». Quel verbe manque ?",
+    ans: ["conserver", "garder", "maintenir", "stocker"],
+    exp: "On utilise un verbe d'action à l'infinitif (conserver, garder, maintenir)."
+  },
+  {
+    id: 6, palier: "Palier 1 • Besoin, Usage & Estime", type: "QCM",
+    title: "6. Critères d'estime d'une trottinette",
+    prompt: "Cochez les <strong>2 éléments</strong> qui relèvent de la <strong>fonction d'estime</strong> d'une trottinette électrique.",
+    opts: [
+      "Le choix d'une peinture métallisée assortie aux jantes",
+      "Le design épuré et moderne du guidon",
+      "La capacité de freiner efficacement sur sol mouillé",
+      "L'autonomie d'au moins 25 kilomètres sur une charge"
+    ],
+    ans: [0, 1], exp: "Couleur et design dépendent du goût (estime) ; freinage et autonomie relèvent de l'usage."
+  },
+  {
+    id: 7, palier: "Palier 1 • Besoin, Usage & Estime", type: "QCU",
+    title: "7. Même usage, estime différente",
+    prompt: "Un stylo bille à 0,50 € et un stylo plume de luxe à 150 € ont la même fonction d'usage. Qu'est-ce qui les différencie principalement pour l'acheteur ?",
+    opts: [
+      "Leur fonction d'estime (image, prestige, esthétique, plaisir d'écriture)",
+      "Le fait que l'un serve à écrire et l'autre à découper du papier",
+      "L'absence totale de matériaux dans le stylo le moins cher",
+      "L'interdiction d'utiliser de l'encre liquide dans un collège"
+    ],
+    ans: [0], exp: "Deux objets répondant au même besoin se distinguent souvent par leur fonction d'estime."
+  },
+  {
+    id: 8, palier: "Palier 1 • Besoin, Usage & Estime", type: "LISTES",
+    title: "8. Associer objet et fonction d'usage",
+    prompt: "Associez chaque OST à sa fonction d'usage précise.",
+    fields: [
+      { label:"Montre connectée :", opts:["Suivre son activité physique et recevoir des alertes","Franchir un obstacle naturel (fleuve, vallée)","Maintenir une température constante dans une pièce"], ans:"Suivre son activité physique et recevoir des alertes" },
+      { label:"Pont routier :", opts:["Suivre son activité physique et recevoir des alertes","Franchir un obstacle naturel (fleuve, vallée)","Maintenir une température constante dans une pièce"], ans:"Franchir un obstacle naturel (fleuve, vallée)" },
+      { label:"Thermostat programmable :", opts:["Suivre son activité physique et recevoir des alertes","Franchir un obstacle naturel (fleuve, vallée)","Maintenir une température constante dans une pièce"], ans:"Maintenir une température constante dans une pièce" }
+    ],
+    exp: "Chaque fonction d'usage résume le service rendu par l'objet."
+  },
+  {
+    id: 9, palier: "Palier 1 • Besoin, Usage & Estime", type: "QCU",
+    title: "9. Ne pas enfermer la conception",
+    prompt: "Pourquoi évite-t-on de citer une solution technique (ex. « avec des vis » ou « en aluminium ») lorsqu'on formule le besoin ?",
+    opts: [
+      "Pour laisser les concepteurs libres d'imaginer des solutions plus innovantes",
+      "Parce que le mot aluminium est interdit dans les documents techniques",
+      "Pour obliger le client à choisir uniquement l'objet le plus ancien",
+      "Parce que les solutions techniques n'existent pas avant la vente"
+    ],
+    ans: [0], exp: "Exprimer le besoin sans solution ouvre la porte à l'innovation et à la créativité."
+  },
+  {
+    id: 10, palier: "Palier 1 • Besoin, Usage & Estime", type: "QCM",
+    title: "10. Nouveaux usages, nouveaux besoins",
+    prompt: "Cochez les <strong>2 exemples</strong> où l'apparition de nouveaux usages a créé ou transformé un besoin.",
+    opts: [
+      "Le télétravail qui a accru le besoin de visioconférence fluide à domicile",
+      "La mobilité urbaine qui a favorisé le besoin d'engins électriques compacts",
+      "La disparition complète du besoin de se nourrir au XXIe siècle",
+      "L'abandon définitif de l'éclairage public dans toutes les villes"
+    ],
+    ans: [0, 1], exp: "Télétravail et écomobilité ont fait émerger de nouveaux besoins technologiques."
+  },
+
+  // PALIER 2 : Fonctions techniques, Principes & Solutions techniques (11-20)
+  {
+    id: 11, palier: "Palier 2 • Fonctions, Principes & Solutions", type: "LISTES",
+    title: "11. Fonction, Principe ou Solution (Vélo)",
+    prompt: "Classez ces 3 éléments du système de freinage d'un VTT.",
+    fields: [
+      { label:"Ralentir ou arrêter le vélo en sécurité :", opts:["Fonction technique","Principe technique","Solution technique"], ans:"Fonction technique" },
+      { label:"Frottement entre deux surfaces solides :", opts:["Fonction technique","Principe technique","Solution technique"], ans:"Principe technique" },
+      { label:"Frein à disque hydraulique avec plaquettes :", opts:["Fonction technique","Principe technique","Solution technique"], ans:"Solution technique" }
+    ],
+    exp: "Fonction = quoi faire ; Principe = loi physique exploitée ; Solution = composant réel choisi."
+  },
+  {
+    id: 12, palier: "Palier 2 • Fonctions, Principes & Solutions", type: "QCU",
+    title: "12. Changement de solution technique",
+    prompt: "Pour la fonction « Éclairer une pièce », le passage de l'ampoule à filament à l'ampoule LED est un changement de...",
+    opts: [
+      "Principe et de solution technique (incandescence → électroluminescence)",
+      "Besoin fondamental (les humains n'ont plus besoin de voir la nuit)",
+      "Fonction d'usage (la LED ne sert plus à éclairer mais à chauffer)",
+      "Contrainte réglementaire interdisant l'usage de l'électricité"
+    ],
+    ans: [0], exp: "Le besoin et la fonction restent « Éclairer », mais le principe physique et la solution changent."
+  },
+  {
+    id: 13, palier: "Palier 2 • Fonctions, Principes & Solutions", type: "LISTES",
+    title: "13. Solutions d'un robot aspirateur",
+    prompt: "Associez chaque fonction technique du robot aspirateur à sa solution technique.",
+    fields: [
+      { label:"Détecter un mur sans le heurter :", opts:["Capteur à ultrasons / infrarouge","Turbine entraînée par moteur","Batterie Lithium-Ion"], ans:"Capteur à ultrasons / infrarouge" },
+      { label:"Créer une dépression pour aspirer :", opts:["Capteur à ultrasons / infrarouge","Turbine entraînée par moteur","Batterie Lithium-Ion"], ans:"Turbine entraînée par moteur" },
+      { label:"Stocker l'énergie embarquée :", opts:["Capteur à ultrasons / infrarouge","Turbine entraînée par moteur","Batterie Lithium-Ion"], ans:"Batterie Lithium-Ion" }
+    ],
+    exp: "Chaque fonction technique interne est assurée par une solution technique matérielle."
+  },
+  {
+    id: 14, palier: "Palier 2 • Fonctions, Principes & Solutions", type: "QCM",
+    title: "14. Solutions pour alimenter un objet nomade",
+    prompt: "Pour réaliser la fonction technique « Alimenter en énergie électrique un capteur autonome en extérieur », cochez les <strong>2 solutions techniques</strong> adaptées.",
+    opts: [
+      "Une batterie rechargeable couplée à un panneau photovoltaïque",
+      "Une pile alcaline longue durée logée dans un boîtier étanche",
+      "Un câble secteur 230 V de 500 mètres déroulé en forêt",
+      "Une poulie en bois reliée à une courroie sans alternateur"
+    ],
+    ans: [0, 1], exp: "Pile et batterie + solaire sont des solutions autonomes adaptées à l'extérieur."
+  },
+  {
+    id: 15, palier: "Palier 2 • Fonctions, Principes & Solutions", type: "QCU",
+    title: "15. Qu'est-ce qu'un principe technique ?",
+    prompt: "Dans la conception d'un OST, que désigne le <strong>principe technique</strong> ?",
+    opts: [
+      "Le phénomène physique, chimique ou numérique utilisé pour assurer la fonction",
+      "Le prix de vente affiché sur l'étiquette du magasin en euros",
+      "La couleur du logo imprimé sur la notice d'utilisation papier",
+      "Le nom commercial de l'entreprise qui distribue le produit"
+    ],
+    ans: [0], exp: "Le principe technique s'appuie sur une loi scientifique (levier, induction, ultrason, etc.)."
+  },
+  {
+    id: 16, palier: "Palier 2 • Fonctions, Principes & Solutions", type: "LISTES",
+    title: "16. Associer objet et principe technique",
+    prompt: "Retrouvez le principe physique exploité par chacun de ces 3 systèmes.",
+    fields: [
+      { label:"Panneau solaire :", opts:["Effet photovoltaïque","Magnétisme terrestre","Frottement mécanique"], ans:"Effet photovoltaïque" },
+      { label:"Boussole :", opts:["Effet photovoltaïque","Magnétisme terrestre","Frottement mécanique"], ans:"Magnétisme terrestre" },
+      { label:"Frein à patin :", opts:["Effet photovoltaïque","Magnétisme terrestre","Frottement mécanique"], ans:"Frottement mécanique" }
+    ],
+    exp: "Solaire = photovoltaïque ; boussole = magnétisme ; frein = frottement."
+  },
+  {
+    id: 17, palier: "Palier 2 • Fonctions, Principes & Solutions", type: "TEXTE",
+    title: "17. Terme de la conception",
+    prompt: "Dans la chaîne « Besoin → Fonction → Principe → ______ », quel mot désigne le composant réel choisi (ex. vis, moteur, capteur) ?",
+    ans: ["solution", "solution technique", "solutions", "solutions techniques"],
+    exp: "C'est la solution technique (le choix matériel concret)."
+  },
+  {
+    id: 18, palier: "Palier 2 • Fonctions, Principes & Solutions", type: "QCU",
+    title: "18. Pluralité des solutions",
+    prompt: "Pourquoi existe-t-il plusieurs solutions techniques différentes (ex. clé, badge RFID, empreinte digitale) pour « Déverrouiller une porte » ?",
+    opts: [
+      "Parce que chaque solution répond à des compromis différents (coût, sécurité, confort)",
+      "Parce qu'une seule solution ne peut fonctionner qu'une seule journée",
+      "Parce que la loi interdit de fabriquer deux serrures identiques dans un pays",
+      "Parce que les capteurs électroniques ne fonctionnent jamais avec des portes"
+    ],
+    ans: [0], exp: "Le choix d'une solution résulte toujours d'un compromis entre les contraintes du cahier des charges."
+  },
+  {
+    id: 19, palier: "Palier 2 • Fonctions, Principes & Solutions", type: "QCM",
+    title: "19. Critère mesurable dans un CdCF",
+    prompt: "Parmi ces formulations, cochez les <strong>2 exigences mesurables</strong> (avec critère et niveau chiffré) pour choisir une solution.",
+    opts: [
+      "Masse totale inférieure ou égale à 250 g",
+      "Étanchéité garantie sous 1 mètre d'eau pendant 30 minutes",
+      "L'objet doit être joli et plaire au plus grand nombre",
+      "La batterie doit avoir une bonne durée de vie générale"
+    ],
+    ans: [0, 1], exp: "Un niveau doit toujours être chiffré et vérifiable par un test."
+  },
+  {
+    id: 20, palier: "Palier 2 • Fonctions, Principes & Solutions", type: "LISTES",
+    title: "20. Choisir la solution adaptée au CdCF",
+    prompt: "Un drone doit voler ≥ 20 min et peser ≤ 250 g. Choisissez la bonne batterie : B1 (100 g, 12 min), B2 (140 g, 25 min), B3 (280 g, 40 min).",
+    fields: [
+      { label:"Batterie retenue :", opts:["B1","B2","B3"], ans:"B2" },
+      { label:"Raison du rejet de B3 :", opts:["Masse trop élevée (> 250 g)","Autonomie insuffisante (< 20 min)"], ans:"Masse trop élevée (> 250 g)" }
+    ],
+    exp: "B2 respecte les deux critères ; B1 manque d'autonomie et B3 dépasse la masse maximale."
+  },
+
+  // PALIER 3 : Diagramme des interactions (Pieuvre), CdCF & SADT (21-30)
+  {
+    id: 21, palier: "Palier 3 • Pieuvre, CdCF & SADT", type: "QCU",
+    title: "21. Fonction Principale (FP)",
+    prompt: "Sur un <strong>diagramme des interactions (pieuvre)</strong>, comment reconnaît-on une <strong>Fonction Principale (FP)</strong> ?",
+    opts: [
+      "C'est un lien qui relie deux éléments extérieurs en passant par l'objet",
+      "C'est un lien qui relie l'objet à un seul élément du milieu extérieur",
+      "C'est une flèche qui entre par le haut d'un bloc fonctionnel",
+      "C'est toujours le prix de fabrication inscrit en bas du schéma"
+    ],
+    ans: [0], exp: "Une FP met en relation deux éléments extérieurs grâce à l'objet technique."
+  },
+  {
+    id: 22, palier: "Palier 3 • Pieuvre, CdCF & SADT", type: "QCU",
+    title: "22. Fonction Contrainte (FC)",
+    prompt: "Sur un diagramme des interactions, que représente une <strong>Fonction Contrainte (FC)</strong> ?",
+    opts: [
+      "L'adaptation de l'objet à un seul élément extérieur (énergie, norme, milieu)",
+      "La mise en relation de trois utilisateurs différents sans passer par l'objet",
+      "Le programme Python enregistré dans la mémoire du microcontrôleur",
+      "La liste des outils nécessaires pour démonter l'objet en fin de vie"
+    ],
+    ans: [0], exp: "Une FC relie l'objet à un unique élément extérieur (ex. résister à la pluie)."
+  },
+  {
+    id: 23, palier: "Palier 3 • Pieuvre, CdCF & SADT", type: "LISTES",
+    title: "23. Portail automatique (FP / FC)",
+    prompt: "Classez ces fonctions d'un portail automatique en <strong>FP</strong> ou <strong>FC</strong>.",
+    fields: [
+      { label:"Permettre au véhicule de franchir l'entrée :", opts:["FP (Principale)","FC (Contrainte)"], ans:"FP (Principale)" },
+      { label:"Résister aux intempéries (vent, pluie) :", opts:["FP (Principale)","FC (Contrainte)"], ans:"FC (Contrainte)" },
+      { label:"Respecter les normes de sécurité :", opts:["FP (Principale)","FC (Contrainte)"], ans:"FC (Contrainte)" }
+    ],
+    exp: "Véhicule ↔ Entrée = FP ; Intempéries et Normes = FC."
+  },
+  {
+    id: 24, palier: "Palier 3 • Pieuvre, CdCF & SADT", type: "TEXTE",
+    title: "24. Compter les Fonctions Contraintes",
+    prompt: "Un diagramme des interactions comporte <code>1</code> lien reliant 2 éléments extérieurs et <code>4</code> liens reliant l'objet à un seul élément. Combien y a-t-il de <strong>Fonctions Contraintes (FC)</strong> ?",
+    ans: ["4"], exp: "Les 4 liens vers un seul élément sont les 4 FC."
+  },
+  {
+    id: 25, palier: "Palier 3 • Pieuvre, CdCF & SADT", type: "LISTES",
+    title: "25. Structure du Cahier des Charges",
+    prompt: "Associez chaque élément du CdCF d'un casque vélo à sa colonne.",
+    fields: [
+      { label:"Protéger la tête en cas de choc :", opts:["Fonction","Critère d'appréciation","Niveau exigé"], ans:"Fonction" },
+      { label:"Masse maximale :", opts:["Fonction","Critère d'appréciation","Niveau exigé"], ans:"Critère d'appréciation" },
+      { label:"Inférieure à 300 g :", opts:["Fonction","Critère d'appréciation","Niveau exigé"], ans:"Niveau exigé" }
+    ],
+    exp: "Fonction → Critère → Niveau."
+  },
+  {
+    id: 26, palier: "Palier 3 • Pieuvre, CdCF & SADT", type: "QCU",
+    title: "26. Contrainte impérative",
+    prompt: "Que signifie une contrainte de flexibilité nulle (<strong>impérative</strong>) dans un cahier des charges ?",
+    opts: [
+      "Le niveau exigé doit être respecté strictement sans aucune tolérance",
+      "Le fabricant peut modifier librement la valeur selon ses stocks",
+      "La fonction est facultative et peut être supprimée du prototype",
+      "Le critère ne s'applique qu'après cinq années d'utilisation"
+    ],
+    ans: [0], exp: "Une exigence impérative (souvent sécuritaire ou normative) n'admet aucune marge."
+  },
+  {
+    id: 27, palier: "Palier 3 • Pieuvre, CdCF & SADT", type: "QCM",
+    title: "27. Contrôle de conformité d'un prototype",
+    prompt: "Cahier des charges : masse ≤ 250 g, autonomie ≥ 20 min. Prototype testé : masse = 240 g, autonomie = 18 min. Cochez les <strong>2 affirmations vraies</strong>.",
+    opts: [
+      "Le critère de masse est validé (240 g ≤ 250 g)",
+      "Le critère d'autonomie n'est pas validé (18 min < 20 min)",
+      "Le prototype est entièrement conforme au cahier des charges",
+      "Le prototype est trop lourd pour être commercialisé"
+    ],
+    ans: [0, 1], exp: "Masse OK, autonomie insuffisante : le prototype n'est pas encore conforme."
+  },
+  {
+    id: 28, palier: "Palier 3 • Pieuvre, CdCF & SADT", type: "LISTES",
+    title: "28. Matière d'œuvre (Actigramme SADT)",
+    prompt: "Complétez l'actigramme d'un <strong>lave-linge</strong>.",
+    diagram: () => `
+      <div class="diag-title">Actigramme A-0 : Lave-linge</div>
+      <div class="sadt-row">
+        <div class="sadt-io">Entrée : <span class="hole-tag">1</span></div>
+        <div>→</div>
+        <div class="sadt-box"><span class="hole-tag">2</span></div>
+        <div>→</div>
+        <div class="sadt-io">Sortie : <span class="hole-tag">3</span></div>
+      </div>`,
+    fields: [
+      { label:"1 (Matière d'œuvre entrante) :", opts:["Linge sale","Laver le linge","Linge propre"], ans:"Linge sale" },
+      { label:"2 (Fonction globale) :", opts:["Linge sale","Laver le linge","Linge propre"], ans:"Laver le linge" },
+      { label:"3 (Matière d'œuvre sortante) :", opts:["Linge sale","Laver le linge","Linge propre"], ans:"Linge propre" }
+    ],
+    exp: "Linge sale (entrée) → Laver le linge (fonction) → Linge propre (sortie)."
+  },
+  {
+    id: 29, palier: "Palier 3 • Pieuvre, CdCF & SADT", type: "QCU",
+    title: "29. Données de contrôle",
+    prompt: "Sur un actigramme SADT, que représentent les flèches qui arrivent <strong>par le haut</strong> (Énergie, Réglages, Programme) ?",
+    opts: [
+      "Les données de contrôle qui déclenchent ou règlent la fonction",
+      "Les matières d'œuvre sortantes transformées par le système",
+      "Les pertes d'énergie thermique dues aux frottements mécaniques",
+      "Les fonctions d'estime choisies par l'équipe commerciale"
+    ],
+    ans: [0], exp: "Les flèches du haut sont les données de contrôle (Énergie, Configuration, Réglages, Exploitation)."
+  },
+  {
+    id: 30, palier: "Palier 3 • Pieuvre, CdCF & SADT", type: "QCU",
+    title: "30. Diagramme FAST",
+    prompt: "À quoi sert un arbre fonctionnel (diagramme <strong>FAST</strong>) lors de la conception d'un OST ?",
+    opts: [
+      "À passer des fonctions de service aux fonctions techniques puis aux solutions",
+      "À calculer l'empreinte carbone d'un emballage en carton recyclé",
+      "À mesurer la vitesse de rotation d'une roue en tours par minute",
+      "À remplacer le programme Arduino par un tableau de valeurs binaires"
+    ],
+    ans: [0], exp: "Le FAST décompose « Comment réaliser la fonction ? » jusqu'aux solutions matérielles."
+  },
+
+  // PALIER 4 : Évolution des OST & Sujets DNB (31-40)
+  {
+    id: 31, palier: "Palier 4 • Évolution des OST (DNB)", type: "DRAG_ORDER",
+    title: "31. Évolution du stockage de données (Glisser-Ordonner)",
+    prompt: "Classez ces supports de stockage du <strong>plus ancien au plus récent</strong>.",
+    pool: [
+      { id:"t1", txt:"Disquette 3,5 pouces (1,44 Mo)" },
+      { id:"t2", txt:"CD-ROM (700 Mo)" },
+      { id:"t3", txt:"Clé USB (64 Go)" },
+      { id:"t4", txt:"Stockage Cloud en ligne" }
+    ],
+    ans: ["t1", "t2", "t3", "t4"],
+    exp: "Disquette → CD-ROM → Clé USB → Cloud : la capacité augmente et la taille physique diminue."
+  },
+  {
+    id: 32, palier: "Palier 4 • Évolution des OST (DNB)", type: "QCU",
+    title: "32. Stabilité du besoin dans le temps",
+    prompt: "Du télégraphe au smartphone actuel, qu'est-ce qui est resté identique malgré l'évolution spectaculaire des objets ?",
+    opts: [
+      "Le besoin fondamental : communiquer à distance avec d'autres personnes",
+      "La technologie des composants électroniques à l'intérieur du boîtier",
+      "L'utilisation de câbles en cuivre aériens le long des voies ferrées",
+      "La durée d'autonomie de la batterie au lithium-polymère"
+    ],
+    ans: [0], exp: "Le besoin reste stable, ce sont les principes et solutions techniques qui évoluent."
+  },
+  {
+    id: 33, palier: "Palier 4 • Évolution des OST (DNB)", type: "QCM",
+    title: "33. Moteurs de l'évolution (Téléphonie)",
+    prompt: "Cochez les <strong>2 avancées techniques</strong> qui ont permis de passer du téléphone fixe au smartphone.",
+    opts: [
+      "La miniaturisation des processeurs et des capteurs électroniques",
+      "Le développement des batteries haute densité et des réseaux sans fil",
+      "L'augmentation du poids et de la taille des composants mécaniques",
+      "La suppression de tout système d'exploitation logiciel interne"
+    ],
+    ans: [0, 1], exp: "Miniaturisation, batteries et réseaux sans fil (3G/4G/5G/Wi-Fi) ont rendu la mobilité possible."
+  },
+  {
+    id: 34, palier: "Palier 4 • Évolution des OST (DNB)", type: "LISTES",
+    title: "34. Évolution des principes d'éclairage",
+    prompt: "Associez chaque génération d'éclairage à son principe physique.",
+    fields: [
+      { label:"Bougie / Lampe à huile :", opts:["Combustion chimique","Incandescence électrique","Électroluminescence (semi-conducteur)"], ans:"Combustion chimique" },
+      { label:"Ampoule à filament (Edison) :", opts:["Combustion chimique","Incandescence électrique","Électroluminescence (semi-conducteur)"], ans:"Incandescence électrique" },
+      { label:"Ampoule LED actuelle :", opts:["Combustion chimique","Incandescence électrique","Électroluminescence (semi-conducteur)"], ans:"Électroluminescence (semi-conducteur)" }
+    ],
+    exp: "Combustion → Incandescence → Électroluminescence (meilleur rendement)."
+  },
+  {
+    id: 35, palier: "Palier 4 • Évolution des OST (DNB)", type: "QCU",
+    title: "35. Évolution des matériaux",
+    prompt: "Pourquoi certains cadres de vélos ou châssis de drones sont-ils passés de l'acier à l'aluminium ou à la fibre de carbone ?",
+    opts: [
+      "Pour alléger l'objet tout en conservant une grande résistance mécanique",
+      "Pour augmenter fortement le poids total et ralentir le véhicule",
+      "Parce que la fibre de carbone est un métal conducteur magnétique",
+      "Parce que l'acier n'est plus utilisé dans aucune industrie au monde"
+    ],
+    ans: [0], exp: "L'allègement améliore les performances et réduit l'énergie nécessaire au déplacement."
+  },
+  {
+    id: 36, palier: "Palier 4 • Évolution des OST (DNB)", type: "TEXTE",
+    title: "36. Calcul d'évolution de capacité",
+    prompt: "Une disquette stockait <code>1,44 Mo</code>. Une clé USB stocke <code>14 400 Mo</code>. Par combien la capacité de stockage a-t-elle été multipliée ?",
+    ans: ["10000", "10 000"], exp: "14 400 / 1,44 = 10 000 fois plus de données."
+  },
+  {
+    id: 37, palier: "Palier 4 • Évolution des OST (DNB)", type: "QCM",
+    title: "37. Vers les objets connectés",
+    prompt: "Cochez les <strong>2 innovations</strong> qui caractérisent les OST modernes (thermostat connecté, voiture autonome).",
+    opts: [
+      "L'intégration de capteurs et de microcontrôleurs pour automatiser les choix",
+      "La capacité de communiquer des données à distance via un réseau",
+      "Le remplacement de toute électricité par des ressorts mécaniques",
+      "La suppression de toute interface entre l'objet et l'utilisateur"
+    ],
+    ans: [0, 1], exp: "L'informatique embarquée et la connectivité transforment les objets en systèmes intelligents."
+  },
+  {
+    id: 38, palier: "Palier 4 • Évolution des OST (DNB)", type: "QCU",
+    title: "38. Rôle des normes et lois",
+    prompt: "Pourquoi la réglementation européenne (ex. chargeur USB-C unique, indice de réparabilité) influence-t-elle l'évolution des OST ?",
+    opts: [
+      "Elle oblige les fabricants à concevoir des objets plus sûrs et moins polluants",
+      "Elle empêche toute amélioration technique pendant cinquante ans",
+      "Elle impose de vendre uniquement des appareils sans batterie",
+      "Elle supprime le besoin d'analyser les contraintes environnementales"
+    ],
+    ans: [0], exp: "Les normes de sécurité et d'écoconception orientent directement les choix techniques des industriels."
+  },
+  {
+    id: 39, palier: "Palier 4 • Évolution des OST (DNB)", type: "LISTES",
+    title: "39. Ruptures technologiques modernes",
+    prompt: "Associez chaque OST moderne à l'évolution majeure qu'il apporte.",
+    fields: [
+      { label:"Thermostat connecté :", opts:["Régulation automatique à distance","Fabrication additive couche par couche","Identification biométrique sans clé"], ans:"Régulation automatique à distance" },
+      { label:"Imprimante 3D :", opts:["Régulation automatique à distance","Fabrication additive couche par couche","Identification biométrique sans clé"], ans:"Fabrication additive couche par couche" },
+      { label:"Serrure à empreinte :", opts:["Régulation automatique à distance","Fabrication additive couche par couche","Identification biométrique sans clé"], ans:"Identification biométrique sans clé" }
+    ],
+    exp: "Thermostat = régulation à distance ; Imprimante 3D = fabrication additive ; Serrure = biométrie."
+  },
+  {
+    id: 40, palier: "Palier 4 • Évolution des OST (DNB)", type: "QCM",
+    title: "40. Mission finale DNB : Évolution vers le VAE",
+    prompt: "Lors du passage du vélo classique au <strong>Vélo à Assistance Électrique (VAE)</strong>, cochez les <strong>3 affirmations exactes</strong>.",
+    opts: [
+      "Le besoin principal (se déplacer) reste le même mais l'effort est assisté",
+      "Une chaîne d'information et une chaîne d'énergie électrique sont ajoutées",
+      "La batterie crée de nouvelles contraintes de masse et de recyclage",
+      "Les roues et le guidon sont totalement supprimés sur un VAE"
+    ],
+    ans: [0, 1, 2], exp: "Le VAE conserve le besoin de se déplacer tout en ajoutant motorisation, capteurs et gestion de batterie."
+  }
+];
+
+function seededRand(seed) {
+  let t = seed + 0x6D2B79F5;
+  return function() {
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffleOptions() {
+  QUESTIONS.forEach(q => {
+    const rng = seededRand(q.id * 7919 + 83);
+    if (q.opts && Array.isArray(q.ans)) {
+      const paired = q.opts.map((txt, idx) => ({ txt, ok: q.ans.includes(idx) }));
+      for (let i = paired.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [paired[i], paired[j]] = [paired[j], paired[i]];
+      }
+      q.opts = paired.map(p => p.txt);
+      q.ans = paired.map((p, idx) => p.ok ? idx : -1).filter(idx => idx !== -1);
+    }
+    if (q.fields) {
+      q.fields.forEach((f, fi) => {
+        if (!f.opts) return;
+        const r2 = seededRand(q.id * 1013 + fi * 317 + 31);
+        const arr = [...f.opts];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(r2() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        f.opts = arr;
+      });
+    }
+    if (q.pool) {
+      for (let i = q.pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [q.pool[i], q.pool[j]] = [q.pool[j], q.pool[i]];
+      }
+    }
+  });
+}
+shuffleOptions();
+
+let currentIdx = 0;
+let solvedSet = new Set();
+let orderedItems = [];
+let focusPenalized = false;
+const $ = (id) => document.getElementById(id);
+
+function triggerPenalty(reason) {
+  focusPenalized = true;
+  $("focusAlert").textContent = `⚠️ Mode Focus (${reason}) : vous êtes sorti de la fenêtre. Le point de cette question ne sera pas accordé.`;
+  $("focusAlert").style.display = "block";
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) triggerPenalty("changement d'onglet"); });
+if (window.parent === window) document.documentElement.addEventListener("mouseleave", (e) => { if (e.relatedTarget === null && (e.clientY <= 0 || e.clientX <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight)) triggerPenalty("curseur sorti de la fenêtre"); });
+
+function initSelect() {
+  const sel = $("qSelect");
+  sel.innerHTML = "";
+  QUESTIONS.forEach((q, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = (solvedSet.has(q.id) ? "✅ " : "") + q.title;
+    sel.appendChild(opt);
+  });
+  sel.value = currentIdx;
+}
+
+function renderOrderBuilder(q) {
+  const band = $("answerBand");
+  const usedIds = new Set(orderedItems.map(x => x.id));
+  const avail = q.pool.filter(x => !usedIds.has(x.id));
+  band.innerHTML = `
+    <p class="ans-hint">Glissez (ou cliquez) les étapes de gauche vers la zone de droite dans le bon ordre.</p>
+    <div class="order-grid">
+      <div class="order-col" id="oPoolCol"><div class="ans-hint">Éléments disponibles</div><div id="oPool"></div></div>
+      <div class="order-col" id="oTargetCol"><div class="ans-hint">Ordre retenu (1 → ${q.ans.length})</div><div id="oTarget"></div></div>
+    </div>`;
+  const poolEl = $("oPool");
+  avail.forEach(item => {
+    const c = document.createElement("div");
+    c.className = "order-chip"; c.draggable = true; c.textContent = item.txt;
+    c.ondragstart = (e) => e.dataTransfer.setData("text/plain", item.id);
+    c.onclick = () => { orderedItems.push(item); renderOrderBuilder(q); };
+    poolEl.appendChild(c);
+  });
+  const targetEl = $("oTarget");
+  if (orderedItems.length === 0) {
+    targetEl.innerHTML = `<div style="color:#94a3b8;font-size:0.84rem;font-style:italic;padding:8px;">Déposez ici...</div>`;
+  } else {
+    orderedItems.forEach((item, i) => {
+      const c = document.createElement("div");
+      c.className = "order-chip";
+      c.innerHTML = `<span>${item.txt}</span>`;
+      const acts = document.createElement("div"); acts.style.display="flex"; acts.style.gap="3px";
+      if (i > 0) {
+        const up = document.createElement("button"); up.className="snap-btn"; up.type="button"; up.textContent="↑";
+        up.onclick = () => { [orderedItems[i-1], orderedItems[i]] = [orderedItems[i], orderedItems[i-1]]; renderOrderBuilder(q); };
+        acts.appendChild(up);
+      }
+      if (i < orderedItems.length - 1) {
+        const dn = document.createElement("button"); dn.className="snap-btn"; dn.type="button"; dn.textContent="↓";
+        dn.onclick = () => { [orderedItems[i+1], orderedItems[i]] = [orderedItems[i], orderedItems[i+1]]; renderOrderBuilder(q); };
+        acts.appendChild(dn);
+      }
+      const del = document.createElement("button"); del.className="snap-btn"; del.type="button"; del.textContent="✕";
+      del.onclick = () => { orderedItems.splice(i, 1); renderOrderBuilder(q); };
+      acts.appendChild(del);
+      c.appendChild(acts);
+      targetEl.appendChild(c);
+    });
+  }
+  const tCol = $("oTargetCol");
+  tCol.ondragover = (e) => { e.preventDefault(); tCol.classList.add("over"); };
+  tCol.ondragleave = () => tCol.classList.remove("over");
+  tCol.ondrop = (e) => {
+    e.preventDefault(); tCol.classList.remove("over");
+    const id = e.dataTransfer.getData("text/plain");
+    const it = q.pool.find(x => x.id === id);
+    if (it && !orderedItems.some(x => x.id === id)) { orderedItems.push(it); renderOrderBuilder(q); }
+  };
+}
+
+function loadQuestion(idx) {
+  if ($("validateBtn")) $("validateBtn").style.display = "inline-block";
+  if ($("nextBtn")) $("nextBtn").style.display = "none";
+  currentIdx = idx;
+  orderedItems = [];
+  focusPenalized = false;
+  $("focusAlert").style.display = "none";
+  const q = QUESTIONS[idx];
+  $("palierPill").textContent = q.palier;
+  $("typePill").textContent = q.type === "DRAG_ORDER" ? "GLISSER-ORDONNER" : q.type;
+  $("questionText").innerHTML = q.prompt;
+
+  if (q.diagram) {
+    $("diagramArea").style.display = "flex";
+    $("diagramArea").innerHTML = q.diagram();
+  } else {
+    $("diagramArea").style.display = "none";
+    $("diagramArea").innerHTML = "";
+  }
+
+  const band = $("answerBand");
+  band.innerHTML = "";
+  if (q.type === "DRAG_ORDER") {
+    renderOrderBuilder(q);
+  } else if (q.type === "TEXTE") {
+    band.innerHTML = `<div class="ans-row"><label for="txtAns">Votre réponse :</label><input id="txtAns" class="ans-input" type="text" placeholder="Saisir..." autocomplete="off"></div>`;
+    $("txtAns").addEventListener("keydown", (e) => { if (e.key === "Enter") validate(); });
+  } else if (q.type === "LISTES") {
+    q.fields.forEach((f, i) => {
+      const row = document.createElement("div"); row.className = "ans-row";
+      row.innerHTML = `<label for="fld-${i}">${f.label}</label>`;
+      const sel = document.createElement("select"); sel.id = `fld-${i}`; sel.className = "ans-select";
+      const def = document.createElement("option"); def.value=""; def.textContent="- Sélectionner -"; sel.appendChild(def);
+      f.opts.forEach(o => { const op = document.createElement("option"); op.value=o; op.textContent=o; sel.appendChild(op); });
+      row.appendChild(sel); band.appendChild(row);
+    });
+  } else {
+    const isMulti = q.type === "QCM";
+    band.innerHTML = `<p class="ans-hint">${isMulti ? "Sélectionnez plusieurs réponses." : "Sélectionnez une seule réponse."}</p><div class="opt-list" id="optList"></div>`;
+    const list = $("optList");
+    q.opts.forEach((opt, i) => {
+      const lbl = document.createElement("label"); lbl.className = "opt-item";
+      lbl.innerHTML = `<input type="${isMulti ? 'checkbox' : 'radio'}" name="pixOpt" value="${i}"> <span>${opt}</span>`;
+      list.appendChild(lbl);
+    });
+  }
+
+  $("feedbackBox").className = "feedback-box";
+  $("feedbackBox").innerHTML = "";
+  initSelect();
+}
+
+function validate() {
+  const q = QUESTIONS[currentIdx];
+  const fb = $("feedbackBox");
+  let isOk = false;
+
+  if (q.type === "DRAG_ORDER") {
+    if (orderedItems.length === 0) { fb.className = "feedback-box ko"; fb.textContent = "Glissez et ordonnez les éléments avant de valider."; return; }
+    const ids = orderedItems.map(x => x.id);
+    isOk = ids.length === q.ans.length && ids.every((v, i) => v === q.ans[i]);
+  } else if (q.type === "TEXTE") {
+    const val = ($("txtAns")?.value || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
+    if (!val) { fb.className = "feedback-box ko"; fb.textContent = "Saisissez une réponse."; return; }
+    isOk = q.ans.some(a => a.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"") === val);
+  } else if (q.type === "LISTES") {
+    let allFilled = true; isOk = true;
+    q.fields.forEach((f, i) => { const v = $(`fld-${i}`).value; if (!v) allFilled = false; if (v !== f.ans) isOk = false; });
+    if (!allFilled) { fb.className = "feedback-box ko"; fb.textContent = "Complétez toutes les listes avant de valider."; return; }
+  } else {
+    const checked = Array.from(document.querySelectorAll('input[name="pixOpt"]:checked')).map(el => parseInt(el.value, 10));
+    if (checked.length === 0) { fb.className = "feedback-box ko"; fb.textContent = "Sélectionnez au moins une réponse."; return; }
+    isOk = checked.length === q.ans.length && checked.every((v, i) => v === q.ans[i]);
+  }
+
+  if (isOk) {
+    if (window.__tekFocusLost || focusPenalized) {
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bonne réponse</strong>, mais <strong>point non accordé</strong> (sortie de fenêtre détectée). ${q.exp} <em>(Question suivante...)</em>`;
+    } else {
+      solvedSet.add(q.id);
+      if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'TEK_POINT' }, '*');
+      $("scoreBadge").textContent = `Réussis : ${solvedSet.size} / ${QUESTIONS.length}`;
+      initSelect();
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bravo !</strong> ${q.exp} <em>(Question suivante...)</em>`;
+    }
+    setTimeout(() => loadQuestion((currentIdx + 1) % QUESTIONS.length), 1200);
+  } else {
+    fb.className = "feedback-box ko";
+    fb.innerHTML = `❌ <strong>Mauvaise réponse (0 TEK).</strong> ${q.exp}`;
+    $("validateBtn").style.display = "none";
+    $("nextBtn").style.display = "inline-block";
+    $("nextBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+  }
+}
+
+$("validateBtn").onclick = validate;
+$("skipBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+$("qSelect").onchange = (e) => loadQuestion(parseInt(e.target.value, 10));
+
+loadQuestion(0);
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>

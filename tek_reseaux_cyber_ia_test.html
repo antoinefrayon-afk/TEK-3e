@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tek — Réseaux, Cybersécurité &amp; IA (20 questions • 3ème / DNB)</title>
+<style>
+  :root {
+    --pix-purple: #6c4ce4;
+    --pix-purple-dark: #5535cc;
+    --pix-lavender: #f3f1fc;
+    --pix-border: #e0dcf4;
+    --pix-yellow-bg: #fff9db;
+    --pix-text: #1e293b;
+    --pix-muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f6f7fb;
+    color: var(--pix-text);
+    padding: 16px;
+  }
+  .tek-shell { max-width: 1060px; margin: 0 auto; }
+
+  .tek-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; background: #fff; padding: 10px 16px;
+    border-radius: 12px; border: 1px solid var(--pix-border);
+    box-shadow: 0 2px 6px rgba(30,41,59,0.04);
+  }
+  .tek-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--pix-purple); }
+  .tek-brand span.badge {
+    background: var(--pix-lavender); color: var(--pix-purple); font-size: 0.75rem;
+    padding: 3px 8px; border-radius: 999px; font-weight: 700;
+  }
+  .tek-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-select {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+    font-size: 0.9rem; background: #fff; color: var(--pix-text); max-width: 360px;
+  }
+  .tek-score {
+    font-weight: 700; font-size: 0.9rem; background: var(--pix-lavender);
+    color: var(--pix-purple); padding: 6px 12px; border-radius: 8px;
+  }
+
+  .focus-banner {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--pix-yellow-bg);
+    border: 1px solid #f5d061; border-radius: 8px 8px 0 0; padding: 6px 14px;
+    font-size: 0.85rem; font-weight: 600; color: #5c4300; margin-left: 12px;
+  }
+  .focus-icon {
+    background: #f5b700; color: #fff; width: 22px; height: 22px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+
+  .pix-card {
+    background: #fff; border-radius: 14px; border: 1px solid var(--pix-border);
+    box-shadow: 0 6px 24px rgba(108, 76, 228, 0.08); padding: 22px 26px;
+  }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
+  .pill.palier { background: #fef3c7; color: #92400e; }
+  .pill.type { background: #f3e8ff; color: #6b21a8; }
+  .question-text { font-size: 1.04rem; line-height: 1.55; margin: 0 0 16px 0; }
+
+  .net-diagram {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 18px;
+    color: #e2e8f0;
+  }
+  .net-title {
+    font-size: 0.78rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #38bdf8; margin-bottom: 10px; text-align: center;
+  }
+  .net-row {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px;
+  }
+  .net-node {
+    background: #1e293b; border: 1.5px solid #38bdf8; border-radius: 8px;
+    padding: 8px 12px; font-size: 0.84rem; text-align: center; min-width: 115px;
+  }
+  .net-node strong { display: block; color: #f8fafc; margin-bottom: 2px; }
+  .net-node span { font-size: 0.76rem; color: #94a3b8; font-family: 'Cascadia Mono', Consolas, monospace; }
+  .net-arrow { font-size: 1.15rem; font-weight: 900; color: #38bdf8; }
+
+  .info-box {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 16px; font-size: 0.92rem; line-height: 1.5;
+  }
+  .info-box code {
+    background: #e2e8f0; padding: 2px 6px; border-radius: 5px; font-family: Consolas, monospace;
+  }
+
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    border: 1.5px solid #e2e8f0; border-radius: 10px; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s; background: #fff;
+  }
+  .option-item:hover { border-color: var(--pix-purple); background: #faf9ff; }
+  .option-item input { transform: scale(1.15); accent-color: var(--pix-purple); cursor: pointer; }
+  .option-item.selected { border-color: var(--pix-purple); background: var(--pix-lavender); }
+
+  .text-answer-box { margin-top: 8px; }
+  .text-input {
+    width: 100%; max-width: 420px; padding: 10px 14px; font-size: 1rem;
+    border: 1.5px solid #cbd5e1; border-radius: 8px; outline: none;
+  }
+  .text-input:focus { border-color: var(--pix-purple); box-shadow: 0 0 0 3px rgba(108,76,228,0.12); }
+
+  .lists-grid { display: flex; flex-direction: column; gap: 10px; }
+  .list-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc;
+  }
+  .list-row label { font-weight: 600; font-size: 0.95rem; }
+  .list-row select { padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1; min-width: 240px; }
+
+  .drag-order-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .drag-pool, .drag-slots {
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-radius: 10px;
+    border: 1.5px dashed #94a3b8; background: #f8fafc; min-height: 54px;
+  }
+  .drag-chip {
+    background: #fff; border: 1.5px solid var(--pix-purple); color: var(--pix-text);
+    padding: 7px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    cursor: grab; user-select: none;
+  }
+  .drag-slot {
+    min-width: 170px; flex: 1 1 170px; padding: 8px 10px; border-radius: 8px;
+    border: 1.5px dashed #cbd5e1; background: #fff; display: flex; flex-direction: column; gap: 4px;
+  }
+  .drag-slot-title { font-size: 0.76rem; font-weight: 800; color: var(--pix-purple); text-transform: uppercase; }
+
+  .action-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    border: none; border-radius: 9px; padding: 10px 18px; font-weight: 700; font-size: 0.95rem;
+    cursor: pointer; transition: transform 0.08s, background 0.15s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--pix-purple); color: #fff; }
+  .btn-primary:hover { background: var(--pix-purple-dark); }
+  .btn-ghost { background: #f1f5f9; color: #334155; }
+  .btn-ghost:hover { background: #e2e8f0; }
+
+  .feedback {
+    margin-top: 16px; padding: 12px 16px; border-radius: 10px; font-size: 0.94rem; display: none;
+  }
+  .feedback.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  .feedback.ko { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">
+      Tek — Réseaux, Cybersécurité &amp; IA <span class="badge">Programme 3ème (BOEN) • 20 Q</span>
+    </div>
+    <div class="tek-controls">
+      <select id="qSelect" class="tek-select"></select>
+      <div class="tek-score" id="scoreBadge">Score : 0 TEK</div>
+    </div>
+  </div>
+
+  <div class="focus-banner">
+    <span class="focus-icon">T</span>
+    <span>Réseau, Cybersécurité &amp; IA — Mode Focus Actif</span>
+  </div>
+
+  <div class="pix-card">
+    <div class="meta-row">
+      <span class="pill" id="metaTheme">Thème</span>
+      <span class="pill palier" id="metaPalier">Palier</span>
+      <span class="pill type" id="metaType">Type</span>
+    </div>
+    <p class="question-text" id="questionText"></p>
+    <div id="visualArea"></div>
+    <div id="answerArea"></div>
+
+    <div class="action-row">
+      <button class="btn btn-ghost" id="prevBtn">← Précédent</button>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" id="nextBtn">Passer</button>
+        <button class="btn btn-primary" id="validateBtn">Valider (+1 TEK)</button>
+      </div>
+    </div>
+    <div class="feedback" id="feedbackBox"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 1,
+    theme: "OST 12 — Architecture d'un réseau local",
+    palier: "Palier 1 — Connaître",
+    type: "QCU",
+    q: "Dans un réseau informatique domestique ou scolaire, quel équipement relie le réseau local (LAN) à Internet (WAN) en orientant les paquets de données ?",
+    opts: [
+      { id: "a", text: "Le routeur (ou la box), qui choisit le chemin des paquets entre les réseaux" },
+      { id: "b", text: "L'imprimante réseau, qui attribue automatiquement les adresses IP publiques" },
+      { id: "c", text: "Le câble HDMI, qui transporte les trames Ethernet vers le fournisseur d'accès" },
+      { id: "d", text: "Le disque dur externe, qui héberge les serveurs DNS de l'établissement" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Le routeur assure l'interconnexion entre le réseau local et Internet.",
+    koMsg: "0 TEK — C'est le routeur qui oriente (route) les paquets entre le réseau local et Internet."
+  },
+  {
+    id: 2,
+    theme: "SFC 15 — Adressage IP",
+    palier: "Palier 1 — Connaître",
+    type: "QCU",
+    q: "À quoi sert principalement une adresse IP (comme <code>192.168.1.24</code>) attribuée à un ordinateur ou un objet connecté sur un réseau ?",
+    opts: [
+      { id: "a", text: "À identifier de manière unique cet appareil sur le réseau pour acheminer les données" },
+      { id: "b", text: "À chiffrer automatiquement tous les mots de passe stockés dans le navigateur" },
+      { id: "c", text: "À augmenter la fréquence du processeur lors du téléchargement d'une vidéo" },
+      { id: "d", text: "À mesurer la consommation électrique de l'écran en veille prolongée" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! L'adresse IP est l'identifiant réseau indispensable pour envoyer et recevoir des paquets.",
+    koMsg: "0 TEK — Une adresse IP identifie chaque appareil sur un réseau afin d'acheminer les paquets au bon destinataire."
+  },
+  {
+    id: 3,
+    theme: "SFC 15 — Simulation de routage",
+    palier: "Palier 2 — Appliquer",
+    type: "LISTES",
+    q: "Associez chaque équipement ou protocole réseau à son rôle exact dans l'acheminement d'une requête Web :",
+    diagram: {
+      title: "Architecture simplifiée d'un accès Internet au collège",
+      nodes: [
+        { name: "Poste élève", sub: "192.168.10.12" },
+        { name: "Switch", sub: "Réseau local" },
+        { name: "Routeur", sub: "Passerelle" },
+        { name: "Serveur DNS", sub: "Annuaire" },
+        { name: "Serveur Web", sub: "93.184.216.34" }
+      ]
+    },
+    fields: [
+      { label: "Switch (commutateur)", opts: ["Relie les postes du réseau local entre eux", "Traduit un nom de domaine en adresse IP", "Connecte le réseau local vers Internet"], ans: "Relie les postes du réseau local entre eux" },
+      { label: "Serveur DNS", opts: ["Relie les postes du réseau local entre eux", "Traduit un nom de domaine en adresse IP", "Connecte le réseau local vers Internet"], ans: "Traduit un nom de domaine en adresse IP" },
+      { label: "Routeur", opts: ["Relie les postes du réseau local entre eux", "Traduit un nom de domaine en adresse IP", "Connecte le réseau local vers Internet"], ans: "Connecte le réseau local vers Internet" }
+    ],
+    okMsg: "1 TEK gagné ! Switch (LAN), DNS (nom -> IP) et Routeur (LAN -> Internet) sont bien identifiés.",
+    koMsg: "0 TEK — Switch = postes locaux ; DNS = nom de domaine vers IP ; Routeur = passerelle vers Internet."
+  },
+  {
+    id: 4,
+    theme: "OST 12 — Fichiers, formats et tailles",
+    palier: "Palier 1 — Connaître",
+    type: "QCU",
+    q: "Vous devez envoyer par e-mail une photo prise en classe (actuellement 8 Mo). Quel format ou action permet de réduire fortement sa taille tout en conservant une image affichable sur le Web ?",
+    opts: [
+      { id: "a", text: "Compresser l'image au format JPEG en réduisant sa définition" },
+      { id: "b", text: "Renommer simplement le fichier .jpg en .txt dans l'explorateur" },
+      { id: "c", text: "Enregistrer l'image au format BMP non compressé en haute définition" },
+      { id: "d", text: "Dupliquer le fichier dans un nouveau dossier pour diviser son poids" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! La compression JPEG et la réduction de définition diminuent efficacement le poids en Mo.",
+    koMsg: "0 TEK — Renommer l'extension ne modifie pas le contenu et BMP n'est pas compressé : il faut compresser (ex. JPEG) et ajuster la définition."
+  },
+  {
+    id: 5,
+    theme: "OST 12 — Calcul de taille et débit",
+    palier: "Palier 2 — Appliquer",
+    type: "TEXTE",
+    q: "Un élève télécharge un dossier de projet de <strong>60 Mo</strong> avec une connexion dont le débit utile est de <strong>5 Mo/s</strong>. Combien de <strong>secondes</strong> dure le téléchargement ? (Écrivez uniquement le nombre.)",
+    info: "Formule : <code>Temps (s) = Taille (Mo) / Débit (Mo/s)</code>",
+    ans: ["12", "12s", "12 s", "12 secondes"],
+    okMsg: "1 TEK gagné ! 60 Mo / 5 Mo/s = 12 secondes.",
+    koMsg: "0 TEK — Calcul attendu : 60 / 5 = 12 secondes."
+  },
+  {
+    id: 6,
+    theme: "SFC 15 — Unités informatiques (bits vs octets)",
+    palier: "Palier 2 — Appliquer",
+    type: "QCU",
+    q: "Un opérateur annonce un débit de <strong>80 Mbit/s</strong> (mégabits par seconde). Sachant qu'1 octet vaut 8 bits, quel est le débit maximal théorique en <strong>Mo/s</strong> (mégaoctets par seconde) ?",
+    opts: [
+      { id: "a", text: "10 Mo/s (car on divise 80 Mbit/s par 8)" },
+      { id: "b", text: "640 Mo/s (car on multiplie 80 Mbit/s par 8)" },
+      { id: "c", text: "80 Mo/s (car 1 bit et 1 octet sont identiques)" },
+      { id: "d", text: "8 Mo/s (car on soustrait 72 bits par paquet)" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! 80 Mbit/s ÷ 8 = 10 Mo/s.",
+    koMsg: "0 TEK — Comme 1 octet = 8 bits, il faut diviser le débit en Mbit/s par 8 : 80 / 8 = 10 Mo/s."
+  },
+  {
+    id: 7,
+    theme: "SFC 15 — Protocole HTTPS et sécurité",
+    palier: "Palier 1 — Connaître",
+    type: "QCM",
+    q: "Lorsqu'un site Web utilise le protocole <strong>HTTPS</strong> (cadenas dans le navigateur) au lieu de HTTP, quelles affirmations sont exactes ? (2 bonnes réponses)",
+    opts: [
+      { id: "a", text: "Les données échangées entre votre navigateur et le serveur sont chiffrées" },
+      { id: "b", text: "L'identité du serveur est vérifiée par un certificat numérique" },
+      { id: "c", text: "Le site est garanti sans aucune publicité ni contenu trompeur" },
+      { id: "d", text: "Votre ordinateur devient totalement immunisé contre les virus locaux" }
+    ],
+    ans: ["a", "b"],
+    okMsg: "1 TEK gagné ! HTTPS chiffre les échanges et authentifie le serveur via un certificat.",
+    koMsg: "0 TEK — HTTPS assure le chiffrement des échanges et l'authentification du serveur par certificat, mais ne garantit pas l'honnêteté du contenu."
+  },
+  {
+    id: 8,
+    theme: "OST 12 — Cybersécurité et mots de passe",
+    palier: "Palier 1 — Connaître",
+    type: "QCM",
+    q: "Quelles bonnes pratiques protègent efficacement vos comptes personnels (ENT, messagerie, cloud) ? (2 bonnes réponses)",
+    opts: [
+      { id: "a", text: "Utiliser un mot de passe long, unique pour chaque service et mêlant plusieurs types de caractères" },
+      { id: "b", text: "Activer la double authentification (2FA) dès que la plateforme le propose" },
+      { id: "c", text: "Réutiliser le même mot de passe facile à retenir sur tous les sites scolaires et personnels" },
+      { id: "d", text: "Envoyer son mot de passe par SMS à un camarade pour qu'il le sauvegarde en secours" }
+    ],
+    ans: ["a", "b"],
+    okMsg: "1 TEK gagné ! Unicité, longueur et double authentification (2FA) sont les piliers de la protection des comptes.",
+    koMsg: "0 TEK — Un mot de passe doit être unique, robuste et complété par la double authentification (2FA)."
+  },
+  {
+    id: 9,
+    theme: "OST 12 — Hameçonnage (Phishing)",
+    palier: "Palier 2 — Analyser",
+    type: "QCM",
+    q: "Vous recevez un message : « URGENT : Votre colis est bloqué, payez 1,99 € de frais sur <code>http://suivi-poste-verif.xyz</code> sous 2 h ». Quels indices révèlent une tentative de phishing ? (2 bonnes réponses)",
+    opts: [
+      { id: "a", text: "L'urgence artificielle qui pousse à agir sans réfléchir" },
+      { id: "b", text: "Une adresse Web suspecte et non chiffrée (.xyz en http)" },
+      { id: "c", text: "Le fait que le montant demandé soit inférieur à 5 euros" },
+      { id: "d", text: "La présence d'une heure limite exprimée en chiffres" }
+    ],
+    ans: ["a", "b"],
+    okMsg: "1 TEK gagné ! Le sentiment d'urgence et le domaine douteux en HTTP sont des marqueurs typiques de phishing.",
+    koMsg: "0 TEK — Les indices clés sont l'urgence imposée et le lien non officiel (.xyz en http)."
+  },
+  {
+    id: 10,
+    theme: "OST 12 — Traces numériques et données personnelles",
+    palier: "Palier 2 — Analyser",
+    type: "QCU",
+    q: "Lorsqu'un élève publie une photo prise avec son smartphone sur un réseau social, quelles données cachées peuvent révéler le lieu exact de la prise de vue si elles ne sont pas supprimées ?",
+    opts: [
+      { id: "a", text: "Les métadonnées EXIF (coordonnées GPS, date, modèle d'appareil)" },
+      { id: "b", text: "La couleur dominante calculée par le capteur d'écran OLED" },
+      { id: "c", text: "Le numéro de série de la batterie du téléphone portable" },
+      { id: "d", text: "La résolution verticale exprimée en pixels par pouce" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Les métadonnées EXIF peuvent contenir les coordonnées GPS et l'heure exacte.",
+    koMsg: "0 TEK — Ce sont les métadonnées EXIF intégrées au fichier image qui stockent lieu GPS, date et appareil."
+  },
+  {
+    id: 11,
+    theme: "OST 12 — Cyberviolence et cadre légal",
+    palier: "Palier 2 — Analyser",
+    type: "QCM",
+    q: "Face à une situation de cyberharcèlement sur un groupe de discussion entre collégiens, quelles réactions sont adaptées et conformes à la loi ? (2 bonnes réponses)",
+    opts: [
+      { id: "a", text: "Conserver des preuves (captures d'écran) et signaler les contenus sur la plateforme" },
+      { id: "b", text: "Alerter un adulte de confiance (parents, CPE, chef d'établissement) ou appeler le 3018" },
+      { id: "c", text: "Partager les captures dans tout le collège pour montrer que l'on défend la victime" },
+      { id: "d", text: "Répondre par des insultes équivalentes pour dissuader l'auteur de continuer" }
+    ],
+    ans: ["a", "b"],
+    okMsg: "1 TEK gagné ! Documenter (captures), signaler et prévenir des adultes ou le 3018 protège la victime sans aggraver la diffusion.",
+    koMsg: "0 TEK — Il faut conserver les preuves, signaler et alerter des adultes ou le 3018, sans rediffuser ni répondre par la violence."
+  },
+  {
+    id: 12,
+    theme: "CCRI 17 — Objets communicants (IoT)",
+    palier: "Palier 2 — Appliquer",
+    type: "LISTES",
+    q: "Un objet connecté doit communiquer selon trois situations différentes. Choisissez la technologie sans fil la plus adaptée à chaque besoin :",
+    fields: [
+      { label: "Badge d'accès sans contact à moins de 5 cm", opts: ["NFC / RFID", "Bluetooth", "Wi-Fi"], ans: "NFC / RFID" },
+      { label: "Écouteurs sans fil reliés à un smartphone (portée ~10 m)", opts: ["NFC / RFID", "Bluetooth", "Wi-Fi"], ans: "Bluetooth" },
+      { label: "Caméra de visioconférence HD reliée à la box du collège", opts: ["NFC / RFID", "Bluetooth", "Wi-Fi"], ans: "Wi-Fi" }
+    ],
+    okMsg: "1 TEK gagné ! NFC/RFID (quelques cm), Bluetooth (courte portée audio/capteurs), Wi-Fi (haut débit IP).",
+    koMsg: "0 TEK — Badge = NFC/RFID ; Écouteurs = Bluetooth ; Caméra HD = Wi-Fi."
+  },
+  {
+    id: 13,
+    theme: "SFC 15 — Cheminement d'un paquet sur Internet",
+    palier: "Palier 3 — Maîtriser",
+    type: "DRAG_ORDER",
+    q: "Remettez dans l'ordre chronologique les 4 étapes qui permettent d'afficher la page <code>www.college-tek.fr</code> dans votre navigateur :",
+    pool: [
+      "Le navigateur envoie une requête DNS pour obtenir l'adresse IP du site",
+      "Les paquets transitent de routeur en routeur sur Internet jusqu'au serveur",
+      "Le serveur Web renvoie les fichiers HTML/CSS/images découpés en paquets",
+      "Le navigateur réassemble les paquets reçus et affiche la page Web"
+    ],
+    okMsg: "1 TEK gagné ! Résolution DNS -> routage des paquets -> réponse du serveur -> assemblage et affichage.",
+    koMsg: "0 TEK — Ordre attendu : 1. Requête DNS -> 2. Routage vers le serveur -> 3. Envoi des fichiers par le serveur -> 4. Réassemblage par le navigateur."
+  },
+  {
+    id: 14,
+    theme: "OST 11 — Principe d'une Intelligence Artificielle",
+    palier: "Palier 1 — Connaître",
+    type: "QCU",
+    q: "Quelle différence fondamentale sépare un programme informatique classique d'un système d'Intelligence Artificielle par apprentissage automatique (Machine Learning) ?",
+    opts: [
+      { id: "a", text: "L'IA ajuste un modèle statistique à partir de nombreux exemples au lieu d'exécuter uniquement des règles fixes écrites à la main" },
+      { id: "b", text: "L'IA fonctionne sans aucun algorithme mathématique et comprend les émotions humaines comme un cerveau biologique" },
+      { id: "c", text: "Un programme classique ne peut jamais utiliser de conditions Si/Alors ni traiter des données numériques" },
+      { id: "d", text: "L'IA n'a besoin d'aucune donnée d'entraînement ni d'aucune puissance de calcul sur serveur" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! En apprentissage automatique, le système extrait des régularités statistiques à partir de données d'entraînement.",
+    koMsg: "0 TEK — Le Machine Learning apprend des modèles statistiques sur de grands jeux de données, contrairement aux règles figées."
+  },
+  {
+    id: 15,
+    theme: "OST 11 — Biais dans les données d'IA",
+    palier: "Palier 2 — Analyser",
+    type: "QCU",
+    q: "On entraîne une IA de tri de déchets uniquement avec des photos de bouteilles en plastique prises en plein soleil. En atelier peu éclairé, elle échoue souvent. Quelle est la cause principale ?",
+    opts: [
+      { id: "a", text: "Un biais de représentativité dans le jeu de données d'entraînement" },
+      { id: "b", text: "Une panne définitive de la carte mère de l'ordinateur de classe" },
+      { id: "c", text: "L'absence d'adresse IP publique sur le capteur de la caméra" },
+      { id: "d", text: "Le choix d'un langage compilé plutôt qu'un langage interprété" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Des données d'entraînement non représentatives des conditions réelles créent un biais de modèle.",
+    koMsg: "0 TEK — C'est un biais de données : l'IA n'a pas été entraînée sur des images représentatives d'un faible éclairage."
+  },
+  {
+    id: 16,
+    theme: "OST 11 — Limites et hallucinations des IA génératives",
+    palier: "Palier 2 — Analyser",
+    type: "QCM",
+    q: "Lorsqu'on utilise une IA générative de texte pour préparer un exposé de Technologie, quelles précautions sont indispensables ? (2 bonnes réponses)",
+    opts: [
+      { id: "a", text: "Vérifier les faits, chiffres et sources dans des documents fiables (elle peut inventer des informations)" },
+      { id: "b", text: "Ne jamais saisir de données personnelles, confidentielles ou de mots de passe dans le prompt" },
+      { id: "c", text: "Considérer toute réponse bien rédigée comme scientifiquement prouvée sans relecture" },
+      { id: "d", text: "Copier-coller intégralement le texte généré en le signant comme un travail personnel" }
+    ],
+    ans: ["a", "b"],
+    okMsg: "1 TEK gagné ! Toujours vérifier les hallucinations possibles et protéger les données personnelles.",
+    koMsg: "0 TEK — Une IA générative peut produire des erreurs plausibles (« hallucinations ») et ne doit jamais recevoir de données confidentielles."
+  },
+  {
+    id: 17,
+    theme: "OST 11 — Impact environnemental du numérique et de l'IA",
+    palier: "Palier 2 — Analyser",
+    type: "QCU",
+    q: "Pourquoi l'entraînement et l'utilisation intensive des grands modèles d'IA ont-ils une empreinte environnementale importante ?",
+    opts: [
+      { id: "a", text: "Les data centers consomment beaucoup d'électricité, d'eau pour le refroidissement et de métaux pour les serveurs" },
+      { id: "b", text: "Les requêtes d'IA utilisent uniquement les batteries des smartphones sans solliciter aucun serveur distant" },
+      { id: "c", text: "Chaque prompt généré supprime définitivement des octets sur les câbles sous-marins de fibre optique" },
+      { id: "d", text: "Les cartes graphiques de calcul fonctionnent uniquement grâce à la combustion directe de papier" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Data centers : forte consommation électrique, eau de refroidissement et fabrication matérielle.",
+    koMsg: "0 TEK — L'impact vient des data centers : électricité, refroidissement (eau) et ressources matérielles (GPU/serveurs)."
+  },
+  {
+    id: 18,
+    theme: "CCRI 17 — Routage sur réseau local (IP et masque)",
+    palier: "Palier 3 — Maîtriser",
+    type: "QCU",
+    q: "Deux ordinateurs ont le même masque de sous-réseau <code>255.255.255.0</code>. Le poste A a pour IP <code>192.168.1.15</code> et le poste B <code>192.168.1.42</code>. Peuvent-ils communiquer directement sur le même réseau local ?",
+    opts: [
+      { id: "a", text: "Oui, car les trois premiers nombres (192.168.1) identifient le même réseau" },
+      { id: "b", text: "Non, car leurs derniers nombres (15 et 42) doivent obligatoirement être égaux" },
+      { id: "c", text: "Non, car une adresse commençant par 192 est réservée uniquement aux imprimantes" },
+      { id: "d", text: "Oui, uniquement si l'un des deux ordinateurs passe en mode hors-ligne" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Avec le masque 255.255.255.0, la partie réseau est 192.168.1 : ils sont bien sur le même sous-réseau.",
+    koMsg: "0 TEK — Avec 255.255.255.0, les 3 premiers octets (192.168.1) forment l'adresse réseau : ils sont sur le même LAN."
+  },
+  {
+    id: 19,
+    theme: "OST 12 — Sauvegarde et disponibilité des données",
+    palier: "Palier 3 — Maîtriser",
+    type: "QCU",
+    q: "Pour sécuriser les fichiers d'un projet de 3ème contre une panne de clé USB ou un rançongiciel (ransomware), quelle stratégie est la plus fiable ?",
+    opts: [
+      { id: "a", text: "Conserver des copies sur plusieurs supports distincts, dont au moins une sauvegarde hors-ligne ou distante" },
+      { id: "b", text: "Copier le dossier trois fois dans le même dossier sur la même clé USB" },
+      { id: "c", text: "Laisser le fichier ouvert en permanence sans jamais l'enregistrer sur disque" },
+      { id: "d", text: "Désactiver le pare-feu et l'antivirus afin d'accélérer l'écriture des fichiers" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! Multiplier les supports et isoler une copie hors-ligne protège contre panne et ransomware.",
+    koMsg: "0 TEK — Des copies sur des supports distincts dont une copie déconnectée évitent la perte totale."
+  },
+  {
+    id: 20,
+    theme: "Synthèse 3ème — Chaîne communicante sécurisée",
+    palier: "Palier 3 — Maîtriser",
+    type: "QCU",
+    q: "Une station météo du collège envoie ses mesures par Wi-Fi vers une page Web de l'ENT. Quel trio garantit à la fois l'identification, l'acheminement et la confidentialité des échanges ?",
+    opts: [
+      { id: "a", text: "Adresse IP + Routeur/Passerelle + Protocole HTTPS" },
+      { id: "b", text: "Format BMP + Câble VGA + Adresse postale" },
+      { id: "c", text: "Métadonnées EXIF + Disquette + Mot de passe unique partagé" },
+      { id: "d", text: "Biais d'entraînement + Bluetooth + Mode avion activé" }
+    ],
+    ans: "a",
+    okMsg: "1 TEK gagné ! IP pour identifier, routeur pour acheminer et HTTPS pour sécuriser le transfert.",
+    koMsg: "0 TEK — Le trio gagnant est : Adresse IP (identification), Routeur (acheminement) et HTTPS (chiffrement/authentification)."
+  }
+];
+
+let currentIdx = 0;
+let score = 0;
+const solved = new Set();
+let dragState = [];
+
+function shuffleOptions(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const qSelect = document.getElementById("qSelect");
+QUESTIONS.forEach((q, idx) => {
+  const opt = document.createElement("option");
+  opt.value = idx;
+  opt.textContent = `Question ${idx + 1} / ${QUESTIONS.length} — ${q.theme}`;
+  qSelect.appendChild(opt);
+});
+qSelect.addEventListener("change", () => {
+  currentIdx = parseInt(qSelect.value, 10);
+  renderQuestion();
+});
+
+function renderDiagram(diag) {
+  if (!diag) return "";
+  const nodesHtml = diag.nodes.map((n, i) => `
+    <div class="net-node"><strong>${n.name}</strong><span>${n.sub}</span></div>
+    ${i < diag.nodes.length - 1 ? '<span class="net-arrow">→</span>' : ''}
+  `).join("");
+  return `<div class="net-diagram"><div class="net-title">${diag.title}</div><div class="net-row">${nodesHtml}</div></div>`;
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentIdx];
+  qSelect.value = currentIdx;
+  document.getElementById("metaTheme").textContent = q.theme;
+  document.getElementById("metaPalier").textContent = q.palier;
+  document.getElementById("metaType").textContent = q.type;
+  document.getElementById("questionText").innerHTML = q.q;
+
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "feedback";
+  fb.innerHTML = "";
+  const valBtn = document.getElementById("validateBtn");
+  if (valBtn) valBtn.style.display = "";
+  const nxtBtn = document.getElementById("nextBtn");
+  if (nxtBtn) { nxtBtn.textContent = "Passer"; nxtBtn.className = "btn btn-ghost"; }
+
+  const visualArea = document.getElementById("visualArea");
+  let vHtml = "";
+  if (q.diagram) vHtml += renderDiagram(q.diagram);
+  if (q.info) vHtml += `<div class="info-box">${q.info}</div>`;
+  visualArea.innerHTML = vHtml;
+
+  const ansArea = document.getElementById("answerArea");
+  ansArea.innerHTML = "";
+
+  if (q.type === "QCU" || q.type === "QCM") {
+    const inputType = q.type === "QCU" ? "radio" : "checkbox";
+    const list = document.createElement("div");
+    list.className = "options-list";
+    shuffleOptions(q.opts).forEach(opt => {
+      const label = document.createElement("label");
+      label.className = "option-item";
+      label.innerHTML = `<input type="${inputType}" name="opt_${q.id}" value="${opt.id}"><span>${opt.text}</span>`;
+      label.querySelector("input").addEventListener("change", () => {
+        if (inputType === "radio") {
+          list.querySelectorAll(".option-item").forEach(el => el.classList.remove("selected"));
+        }
+        label.classList.toggle("selected", label.querySelector("input").checked);
+      });
+      list.appendChild(label);
+    });
+    ansArea.appendChild(list);
+  } else if (q.type === "TEXTE") {
+    ansArea.innerHTML = `<div class="text-answer-box"><input type="text" id="textInput" class="text-input" placeholder="Votre réponse..."></div>`;
+  } else if (q.type === "LISTES") {
+    const grid = document.createElement("div");
+    grid.className = "lists-grid";
+    q.fields.forEach((f, i) => {
+      const row = document.createElement("div");
+      row.className = "list-row";
+      const optsHtml = ['<option value="">-- Choisir --</option>']
+        .concat(shuffleOptions(f.opts).map(o => `<option value="${o}">${o}</option>`)).join("");
+      row.innerHTML = `<label for="sel_${i}">${f.label}</label><select id="sel_${i}">${optsHtml}</select>`;
+      grid.appendChild(row);
+    });
+    ansArea.appendChild(grid);
+  } else if (q.type === "DRAG_ORDER") {
+    const poolItems = shuffleOptions(q.pool);
+    dragState = new Array(q.pool.length).fill(null);
+    const wrap = document.createElement("div");
+    wrap.className = "drag-order-wrap";
+
+    const poolDiv = document.createElement("div");
+    poolDiv.className = "drag-pool";
+    poolDiv.id = "dragPool";
+    poolItems.forEach((txt, idx) => {
+      const chip = document.createElement("div");
+      chip.className = "drag-chip";
+      chip.textContent = txt;
+      chip.draggable = true;
+      chip.dataset.txt = txt;
+      chip.id = "chip_" + idx;
+      chip.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", chip.id));
+      chip.addEventListener("click", () => {
+        const emptySlot = dragState.findIndex(v => v === null);
+        if (emptySlot !== -1) {
+          dragState[emptySlot] = txt;
+          document.getElementById("slot_" + emptySlot).appendChild(chip);
+        }
+      });
+      poolDiv.appendChild(chip);
+    });
+
+    const slotsDiv = document.createElement("div");
+    slotsDiv.className = "drag-slots";
+    q.pool.forEach((_, idx) => {
+      const slot = document.createElement("div");
+      slot.className = "drag-slot";
+      slot.id = "slot_" + idx;
+      slot.innerHTML = `<div class="drag-slot-title">Étape ${idx + 1}</div>`;
+      slot.addEventListener("dragover", e => e.preventDefault());
+      slot.addEventListener("drop", e => {
+        e.preventDefault();
+        const chipId = e.dataTransfer.getData("text/plain");
+        const chip = document.getElementById(chipId);
+        if (!chip) return;
+        const oldIdx = dragState.indexOf(chip.dataset.txt);
+        if (oldIdx !== -1) dragState[oldIdx] = null;
+        const existing = slot.querySelector(".drag-chip");
+        if (existing) {
+          poolDiv.appendChild(existing);
+        }
+        dragState[idx] = chip.dataset.txt;
+        slot.appendChild(chip);
+      });
+      slotsDiv.appendChild(slot);
+    });
+
+    wrap.appendChild(poolDiv);
+    wrap.appendChild(slotsDiv);
+    ansArea.appendChild(wrap);
+  }
+}
+
+function goNext() {
+  if (currentIdx < QUESTIONS.length - 1) {
+    currentIdx++;
+    renderQuestion();
+  }
+}
+
+function validateCurrent() {
+  const q = QUESTIONS[currentIdx];
+  const fb = document.getElementById("feedbackBox");
+  let hasAns = true;
+  let isOk = false;
+
+  if (q.type === "QCU") {
+    const sel = document.querySelector(`input[name="opt_${q.id}"]:checked`);
+    if (!sel) hasAns = false;
+    else isOk = sel.value === q.ans;
+  } else if (q.type === "QCM") {
+    const checked = Array.from(document.querySelectorAll(`input[name="opt_${q.id}"]:checked`)).map(el => el.value).sort();
+    if (checked.length === 0) hasAns = false;
+    else isOk = JSON.stringify(checked) === JSON.stringify(q.ans.slice().sort());
+  } else if (q.type === "TEXTE") {
+    const val = (document.getElementById("textInput").value || "").trim().toLowerCase();
+    if (!val) hasAns = false;
+    else isOk = q.ans.map(a => a.toLowerCase()).includes(val);
+  } else if (q.type === "LISTES") {
+    const vals = q.fields.map((_, i) => document.getElementById(`sel_${i}`).value);
+    if (vals.some(v => !v)) hasAns = false;
+    else isOk = q.fields.every((f, i) => vals[i] === f.ans);
+  } else if (q.type === "DRAG_ORDER") {
+    if (dragState.some(v => !v)) hasAns = false;
+    else isOk = q.pool.every((txt, i) => dragState[i] === txt);
+  }
+
+  if (!hasAns) {
+    fb.className = "feedback ko";
+    fb.innerHTML = "Veuillez répondre à la question avant de valider.";
+    return;
+  }
+
+  if (window.__tekFocusLost) {
+    fb.className = "feedback ko";
+    fb.innerHTML = "0 TEK — Perte de focus détectée sur cette question (Mode Focus actif).";
+    setTimeout(goNext, 1300);
+    return;
+  }
+
+  if (isOk) {
+    if (!solved.has(q.id)) {
+      solved.add(q.id);
+      score++;
+      document.getElementById("scoreBadge").textContent = `Score : ${score} TEK`;
+      try {
+        window.parent.postMessage({ type: "TEK_POINT", module: "Réseaux, Cyber & IA" }, "*");
+      } catch (e) {}
+    }
+    fb.className = "feedback ok";
+    fb.innerHTML = q.okMsg;
+    setTimeout(goNext, 1300);
+  } else {
+    fb.className = "feedback ko";
+    fb.innerHTML = q.koMsg;
+    const valBtn = document.getElementById("validateBtn");
+    if (valBtn) valBtn.style.display = "none";
+    const nxtBtn = document.getElementById("nextBtn");
+    if (nxtBtn) { nxtBtn.textContent = "Suivant →"; nxtBtn.className = "btn btn-primary"; }
+  }
+}
+
+document.getElementById("validateBtn").addEventListener("click", validateCurrent);
+document.getElementById("prevBtn").addEventListener("click", () => {
+  if (currentIdx > 0) { currentIdx--; renderQuestion(); }
+});
+document.getElementById("nextBtn").addEventListener("click", goNext);
+
+renderQuestion();
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>

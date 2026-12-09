@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tek — Développement durable & Réparabilité (40 questions • 3ème / DNB)</title>
+<style>
+  :root {
+    --pix-purple: #6c4ce4;
+    --pix-purple-dark: #5535cc;
+    --pix-lavender: #f3f1fc;
+    --pix-border: #e0dcf4;
+    --pix-yellow-bg: #fff9db;
+    --pix-text: #1e293b;
+    --pix-muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f6f7fb;
+    color: var(--pix-text);
+    padding: 16px;
+  }
+  .tek-shell { max-width: 1060px; margin: 0 auto; }
+
+  .tek-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; background: #fff; padding: 10px 16px;
+    border-radius: 12px; border: 1px solid var(--pix-border);
+    box-shadow: 0 2px 6px rgba(30,41,59,0.04);
+  }
+  .tek-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--pix-purple); }
+  .tek-brand span.badge {
+    background: #dcfce7; color: #166534; font-size: 0.75rem;
+    padding: 3px 8px; border-radius: 999px; font-weight: 700;
+  }
+  .tek-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-select {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+    font-size: 0.9rem; background: #fff; color: var(--pix-text); max-width: 360px;
+  }
+  .tek-score {
+    font-weight: 700; font-size: 0.9rem; background: var(--pix-lavender);
+    color: var(--pix-purple); padding: 6px 12px; border-radius: 8px;
+  }
+
+  .focus-banner {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--pix-yellow-bg);
+    border: 1px solid #f5d061; border-radius: 8px 8px 0 0; padding: 6px 14px;
+    font-size: 0.85rem; font-weight: 600; color: #5c4300; margin-left: 12px;
+  }
+  .focus-icon {
+    background: #f5b700; color: #fff; width: 22px; height: 22px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+
+  .pix-card {
+    background: #fff; border-radius: 14px; border: 1px solid var(--pix-border);
+    box-shadow: 0 6px 24px rgba(108, 76, 228, 0.08); padding: 22px 26px;
+  }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #dcfce7; color: #166534; }
+  .pill.palier { background: #fef3c7; color: #92400e; }
+  .pill.type { background: #f3e8ff; color: #6b21a8; }
+  .question-text { font-size: 1.04rem; line-height: 1.55; margin: 0 0 16px 0; }
+
+  .visual-box {
+    background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px;
+    padding: 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: center; gap: 8px;
+  }
+  .acv-step {
+    background: #fff; border: 2px solid #16a34a; border-radius: 8px;
+    padding: 8px 12px; font-weight: 700; font-size: 0.86rem; text-align: center;
+  }
+  .acv-hole {
+    background: #3b82f6; color: #fff; padding: 2px 10px; border-radius: 6px; font-weight: 800;
+  }
+  .acv-arr { font-weight: 800; color: #15803d; }
+
+  .answer-band { background: var(--pix-lavender); border-radius: 10px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .ans-hint { font-size: 0.88rem; color: #475569; margin: 0 0 6px 0; font-weight: 600; }
+  .opt-list { display: flex; flex-direction: column; gap: 9px; }
+  .opt-item { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.96rem; padding: 4px 6px; border-radius: 6px; }
+  .opt-item:hover { background: rgba(108,76,228,0.06); }
+  .opt-item input { width: 17px; height: 17px; accent-color: var(--pix-purple); cursor: pointer; }
+  .ans-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ans-row label { font-weight: 700; min-width: 190px; }
+  .ans-select, .ans-input {
+    padding: 7px 12px; font-size: 0.95rem; font-weight: 600; border: 1.5px solid #94a3b8;
+    border-radius: 6px; background: #fff; min-width: 220px;
+  }
+  .ans-select:focus, .ans-input:focus { outline: none; border-color: var(--pix-purple); box-shadow: 0 0 0 3px rgba(108,76,228,0.15); }
+
+  .pix-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn-skip {
+    background: #fff; color: var(--pix-purple); border: 1.5px solid var(--pix-purple);
+    border-radius: 999px; padding: 9px 20px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .btn-skip:hover { background: var(--pix-lavender); }
+  .btn-validate {
+    background: var(--pix-purple); color: #fff; border: none; border-radius: 999px;
+    padding: 9px 24px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(108, 76, 228, 0.25);
+  }
+  .btn-validate:hover { background: var(--pix-purple-dark); }
+
+  .feedback-box { margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.92rem; line-height: 1.45; display: none; }
+  .feedback-box.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  .feedback-box.ko { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">
+      ⚡ Tek <span class="badge">Développement durable & Réparabilité • 40 questions • 3ème</span>
+    </div>
+    <div class="tek-controls">
+      <select id="qSelect" class="tek-select" aria-label="Choisir une question"></select>
+      <div class="tek-score" id="scoreBadge">Réussis : 0 / 40</div>
+    </div>
+  </div>
+
+  <div class="focus-banner">
+    <span class="focus-icon">?</span>
+    <span>Mode focus. Répondez aux questions d'écoconception, ACV et réparabilité.</span>
+  </div>
+
+  <div class="pix-card">
+    <div class="meta-row">
+      <span class="pill palier" id="palierPill">Palier 1</span>
+      <span class="pill type" id="typePill">QCU</span>
+    </div>
+    <p class="question-text" id="questionText"></p>
+
+    <div class="visual-box" id="visualBox" style="display:none;"></div>
+    <div class="answer-band" id="answerBand"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+
+    <div class="pix-footer">
+      <button class="btn-skip" id="skipBtn" type="button">Je passe</button>
+      <button class="btn-validate" id="validateBtn" type="button">Je valide →</button>
+        <button class="btn-validate" id="nextBtn" type="button" style="display:none;">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // PALIER 1 : Développement durable & Économie circulaire (1-10)
+  {
+    id: 1, palier: "Palier 1 • Développement durable", type: "QCM",
+    title: "1. Les 3 piliers du développement durable",
+    prompt: "Cochez les <strong>3 piliers</strong> qui définissent le développement durable.",
+    opts: ["Environnemental", "Économique", "Social", "Publicitaire"],
+    ans: [0, 1, 2], exp: "Le développement durable repose sur l'équilibre entre l'environnement, l'économie et le social."
+  },
+  {
+    id: 2, palier: "Palier 1 • Développement durable", type: "QCU",
+    title: "2. Économie circulaire vs linéaire",
+    prompt: "Qu'est-ce qui caractérise l'<strong>économie circulaire</strong> ?",
+    opts: [
+      "Extraire les ressources, fabriquer, consommer puis jeter l'objet en fin de vie",
+      "Réduire les déchets, réutiliser, réparer et recycler les matériaux en boucle",
+      "Transporter les marchandises uniquement par voie maritime sur de longues distances",
+      "Remplacer tous les matériaux métalliques par des plastiques à usage unique"
+    ],
+    ans: [1], exp: "L'économie circulaire vise à boucler la boucle des ressources par la réparation, le réemploi et le recyclage."
+  },
+  {
+    id: 3, palier: "Palier 1 • Développement durable", type: "LISTES",
+    title: "3. Ressources renouvelables ou non",
+    prompt: "Classez chaque ressource selon sa nature.",
+    fields: [
+      { label:"Énergie solaire / Vent :", opts:["Renouvelable","Non renouvelable"], ans:"Renouvelable" },
+      { label:"Pétrole / Lithium :", opts:["Renouvelable","Non renouvelable"], ans:"Non renouvelable" },
+      { label:"Bois (forêt gérée) :", opts:["Renouvelable","Non renouvelable"], ans:"Renouvelable" }
+    ],
+    exp: "Le pétrole et les minerais (lithium) s'épuisent à l'échelle humaine, contrairement au soleil, au vent et aux forêts gérées."
+  },
+  {
+    id: 4, palier: "Palier 1 • Développement durable", type: "QCU",
+    title: "4. La règle des 3R",
+    prompt: "Dans quel <strong>ordre de priorité</strong> faut-il agir pour limiter son impact écologique ?",
+    opts: [
+      "Recycler → Réutiliser → Réduire",
+      "Réduire → Réutiliser → Recycler",
+      "Réutiliser → Recycler → Réduire",
+      "Jeter → Recycler → Acheter"
+    ],
+    ans: [1], exp: "Le meilleur déchet est celui qu'on ne produit pas (Réduire), puis Réutiliser, et enfin Recycler."
+  },
+  {
+    id: 5, palier: "Palier 1 • Développement durable", type: "QCU",
+    title: "5. L'énergie grise",
+    prompt: "Qu'appelle-t-on l'<strong>énergie grise</strong> d'un objet technique ?",
+    opts: [
+      "L'électricité consommée uniquement lorsque l'objet est branché sur le secteur",
+      "L'énergie totale cachée nécessaire à sa fabrication, son transport et sa fin de vie",
+      "L'énergie perdue sous forme de chaleur quand le moteur tourne à plein régime",
+      "La capacité maximale d'énergie que peut stocker une batterie rechargeable"
+    ],
+    ans: [1], exp: "L'énergie grise regroupe toute l'énergie dépensée « en coulisses » avant même l'utilisation par le client."
+  },
+  {
+    id: 6, palier: "Palier 1 • Développement durable", type: "QCU",
+    title: "6. Réemploi vs Recyclage",
+    prompt: "Quelle est la différence entre le <strong>réemploi</strong> et le <strong>recyclage</strong> ?",
+    opts: [
+      "Le réemploi consiste à broyer l'objet pour refabriquer une matière première",
+      "Le réemploi consiste à utiliser à nouveau l'objet fonctionnel sans le détruire",
+      "Le réemploi consiste à incinérer l'objet pour produire de la chaleur",
+      "Le réemploi est réservé uniquement aux emballages en verre ou en carton"
+    ],
+    ans: [1], exp: "Donner ou revendre un appareil qui fonctionne est du réemploi (moins coûteux en énergie que le recyclage)."
+  },
+  {
+    id: 7, palier: "Palier 1 • Développement durable", type: "QCM",
+    title: "7. Prolonger la durée de vie d'un smartphone",
+    prompt: "Cochez les <strong>2 actions</strong> qui prolongent directement la durée de vie d'un smartphone.",
+    opts: [
+      "Remplacer une batterie usée",
+      "Utiliser une coque et un verre de protection",
+      "Laisser la luminosité au maximum en permanence",
+      "Changer de téléphone tous les ans"
+    ],
+    ans: [0, 1], exp: "Protéger l'appareil et changer la batterie permet de le garder plusieurs années supplémentaires."
+  },
+  {
+    id: 8, palier: "Palier 1 • Développement durable", type: "QCU",
+    title: "8. Terres rares et métaux critiques",
+    prompt: "Pourquoi l'extraction du lithium, du cobalt ou des terres rares pose-t-elle un problème écologique ?",
+    opts: [
+      "Elle consomme beaucoup d'eau, pollue les sols et ces gisements sont limités",
+      "Ces métaux sont trop légers pour être transportés par voie maritime",
+      "Ces ressources se renouvellent trop vite et saturent les centres de tri",
+      "Ils sont présents partout en abondance mais impossibles à extraire à froid"
+    ],
+    ans: [0], exp: "L'extraction minière des métaux high-tech est très énergivore, polluante et épuisable."
+  },
+  {
+    id: 9, palier: "Palier 1 • Développement durable", type: "QCU",
+    title: "9. Définition de l'écoconception",
+    prompt: "Que signifie <strong>écoconcevoir</strong> un objet technique ?",
+    opts: [
+      "Changer uniquement la couleur extérieure du boîtier pour un aspect naturel",
+      "Réduire l'impact environnemental dès la conception, sur tout le cycle de vie",
+      "Supprimer tous les composants électroniques pour revenir à un objet manuel",
+      "Augmenter le prix de vente afin de limiter le nombre d'acheteurs en magasin"
+    ],
+    ans: [1], exp: "L'écoconception réduit les impacts à chaque étape : matières, fabrication, transport, usage et recyclage."
+  },
+  {
+    id: 10, palier: "Palier 1 • Développement durable", type: "QCU",
+    title: "10. Emballage monomatériau",
+    prompt: "Pourquoi préfère-t-on un emballage en <strong>100 % carton</strong> à un emballage collé plastique + aluminium + carton ?",
+    opts: [
+      "Il est beaucoup plus facile à trier et à recycler dans les centres de tri",
+      "Il est beaucoup plus lourd et consomme davantage de carburant au transport",
+      "Il est totalement imperméable à l'humidité sans aucun traitement chimique",
+      "Il empêche les machines de broyage de séparer les fibres de cellulose"
+    ],
+    ans: [0], exp: "Les emballages multicouches collés sont très difficiles à séparer dans les centres de tri."
+  },
+
+  // PALIER 2 : Analyse du Cycle de Vie (ACV) (11-20)
+  {
+    id: 11, palier: "Palier 2 • Analyse du Cycle de Vie (ACV)", type: "LISTES",
+    title: "11. Les 5 étapes de l'ACV",
+    prompt: "Replacez dans l'ordre chronologique les <strong>5 étapes</strong> du cycle de vie d'un produit.",
+    visual: () => `<div class="acv-step"><span class="acv-hole">1</span></div><span class="acv-arr">→</span><div class="acv-step"><span class="acv-hole">2</span></div><span class="acv-arr">→</span><div class="acv-step"><span class="acv-hole">3</span></div><span class="acv-arr">→</span><div class="acv-step"><span class="acv-hole">4</span></div><span class="acv-arr">→</span><div class="acv-step"><span class="acv-hole">5</span></div>`,
+    fields: [
+      { label:"1 :", opts:["Extraction des matières","Fabrication","Transport","Utilisation","Fin de vie / Recyclage"], ans:"Extraction des matières" },
+      { label:"2 :", opts:["Extraction des matières","Fabrication","Transport","Utilisation","Fin de vie / Recyclage"], ans:"Fabrication" },
+      { label:"3 :", opts:["Extraction des matières","Fabrication","Transport","Utilisation","Fin de vie / Recyclage"], ans:"Transport" },
+      { label:"4 :", opts:["Extraction des matières","Fabrication","Transport","Utilisation","Fin de vie / Recyclage"], ans:"Utilisation" },
+      { label:"5 :", opts:["Extraction des matières","Fabrication","Transport","Utilisation","Fin de vie / Recyclage"], ans:"Fin de vie / Recyclage" }
+    ],
+    exp: "Extraction → Fabrication → Transport → Utilisation → Fin de vie."
+  },
+  {
+    id: 12, palier: "Palier 2 • Analyse du Cycle de Vie (ACV)", type: "QCU",
+    title: "12. Impact majeur d'un smartphone",
+    prompt: "Dans le cycle de vie d'un smartphone, quelle étape représente environ <strong>75 % de son empreinte carbone</strong> ?",
+    opts: [
+      "La recharge électrique quotidienne pendant deux années d'utilisation",
+      "L'extraction des minerais et la fabrication des composants électroniques",
+      "Le transport maritime et routier depuis l'usine jusqu'au magasin",
+      "Le démontage et le recyclage des matériaux en centre de traitement"
+    ],
+    ans: [1], exp: "La fabrication des composants électroniques (puces, écran, batterie) concentre l'essentiel de la pollution."
+  },
+  {
+    id: 13, palier: "Palier 2 • Analyse du Cycle de Vie (ACV)", type: "QCU",
+    title: "13. Impact majeur d'un réfrigérateur",
+    prompt: "Pour un réfrigérateur ou un radiateur utilisé pendant 12 ans, quelle étape consomme le plus d'énergie ?",
+    opts: [
+      "Le transport routier entre l'usine d'assemblage et le domicile",
+      "L'utilisation continue sur le réseau électrique pendant 12 années",
+      "La fabrication de l'emballage carton et des cales en polystyrène",
+      "La phase de distribution et de stockage dans le magasin de vente"
+    ],
+    ans: [1], exp: "Les appareils électroménagers qui chauffent, refroidissent ou tournent en continu ont un impact majeur en phase d'utilisation."
+  },
+  {
+    id: 14, palier: "Palier 2 • Analyse du Cycle de Vie (ACV)", type: "QCU",
+    title: "14. Filière DEEE",
+    prompt: "Que deviennent les appareils déposés dans un bac de collecte <strong>DEEE</strong> ?",
+    opts: [
+      "Ils sont compactés puis enfouis sans aucun traitement préalable",
+      "Ils sont dépollués puis leurs métaux et plastiques sont recyclés",
+      "Ils sont revendus directement à l'étranger sans vérification",
+      "Ils sont brûlés en centrale thermique avec les déchets verts"
+    ],
+    ans: [1], exp: "La filière DEEE (Déchets d'Équipements Électriques et Électroniques) récupère les métaux précieux et neutralise les substances toxiques."
+  },
+  {
+    id: 15, palier: "Palier 2 • Analyse du Cycle de Vie (ACV)", type: "QCU",
+    title: "15. Valorisation énergétique vs Recyclage",
+    prompt: "Pourquoi le <strong>recyclage matière</strong> est-il préférable à l'incinération (valorisation énergétique) ?",
+    opts: [
+      "Il permet de réutiliser la matière première au lieu de la détruire en CO₂",
+      "L'incinération est interdite en Europe",
+      "Le recyclage crée de nouveaux minerais dans le sol",
+      "L'incinération ne produit aucune chaleur"
+    ],
+    ans: [0], exp: "Brûler un plastique détruit la matière ; le recycler permet de refabriquer un nouvel objet."
+  },
+  {
+    id: 16, palier: "Palier 2 • Analyse du Cycle de Vie (ACV)", type: "TEXTE",
+    title: "16. Impact ramené à l'année",
+    prompt: "Une trottinette émet <code>150 kg de CO₂</code> à la fabrication et dure <code>5 ans</code>. Quel est son impact annuel de fabrication (en <strong>kg CO₂/an</strong>) ?",
+    ans: ["30"], exp: "150 / 5 = 30 kg de CO₂ par an. Plus un objet dure longtemps, plus son impact annuel diminue !"
+  },
+  {
+    id: 17, palier: "Palier 2 • Analyse du Cycle de Vie (ACV)", type: "QCU",
+    title: "17. Impact du transport",
+    prompt: "Pour transporter des marchandises sur une longue distance, quel moyen émet le <strong>moins</strong> de CO₂ par tonne ?",
+    opts: ["L'avion cargo", "Le camion diesel", "Le train électrique ou le porte-conteneurs maritime", "La camionnette"],
+    ans: [2], exp: "L'avion est le plus polluant ; le train électrique et le bateau transportent de très gros volumes avec peu de CO₂/tonne."
+  },
+  {
+    id: 18, palier: "Palier 2 • Analyse du Cycle de Vie (ACV)", type: "QCU",
+    title: "18. Consommation en veille",
+    prompt: "Pourquoi l'écoconception cherche-t-elle à supprimer ou réduire le mode veille des appareils ?",
+    opts: [
+      "Pour éviter une consommation électrique inutile 24h/24 pendant l'utilisation",
+      "Pour empêcher l'appareil de se rallumer",
+      "Pour augmenter le poids de l'objet",
+      "Pour accélérer le Wi-Fi"
+    ],
+    ans: [0], exp: "Les veilles cumulées représentent une part importante de la facture électrique inutile des foyers."
+  },
+  {
+    id: 19, palier: "Palier 2 • Analyse du Cycle de Vie (ACV)", type: "QCM",
+    title: "19. Indicateurs d'une ACV",
+    prompt: "Cochez les <strong>2 indicateurs environnementaux</strong> mesurés lors d'une Analyse du Cycle de Vie.",
+    opts: [
+      "Les émissions de gaz à effet de serre (kg CO₂ eq)",
+      "L'épuisement des ressources et la consommation d'eau",
+      "Le prix de vente en magasin",
+      "La couleur du logo"
+    ],
+    ans: [0, 1], exp: "L'ACV est multicritères : CO₂, eau, toxicité et épuisement des ressources."
+  },
+  {
+    id: 20, palier: "Palier 2 • Analyse du Cycle de Vie (ACV)", type: "QCU",
+    title: "20. Circuit court et consigne",
+    prompt: "Quel choix réduit le plus l'étape « Transport » et « Fin de vie » pour des boissons ?",
+    opts: [
+      "Des bouteilles en plastique importées",
+      "Des bouteilles en verre consignées et lavées localement",
+      "Des canettes jetables",
+      "Des briques multicouches"
+    ],
+    ans: [1], exp: "La consigne locale permet de réemployer la bouteille des dizaines de fois sans la refondre ni la transporter loin."
+  },
+
+  // PALIER 3 : Indice de réparabilité & Durabilité (21-30)
+  {
+    id: 21, palier: "Palier 3 • Indice de réparabilité", type: "TEXTE",
+    title: "21. Barème officiel",
+    prompt: "Sur quelle note maximale est évalué l'<strong>indice de réparabilité</strong> affiché en magasin en France ?",
+    ans: ["10"], exp: "L'indice de réparabilité est une note sur 10 (de rouge 0 à vert foncé 10)."
+  },
+  {
+    id: 22, palier: "Palier 3 • Indice de réparabilité", type: "QCU",
+    title: "22. Interpréter la note",
+    prompt: "Un ordinateur portable affiche un indice de réparabilité de <strong>8,5 / 10</strong> (vert). Que cela signifie-t-il ?",
+    opts: [
+      "L'appareil est couvert par une garantie constructeur de 8,5 ans",
+      "L'appareil est facile à démonter avec des pièces détachées disponibles",
+      "L'appareil consomme 8,5 fois moins d'électricité qu'un modèle ancien",
+      "L'appareil est fabriqué avec 85 % de plastiques recyclés"
+    ],
+    ans: [1], exp: "Une note proche de 10 indique un appareil conçu pour être facilement réparé."
+  },
+  {
+    id: 23, palier: "Palier 3 • Indice de réparabilité", type: "QCM",
+    title: "23. Critères officiels de l'indice",
+    prompt: "Cochez les <strong>3 critères officiels</strong> utilisés pour calculer l'indice de réparabilité.",
+    opts: [
+      "Facilité de démontage et outils nécessaires",
+      "Disponibilité et prix des pièces détachées",
+      "Disponibilité de la documentation technique",
+      "Vitesse du processeur"
+    ],
+    ans: [0, 1, 2], exp: "Les 5 critères portent sur : documentation, démontabilité, disponibilité des pièces, prix des pièces et critères spécifiques."
+  },
+  {
+    id: 24, palier: "Palier 3 • Indice de réparabilité", type: "QCU",
+    title: "24. Colle vs Vis",
+    prompt: "Pourquoi coller la batterie et l'écran fait-il chuter la note de réparabilité ?",
+    opts: [
+      "Parce que le démontage devient difficile et risque de casser les composants",
+      "Parce que la colle augmente fortement le poids total de l'appareil",
+      "Parce que la colle est conductrice et provoque des courts-circuits",
+      "Parce que la colle empêche la batterie de se recharger à 100 %"
+    ],
+    ans: [0], exp: "Les assemblages collés ou soudés empêchent la réparation sans endommager l'appareil."
+  },
+  {
+    id: 25, palier: "Palier 3 • Indice de réparabilité", type: "QCU",
+    title: "25. Conception modulaire",
+    prompt: "Quel est l'avantage d'un objet conçu par <strong>modules</strong> (ex. Fairphone ou PC de bureau) ?",
+    opts: [
+      "On peut remplacer uniquement le module en panne (batterie, écran, caméra)",
+      "L'appareil devient totalement étanche et impossible à ouvrir chez soi",
+      "Le fabricant peut supprimer toutes les vis de fixation du boîtier",
+      "Il faut remplacer l'ensemble de la carte mère dès qu'une pièce s'use"
+    ],
+    ans: [0], exp: "La modularité permet de changer une seule pièce défectueuse en quelques minutes."
+  },
+  {
+    id: 26, palier: "Palier 3 • Indice de réparabilité", type: "TEXTE",
+    title: "26. Calcul de l'indice sur 10",
+    prompt: "Un lave-linge obtient ces 5 notes sur 20 : Démontabilité <code>16</code>, Documentation <code>14</code>, Dispo pièces <code>10</code>, Prix pièces <code>20</code>, Spécifique <code>20</code>. Quelle est sa note finale sur <strong>10</strong> ?",
+    ans: ["8", "8,0", "8.0"], exp: "Moyenne sur 20 : (16+14+10+20+20)/5 = 80/5 = 16/20, soit 8/10."
+  },
+  {
+    id: 27, palier: "Palier 3 • Indice de réparabilité", type: "QCU",
+    title: "27. Vers l'indice de durabilité",
+    prompt: "Qu'ajoute l'<strong>indice de durabilité</strong> par rapport à l'indice de réparabilité ?",
+    opts: [
+      "La fiabilité et la robustesse du produit dans le temps",
+      "L'origine géographique exacte de chaque composant",
+      "La vitesse de fonctionnement du processeur interne",
+      "Le volume total de l'emballage carton en magasin"
+    ],
+    ans: [0], exp: "L'indice de durabilité évalue à la fois la réparabilité ET la fiabilité/robustesse de l'appareil."
+  },
+  {
+    id: 28, palier: "Palier 3 • Indice de réparabilité", type: "QCU",
+    title: "28. Choix des outils et fixations",
+    prompt: "Quel type de fixation obtient la meilleure note de démontabilité ?",
+    opts: [
+      "Des vis standard (cruciformes / Torx) accessibles avec un tournevis classique",
+      "Des vis propriétaires nécessitant un outil secret",
+      "Un boîtier clipsé et collé",
+      "Des rivets soudés"
+    ],
+    ans: [0], exp: "Des vis standard accessibles permettent à n'importe quel réparateur ou particulier d'ouvrir l'appareil."
+  },
+  {
+    id: 29, palier: "Palier 3 • Indice de réparabilité", type: "QCU",
+    title: "29. Piège du prix des pièces",
+    prompt: "Un fabricant vend l'écran de rechange à 240 € pour un téléphone neuf à 260 €. Quel critère de l'indice est mauvais ?",
+    opts: [
+      "Le rapport entre le prix des pièces détachées et le prix du neuf",
+      "La disponibilité de la documentation technique pour les réparateurs",
+      "La facilité de démontage et le nombre d'étapes nécessaires",
+      "La présence d'un compteur d'utilisation intégré au logiciel"
+    ],
+    ans: [0], exp: "Si la pièce coûte presque aussi cher que le neuf, le client ne réparera pas : la note du critère « prix » s'effondre."
+  },
+  {
+    id: 30, palier: "Palier 3 • Indice de réparabilité", type: "QCM",
+    title: "30. Bonnes pratiques fabricant",
+    prompt: "Cochez les <strong>2 engagements</strong> qui augmentent l'indice de réparabilité d'un appareil.",
+    opts: [
+      "Publier gratuitement les schémas et tutoriels de démontage",
+      "Garantir la disponibilité des pièces détachées pendant 5 à 10 ans",
+      "Supprimer le numéro de série",
+      "Souder la mémoire vive sur la carte mère"
+    ],
+    ans: [0, 1], exp: "Documentation libre + disponibilité longue des pièces sont deux piliers de la réparabilité."
+  },
+
+  // PALIER 4 : Obsolescence & Cas DNB (31-40)
+  {
+    id: 31, palier: "Palier 4 • Obsolescence & Cas DNB", type: "QCU",
+    title: "31. Définition de l'obsolescence programmée",
+    prompt: "Qu'est-ce que l'<strong>obsolescence programmée</strong> ?",
+    opts: [
+      "Une mise à jour logicielle qui corrige une faille de sécurité critique",
+      "Les techniques visant à réduire volontairement la durée de vie d'un produit",
+      "Le tri automatique des métaux dans les centres de traitement DEEE",
+      "La programmation d'un robot industriel pour assembler des pièces"
+    ],
+    ans: [1], exp: "En France, l'obsolescence programmée est un délit puni par la loi."
+  },
+  {
+    id: 32, palier: "Palier 4 • Obsolescence & Cas DNB", type: "LISTES",
+    title: "32. Les 3 formes d'obsolescence",
+    prompt: "Associez chaque situation au bon type d'obsolescence.",
+    fields: [
+      { label:"Batterie collée impossible à changer :", opts:["Technique / Matérielle","Logicielle","Esthétique / Psychologique"], ans:"Technique / Matérielle" },
+      { label:"Mise à jour qui ralentit un ancien modèle :", opts:["Technique / Matérielle","Logicielle","Esthétique / Psychologique"], ans:"Logicielle" },
+      { label:"Changer d'objet juste pour suivre la mode :", opts:["Technique / Matérielle","Logicielle","Esthétique / Psychologique"], ans:"Esthétique / Psychologique" }
+    ],
+    exp: "L'obsolescence peut être matérielle (pièce fragile/collée), logicielle (incompatibilité) ou psychologique (effet de mode)."
+  },
+  {
+    id: 33, palier: "Palier 4 • Obsolescence & Cas DNB", type: "QCU",
+    title: "33. Compteur bloquant sur imprimante",
+    prompt: "Une imprimante se bloque après 10 000 pages alors que ses pièces mécaniques fonctionnent encore. De quoi s'agit-il ?",
+    opts: [
+      "D'une obsolescence programmée logicielle",
+      "D'un choix d'écoconception réglementaire",
+      "D'une panne matérielle de l'alimentation",
+      "D'un défaut de fabrication du câble USB"
+    ],
+    ans: [0], exp: "Un compteur logiciel qui bloque volontairement l'usage est un cas classique d'obsolescence programmée."
+  },
+  {
+    id: 34, palier: "Palier 4 • Obsolescence & Cas DNB", type: "QCU",
+    title: "34. Rôle d'un Repair Café",
+    prompt: "À quoi sert un <strong>Repair Café</strong> ?",
+    opts: [
+      "À revendre des appareils neufs reconditionnés en usine",
+      "À réparer ses objets avec l'aide de bénévoles et d'outils",
+      "À collecter et fondre uniquement le verre et l'aluminium",
+      "À mesurer l'empreinte carbone d'un logement complet"
+    ],
+    ans: [1], exp: "Les Repair Cafés luttent contre le gaspillage en transmettant les savoir-faire de réparation."
+  },
+  {
+    id: 35, palier: "Palier 4 • Obsolescence & Cas DNB", type: "QCU",
+    title: "35. Cas DNB : Choix de matériau",
+    prompt: "Pour un boîtier de capteur, on hésite entre du plastique recyclable monomatériau et un composite résine + fibre de verre non recyclable. Lequel choisir en écoconception ?",
+    opts: [
+      "Le plastique recyclable monomatériau, valorisable en fin de vie",
+      "Le composite fibre de verre et résine, plus difficile à recycler",
+      "Un mélange des deux matériaux collés sur la même coque",
+      "Le matériau qui nécessite le transport le plus long possible"
+    ],
+    ans: [0], exp: "Les matériaux composites mélangés sont très difficiles à recycler."
+  },
+  {
+    id: 36, palier: "Palier 4 • Obsolescence & Cas DNB", type: "TEXTE",
+    title: "36. Cas DNB : Économie d'énergie (LED)",
+    prompt: "Un collège remplace une ampoule halogène de <code>50 W</code> par une LED de <code>8 W</code>. Quelle puissance (en <strong>W</strong>) est économisée par ampoule ?",
+    ans: ["42"], exp: "50 - 8 = 42 W économisés à chaque instant (soit 84 % de consommation en moins)."
+  },
+  {
+    id: 37, palier: "Palier 4 • Obsolescence & Cas DNB", type: "QCU",
+    title: "37. Économie de la fonctionnalité (DNB)",
+    prompt: "Une entreprise loue des pneus « au kilomètre parcouru » au lieu de les vendre, et les récupère en fin de vie. Quel est l'effet écologique ?",
+    opts: [
+      "Elle a intérêt à fabriquer des pneus très durables et réparables",
+      "Elle fabrique des pneus plus fragiles",
+      "Elle jette les pneus dans la nature",
+      "Cela augmente la consommation de caoutchouc"
+    ],
+    ans: [0], exp: "Quand le fabricant reste propriétaire, la longévité et la réparabilité deviennent rentables pour lui."
+  },
+  {
+    id: 38, palier: "Palier 4 • Obsolescence & Cas DNB", type: "QCM",
+    title: "38. Numérique responsable (DNB)",
+    prompt: "Cochez les <strong>2 gestes</strong> qui réduisent le plus l'impact environnemental du numérique.",
+    opts: [
+      "Garder ses équipements (PC, smartphone) le plus longtemps possible",
+      "Éviter le streaming vidéo en haute définition (4K) sur réseau mobile",
+      "Laisser sa box éteinte uniquement le 14 juillet",
+      "Acheter un téléphone neuf tous les 12 mois"
+    ],
+    ans: [0, 1], exp: "La fabrication des terminaux et la transmission de données vidéo en 4G/5G pèsent lourd dans l'empreinte du numérique."
+  },
+  {
+    id: 39, palier: "Palier 4 • Obsolescence & Cas DNB", type: "QCU",
+    title: "39. Chargeur universel USB-C",
+    prompt: "Pourquoi l'imposition du port universel <strong>USB-C</strong> en Europe est-elle une mesure écologique ?",
+    opts: [
+      "Elle évite de produire des millions de chargeurs en double et réduit les DEEE",
+      "Elle rend les câbles de recharge plus fragiles pour stimuler les ventes",
+      "Elle oblige les utilisateurs à jeter immédiatement leurs anciens ordinateurs",
+      "Elle augmente la taille des boîtes carton lors du transport maritime"
+    ],
+    ans: [0], exp: "Un seul chargeur sert pour plusieurs appareils, réduisant matières premières, emballages et DEEE."
+  },
+  {
+    id: 40, palier: "Palier 4 • Obsolescence & Cas DNB", type: "QCM",
+    title: "40. Mission finale DNB : Bilan écoconception",
+    prompt: "Un objet connecté est assemblé par 4 vis standard, obtient 8,2/10 en réparabilité et passe en veille profonde la nuit. Cochez les <strong>3 principes d'écoconception</strong> respectés.",
+    opts: [
+      "Démontabilité facilitée (vis standard)",
+      "Allongement de la durée de vie (réparabilité élevée)",
+      "Réduction de la consommation en phase d'utilisation",
+      "Obsolescence esthétique"
+    ],
+    ans: [0, 1, 2], exp: "Vis standard + bonne réparabilité + veille profonde couvrent la durabilité, le démontage et l'efficacité énergétique."
+  }
+];
+
+function seededRand(seed) {
+  let t = seed + 0x6D2B79F5;
+  return function() {
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffleOptions() {
+  QUESTIONS.forEach(q => {
+    const rng = seededRand(q.id * 7919 + 41);
+    if (q.opts && Array.isArray(q.ans)) {
+      const paired = q.opts.map((txt, idx) => ({ txt, ok: q.ans.includes(idx) }));
+      for (let i = paired.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [paired[i], paired[j]] = [paired[j], paired[i]];
+      }
+      q.opts = paired.map(p => p.txt);
+      q.ans = paired.map((p, idx) => p.ok ? idx : -1).filter(idx => idx !== -1);
+    }
+    if (q.fields) {
+      q.fields.forEach((f, fi) => {
+        if (!f.opts) return;
+        const r2 = seededRand(q.id * 1013 + fi * 317 + 19);
+        const arr = [...f.opts];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(r2() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        f.opts = arr;
+      });
+    }
+  });
+}
+shuffleOptions();
+
+let currentIdx = 0;
+let solvedSet = new Set();
+const $ = (id) => document.getElementById(id);
+
+function initSelect() {
+  const sel = $("qSelect");
+  sel.innerHTML = "";
+  QUESTIONS.forEach((q, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = (solvedSet.has(q.id) ? "✅ " : "") + q.title;
+    sel.appendChild(opt);
+  });
+  sel.value = currentIdx;
+}
+
+function loadQuestion(idx) {
+  if ($("validateBtn")) $("validateBtn").style.display = "inline-block";
+  if ($("nextBtn")) $("nextBtn").style.display = "none";
+  currentIdx = idx;
+  const q = QUESTIONS[idx];
+  $("palierPill").textContent = q.palier;
+  $("typePill").textContent = q.type;
+  $("questionText").innerHTML = q.prompt;
+
+  if (q.visual) {
+    $("visualBox").style.display = "flex";
+    $("visualBox").innerHTML = q.visual();
+  } else {
+    $("visualBox").style.display = "none";
+    $("visualBox").innerHTML = "";
+  }
+
+  const band = $("answerBand");
+  band.innerHTML = "";
+  if (q.type === "TEXTE") {
+    band.innerHTML = `
+      <div class="ans-row">
+        <label for="txtAns">Votre réponse :</label>
+        <input id="txtAns" class="ans-input" type="text" placeholder="Saisir..." autocomplete="off">
+      </div>`;
+    $("txtAns").addEventListener("keydown", (e) => { if (e.key === "Enter") validate(); });
+  } else if (q.type === "LISTES") {
+    q.fields.forEach((f, i) => {
+      const row = document.createElement("div");
+      row.className = "ans-row";
+      row.innerHTML = `<label for="fld-${i}">${f.label}</label>`;
+      const sel = document.createElement("select");
+      sel.id = `fld-${i}`; sel.className = "ans-select";
+      const def = document.createElement("option"); def.value=""; def.textContent="- Sélectionner -";
+      sel.appendChild(def);
+      f.opts.forEach(o => {
+        const op = document.createElement("option"); op.value=o; op.textContent=o;
+        sel.appendChild(op);
+      });
+      row.appendChild(sel);
+      band.appendChild(row);
+    });
+  } else {
+    const isMulti = q.type === "QCM";
+    band.innerHTML = `<p class="ans-hint">${isMulti ? "Sélectionnez plusieurs réponses." : "Sélectionnez une seule réponse."}</p><div class="opt-list" id="optList"></div>`;
+    const list = $("optList");
+    q.opts.forEach((opt, i) => {
+      const lbl = document.createElement("label");
+      lbl.className = "opt-item";
+      lbl.innerHTML = `<input type="${isMulti ? 'checkbox' : 'radio'}" name="pixOpt" value="${i}"> <span>${opt}</span>`;
+      list.appendChild(lbl);
+    });
+  }
+
+  $("feedbackBox").className = "feedback-box";
+  $("feedbackBox").innerHTML = "";
+  initSelect();
+}
+
+function validate() {
+  const q = QUESTIONS[currentIdx];
+  const fb = $("feedbackBox");
+  let isOk = false;
+
+  if (q.type === "TEXTE") {
+    const val = ($("txtAns")?.value || "").trim().replace(/\s+/g, "");
+    if (!val) { fb.className = "feedback-box ko"; fb.textContent = "Saisissez une réponse."; return; }
+    isOk = q.ans.some(a => a.toLowerCase() === val.toLowerCase());
+  } else if (q.type === "LISTES") {
+    let allFilled = true;
+    isOk = true;
+    q.fields.forEach((f, i) => {
+      const v = $(`fld-${i}`).value;
+      if (!v) allFilled = false;
+      if (v !== f.ans) isOk = false;
+    });
+    if (!allFilled) { fb.className = "feedback-box ko"; fb.textContent = "Complétez toutes les listes avant de valider."; return; }
+  } else {
+    const checked = Array.from(document.querySelectorAll('input[name="pixOpt"]:checked')).map(el => parseInt(el.value, 10));
+    if (checked.length === 0) { fb.className = "feedback-box ko"; fb.textContent = "Sélectionnez au moins une réponse."; return; }
+    isOk = checked.length === q.ans.length && checked.every((v, i) => v === q.ans[i]);
+  }
+
+  if (isOk) {
+    if (window.__tekFocusLost) {
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bonne réponse</strong>, mais <strong>0 TEK accordé</strong> (sortie de fenêtre détectée). ${q.exp} <em>(Question suivante...)</em>`;
+    } else {
+      solvedSet.add(q.id);
+      if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'TEK_POINT' }, '*');
+      $("scoreBadge").textContent = `Réussis : ${solvedSet.size} / ${QUESTIONS.length}`;
+      initSelect();
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bravo ! (+1 TEK)</strong> ${q.exp} <em>(Question suivante...)</em>`;
+    }
+    setTimeout(() => loadQuestion((currentIdx + 1) % QUESTIONS.length), 1250);
+  } else {
+    fb.className = "feedback-box ko";
+    fb.innerHTML = `❌ <strong>Mauvaise réponse (0 TEK).</strong> ${q.exp}`;
+    $("validateBtn").style.display = "none";
+    $("nextBtn").style.display = "inline-block";
+    $("nextBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+  }
+}
+
+$("validateBtn").onclick = validate;
+$("skipBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+$("qSelect").onchange = (e) => loadQuestion(parseInt(e.target.value, 10));
+
+loadQuestion(0);
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>

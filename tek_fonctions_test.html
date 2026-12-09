@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tek — Spécial Fonctions Python (20 questions • 3ème)</title>
+<style>
+  :root {
+    --pix-purple: #6c4ce4;
+    --pix-purple-dark: #5535cc;
+    --pix-lavender: #f3f1fc;
+    --pix-border: #e0dcf4;
+    --pix-yellow-bg: #fff9db;
+    --pix-pink: #e11d48;
+    --pix-text: #1e293b;
+    --pix-muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f6f7fb;
+    color: var(--pix-text);
+    padding: 16px;
+  }
+  .tek-shell { max-width: 1060px; margin: 0 auto; }
+
+  .tek-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; background: #fff; padding: 10px 16px;
+    border-radius: 12px; border: 1px solid var(--pix-border);
+    box-shadow: 0 2px 6px rgba(30,41,59,0.04);
+  }
+  .tek-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--pix-purple); }
+  .tek-brand span.badge {
+    background: var(--pix-lavender); color: var(--pix-purple); font-size: 0.75rem;
+    padding: 3px 8px; border-radius: 999px; font-weight: 700;
+  }
+  .tek-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-select {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+    font-size: 0.9rem; background: #fff; color: var(--pix-text); max-width: 360px;
+  }
+  .tek-score {
+    font-weight: 700; font-size: 0.9rem; background: var(--pix-lavender);
+    color: var(--pix-purple); padding: 6px 12px; border-radius: 8px;
+  }
+
+  .focus-banner {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--pix-yellow-bg);
+    border: 1px solid #f5d061; border-radius: 8px 8px 0 0; padding: 6px 14px;
+    font-size: 0.85rem; font-weight: 600; color: #5c4300; margin-left: 12px;
+  }
+  .focus-icon {
+    background: #f5b700; color: #fff; width: 22px; height: 22px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+
+  .pix-card {
+    background: #fff; border-radius: 14px; border: 1px solid var(--pix-border);
+    box-shadow: 0 6px 24px rgba(108, 76, 228, 0.08); padding: 22px 26px;
+  }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
+  .pill.palier { background: #fef3c7; color: #92400e; }
+  .pill.type { background: #f3e8ff; color: #6b21a8; }
+  .question-text { font-size: 1.04rem; line-height: 1.55; margin: 0 0 16px 0; }
+
+  .ide-wrap {
+    border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; margin-bottom: 16px; background: #fff;
+  }
+  .ide-header {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 6px 12px;
+  }
+  .ide-tab {
+    font-size: 0.85rem; font-weight: 700; color: var(--pix-purple);
+    border-bottom: 2px solid var(--pix-purple); padding: 4px 10px;
+  }
+  .btn-launch {
+    background: var(--pix-pink); color: #fff; border: none; border-radius: 6px;
+    padding: 7px 16px; font-weight: 800; font-size: 0.85rem; cursor: pointer;
+  }
+  .btn-launch:hover { background: #be123c; }
+  .ide-body { display: grid; grid-template-columns: 1.15fr 0.85fr; min-height: 185px; }
+  @media (max-width: 760px) { .ide-body { grid-template-columns: 1fr; } }
+  .code-pane {
+    background: #fff; border-right: 1px solid #e2e8f0; padding: 12px 0;
+    font-family: 'Consolas', 'Courier New', monospace; font-size: 0.92rem; line-height: 1.6; overflow-x: auto;
+  }
+  .code-line { display: flex; padding: 0 12px; }
+  .ln { width: 28px; color: #94a3b8; user-select: none; text-align: right; margin-right: 14px; flex-shrink: 0; }
+  .lc { white-space: pre; color: #0f172a; }
+  .kw { color: #9333ea; font-weight: 700; }
+  .fn { color: #2563eb; }
+  .str { color: #16a34a; }
+
+  .console-pane {
+    background: #fafafa; padding: 12px 16px; font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.88rem; line-height: 1.5; color: #334155; white-space: pre-wrap;
+  }
+  .console-title { font-weight: 700; color: #475569; margin-bottom: 6px; }
+  .console-err { color: #dc2626; }
+
+  .answer-band { background: var(--pix-lavender); border-radius: 10px; padding: 16px 20px; }
+  .ans-hint { font-size: 0.88rem; color: #475569; margin: 0 0 10px 0; font-weight: 600; }
+  .opt-list { display: flex; flex-direction: column; gap: 9px; }
+  .opt-item { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.96rem; padding: 4px 6px; border-radius: 6px; }
+  .opt-item:hover { background: rgba(108,76,228,0.06); }
+  .opt-item input { width: 17px; height: 17px; accent-color: var(--pix-purple); cursor: pointer; }
+  .text-ans-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .text-ans-input {
+    padding: 8px 12px; font-size: 1rem; font-weight: 700; border: 1.5px solid #94a3b8;
+    border-radius: 6px; background: #fff; min-width: 180px; font-family: 'Consolas', 'Courier New', monospace;
+  }
+  .text-ans-input:focus { outline: none; border-color: var(--pix-purple); box-shadow: 0 0 0 3px rgba(108,76,228,0.15); }
+
+  .pix-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn-skip {
+    background: #fff; color: var(--pix-purple); border: 1.5px solid var(--pix-purple);
+    border-radius: 999px; padding: 9px 20px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .btn-skip:hover { background: var(--pix-lavender); }
+  .btn-validate {
+    background: var(--pix-purple); color: #fff; border: none; border-radius: 999px;
+    padding: 9px 24px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(108, 76, 228, 0.25);
+  }
+  .btn-validate:hover { background: var(--pix-purple-dark); }
+
+  .feedback-box { margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.92rem; line-height: 1.45; display: none; }
+  .feedback-box.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  .feedback-box.ko { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">
+      ⚡ Tek <span class="badge">Spécial Fonctions • 20 questions • 3ème</span>
+    </div>
+    <div class="tek-controls">
+      <select id="qSelect" class="tek-select" aria-label="Choisir une question"></select>
+      <div class="tek-score" id="scoreBadge">Réussis : 0 / 20</div>
+    </div>
+  </div>
+
+  <div class="focus-banner">
+    <span class="focus-icon">?</span>
+    <span>Mode focus. Analysez la fonction puis cliquez sur « Je valide → ».</span>
+  </div>
+
+  <div class="pix-card">
+    <div class="meta-row">
+      <span class="pill palier" id="palierPill">Palier 1</span>
+      <span class="pill type" id="typePill">QCU</span>
+    </div>
+    <p class="question-text" id="questionText"></p>
+
+    <div class="ide-wrap">
+      <div class="ide-header">
+        <div class="ide-tab">fonctions.py</div>
+        <button class="btn-launch" id="launchBtn" type="button">LANCER ▶</button>
+      </div>
+      <div class="ide-body">
+        <div class="code-pane" id="codePane"></div>
+        <div class="console-pane">
+          <div class="console-title">Résultat :</div>
+          <div id="consoleOut">Cliquez sur le bouton 'LANCER' pour voir le résultat</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="answer-band" id="answerBand"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+
+    <div class="pix-footer">
+      <button class="btn-skip" id="skipBtn" type="button">Je passe</button>
+      <button class="btn-validate" id="validateBtn" type="button">Je valide →</button>
+        <button class="btn-validate" id="nextBtn" type="button" style="display:none;">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // PALIER 1 : Fonctions simples (1-5)
+  {
+    id: 1, palier: "Palier 1 • Premiers pas (def / return)", type: "TEXTE",
+    title: "1. Fonction triple",
+    prompt: "Quelle valeur s'affiche dans la console ?",
+    code: "def triple(x):\n    return x * 3\n\nprint(triple(4))",
+    out: "12", hideOutBeforeRun: true,
+    ans: ["12"], exp: "triple(4) remplace x par 4 et renvoie 4 × 3 = 12."
+  },
+  {
+    id: 2, palier: "Palier 1 • Premiers pas (def / return)", type: "QCU",
+    title: "2. Fonction avec texte",
+    prompt: "Que va afficher ce programme ?",
+    code: 'def saluer(nom):\n    return "Bonjour " + nom\n\nprint(saluer("Lina"))',
+    out: "Bonjour Lina", hideOutBeforeRun: true,
+    opts: ["Bonjour nom", "Bonjour Lina", "saluer Lina", "Une erreur"],
+    ans: [1], exp: "Le paramètre nom prend la valeur \"Lina\" et la fonction renvoie \"Bonjour Lina\"."
+  },
+  {
+    id: 3, palier: "Palier 1 • Premiers pas (def / return)", type: "TEXTE",
+    title: "3. Périmètre d'un carré",
+    prompt: "Quelle valeur renvoie <code>perimetre_carre(7)</code> ?",
+    code: "def perimetre_carre(c):\n    return 4 * c\n\nprint(perimetre_carre(7))",
+    out: "28", hideOutBeforeRun: true,
+    ans: ["28"], exp: "4 × 7 = 28."
+  },
+  {
+    id: 4, palier: "Palier 1 • Premiers pas (def / return)", type: "TEXTE",
+    title: "4. Conversion de température",
+    prompt: "Un capteur convertit les °C en Kelvin. Quelle valeur s'affiche pour 20 °C ?",
+    code: "def celsius_vers_kelvin(c):\n    return c + 273\n\nprint(celsius_vers_kelvin(20))",
+    out: "293", hideOutBeforeRun: true,
+    ans: ["293"], exp: "20 + 273 = 293."
+  },
+  {
+    id: 5, palier: "Palier 1 • Premiers pas (def / return)", type: "QCU",
+    title: "5. Définition sans appel",
+    prompt: "Que se passe-t-il quand on exécute ce script ?",
+    code: 'def bip():\n    print("BIP !")\n\nprint("Fin")',
+    out: "Fin", hideOutBeforeRun: true,
+    opts: ["Affiche BIP ! puis Fin", "Affiche uniquement Fin", "Affiche Fin puis BIP !", "Une erreur"],
+    ans: [1], exp: "La fonction bip() est définie avec def, mais jamais appelée : seul print(\"Fin\") s'exécute."
+  },
+
+  // PALIER 2 : Plusieurs paramètres (6-10)
+  {
+    id: 6, palier: "Palier 2 • Plusieurs paramètres", type: "TEXTE",
+    title: "6. Vitesse d'un robot (v = d / t)",
+    prompt: "Un robot parcourt 100 m en 20 s. Quelle valeur s'affiche ?",
+    code: "def vitesse(d, t):\n    return d / t\n\nprint(vitesse(100, 20))",
+    out: "5.0", hideOutBeforeRun: true,
+    ans: ["5.0", "5"], exp: "100 / 20 = 5.0."
+  },
+  {
+    id: 7, palier: "Palier 2 • Plusieurs paramètres", type: "TEXTE",
+    title: "7. Ordre des arguments",
+    prompt: "Attention à l'ordre ! Quelle valeur s'affiche ?",
+    code: "def soustraction(a, b):\n    return a - b\n\nprint(soustraction(3, 10))",
+    out: "-7", hideOutBeforeRun: true,
+    ans: ["-7"], exp: "a reçoit 3 et b reçoit 10 : 3 - 10 = -7."
+  },
+  {
+    id: 8, palier: "Palier 2 • Plusieurs paramètres", type: "TEXTE",
+    title: "8. Puissance électrique (P = U × I)",
+    prompt: "Quelle puissance (en Watts) s'affiche pour 12 V et 2 A ?",
+    code: "def puissance(u, i):\n    return u * i\n\nprint(puissance(12, 2))",
+    out: "24", hideOutBeforeRun: true,
+    ans: ["24"], exp: "12 × 2 = 24."
+  },
+  {
+    id: 9, palier: "Palier 2 • Plusieurs paramètres", type: "TEXTE",
+    title: "9. Paramètre par défaut",
+    prompt: "Quelle valeur s'affiche si on ne précise pas le second paramètre ?",
+    code: "def prix_ttc(ht, tva=20):\n    return ht * (1 + tva / 100)\n\nprint(prix_ttc(100))",
+    out: "120.0", hideOutBeforeRun: true,
+    ans: ["120.0", "120"], exp: "tva prend sa valeur par défaut (20), donc 100 × 1.2 = 120.0."
+  },
+  {
+    id: 10, palier: "Palier 2 • Plusieurs paramètres", type: "TEXTE",
+    title: "10. Stocker le résultat d'une fonction",
+    prompt: "Quelle valeur finale s'affiche ?",
+    code: "def energie(p, t):\n    return p * t\n\ne = energie(500, 3)\nprint(e + 100)",
+    out: "1600", hideOutBeforeRun: true,
+    ans: ["1600"], exp: "energie(500, 3) renvoie 1500, puis 1500 + 100 = 1600."
+  },
+
+  // PALIER 3 : Fonctions + Conditions / Boucles (11-15)
+  {
+    id: 11, palier: "Palier 3 • Fonctions, conditions & boucles", type: "QCU",
+    title: "11. Fonction booléenne",
+    prompt: "Que renvoie <code>est_majeur(15)</code> ?",
+    code: "def est_majeur(age):\n    if age >= 18:\n        return True\n    else:\n        return False\n\nprint(est_majeur(15))",
+    out: "False", hideOutBeforeRun: true,
+    opts: ["True", "False", "15", "None"],
+    ans: [1], exp: "15 >= 18 est faux, donc la fonction renvoie False."
+  },
+  {
+    id: 12, palier: "Palier 3 • Fonctions, conditions & boucles", type: "TEXTE",
+    title: "12. Tarif énergétique",
+    prompt: "Quelle valeur s'affiche pour <code>tarif_energie(100)</code> ?",
+    code: "def tarif_energie(kwh):\n    if kwh <= 100:\n        return kwh * 0.2\n    else:\n        return kwh * 0.3\n\nprint(tarif_energie(100))",
+    out: "20.0", hideOutBeforeRun: true,
+    ans: ["20.0", "20"], exp: "100 <= 100 est vrai, donc 100 × 0.2 = 20.0."
+  },
+  {
+    id: 13, palier: "Palier 3 • Fonctions, conditions & boucles", type: "TEXTE",
+    title: "13. Boucle dans une fonction",
+    prompt: "Quelle valeur renvoie <code>somme_jusqua(4)</code> ?",
+    code: "def somme_jusqua(n):\n    s = 0\n    for i in range(1, n + 1):\n        s = s + i\n    return s\n\nprint(somme_jusqua(4))",
+    out: "10", hideOutBeforeRun: true,
+    ans: ["10"], exp: "1 + 2 + 3 + 4 = 10."
+  },
+  {
+    id: 14, palier: "Palier 3 • Fonctions, conditions & boucles", type: "TEXTE",
+    title: "14. Compter dans une liste",
+    prompt: "Quelle valeur s'affiche ?",
+    code: "def compter_positifs(liste):\n    c = 0\n    for x in liste:\n        if x > 0:\n            c += 1\n    return c\n\nprint(compter_positifs([-2, 5, 0, 8, -1]))",
+    out: "2", hideOutBeforeRun: true,
+    ans: ["2"], exp: "Seuls 5 et 8 sont strictement positifs (> 0), donc 2."
+  },
+  {
+    id: 15, palier: "Palier 3 • Fonctions, conditions & boucles", type: "TEXTE",
+    title: "15. Maximum de deux valeurs",
+    prompt: "Quelle valeur renvoie <code>maximum(14, 9)</code> ?",
+    code: "def maximum(a, b):\n    if a > b:\n        return a\n    return b\n\nprint(maximum(14, 9))",
+    out: "14", hideOutBeforeRun: true,
+    ans: ["14"], exp: "14 > 9 est vrai, donc return a renvoie 14 et quitte la fonction."
+  },
+
+  // PALIER 4 : Portée, appels imbriqués & débogage (16-20)
+  {
+    id: 16, palier: "Palier 4 • Portée & Débogage (DNB)", type: "TEXTE",
+    title: "16. Effet d'arrêt du return",
+    prompt: "Quelle valeur s'affiche ?",
+    code: "def test(x):\n    return x + 1\n    return x + 10\n\nprint(test(5))",
+    out: "6", hideOutBeforeRun: true,
+    ans: ["6"], exp: "Dès que Python rencontre le premier return, il quitte la fonction : la 2e ligne n'est jamais exécutée."
+  },
+  {
+    id: 17, palier: "Palier 4 • Portée & Débogage (DNB)", type: "QCU",
+    title: "17. Différence print() vs return",
+    prompt: "Qu'affiche exactement ce programme ?",
+    code: "def f(x):\n    print(x * 2)\n\nr = f(4)\nprint(r)",
+    out: "8\nNone", hideOutBeforeRun: true,
+    opts: ["8 puis 8", "8 puis None", "None puis 8", "Uniquement 8"],
+    ans: [1], exp: "f(4) affiche 8, mais comme il n'y a pas de return, r reçoit None."
+  },
+  {
+    id: 18, palier: "Palier 4 • Portée & Débogage (DNB)", type: "TEXTE",
+    title: "18. Appels imbriqués g(f(4))",
+    prompt: "Quelle valeur finale s'affiche ?",
+    code: "def f(x):\n    return x + 2\n\ndef g(x):\n    return x * 3\n\nprint(g(f(4)))",
+    out: "18", hideOutBeforeRun: true,
+    ans: ["18"], exp: "On commence par l'intérieur : f(4) = 6, puis g(6) = 6 × 3 = 18."
+  },
+  {
+    id: 19, palier: "Palier 4 • Portée & Débogage (DNB)", type: "TEXTE",
+    title: "19. Variable locale vs globale",
+    prompt: "Quelle valeur s'affiche pour <code>x</code> à la fin ?",
+    code: "x = 10\ndef modif():\n    x = 99\n\nmodif()\nprint(x)",
+    out: "10", hideOutBeforeRun: true,
+    ans: ["10"], exp: "Le x = 99 dans modif() est une variable locale à la fonction : le x global reste 10."
+  },
+  {
+    id: 20, palier: "Palier 4 • Portée & Débogage (DNB)", type: "QCM",
+    title: "20. Débogage d'appel (TypeError)",
+    prompt: "Ce programme plante au lancement. Cochez les <strong>2 affirmations vraies</strong>.",
+    code: "def calc(a, b):\n    return a + b\n\nprint(calc(5))",
+    out: "TypeError: calc() missing 1 required positional argument: 'b'", isErr: true,
+    opts: [
+      "La fonction attend 2 arguments mais n'en reçoit qu'un.",
+      "L'exception levée est TypeError.",
+      "Il faut supprimer le mot return.",
+      "a + b ne fonctionne qu'avec des textes."
+    ],
+    ans: [0, 1], exp: "calc(a, b) attend 2 valeurs ; appeler calc(5) provoque une TypeError car b est manquant."
+  }
+];
+
+function seededRand(seed) {
+  let t = seed + 0x6D2B79F5;
+  return function() {
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffleOptions() {
+  QUESTIONS.forEach(q => {
+    const rng = seededRand(q.id * 7919 + 79);
+    if (q.opts && Array.isArray(q.ans)) {
+      const paired = q.opts.map((txt, idx) => ({ txt, ok: q.ans.includes(idx) }));
+      for (let i = paired.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [paired[i], paired[j]] = [paired[j], paired[i]];
+      }
+      q.opts = paired.map(p => p.txt);
+      q.ans = paired.map((p, idx) => p.ok ? idx : -1).filter(idx => idx !== -1);
+    }
+  });
+}
+shuffleOptions();
+
+let currentIdx = 0;
+let solvedSet = new Set();
+const $ = (id) => document.getElementById(id);
+
+function highlightPy(line) {
+  let s = line.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  s = s.replace(/(["'].*?["'])/g, '<span class="str">$1</span>');
+  s = s.replace(/\b(def|if|elif|else|for|in|while|return|try|except|and|or|not|True|False|None)\b/g, '<span class="kw">$1</span>');
+  s = s.replace(/\b(print|range|len|type|input|int)\b/g, '<span class="fn">$1</span>');
+  return s;
+}
+
+function initSelect() {
+  const sel = $("qSelect");
+  sel.innerHTML = "";
+  QUESTIONS.forEach((q, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = (solvedSet.has(q.id) ? "✅ " : "") + q.title;
+    sel.appendChild(opt);
+  });
+  sel.value = currentIdx;
+}
+
+function loadQuestion(idx) {
+  if ($("validateBtn")) $("validateBtn").style.display = "inline-block";
+  if ($("nextBtn")) $("nextBtn").style.display = "none";
+  currentIdx = idx;
+  const q = QUESTIONS[idx];
+  $("palierPill").textContent = q.palier;
+  $("typePill").textContent = q.type;
+  $("questionText").innerHTML = q.prompt;
+
+  const lines = q.code.split("\n");
+  $("codePane").innerHTML = lines.map((ln, i) =>
+    `<div class="code-line"><span class="ln">${i+1}</span><span class="lc">${highlightPy(ln)}</span></div>`
+  ).join("");
+
+  $("consoleOut").textContent = "Cliquez sur le bouton 'LANCER' pour voir le résultat";
+  $("consoleOut").className = "";
+
+  const band = $("answerBand");
+  band.innerHTML = "";
+  if (q.type === "TEXTE") {
+    band.innerHTML = `
+      <div class="text-ans-row">
+        <label for="txtAns"><strong>Votre réponse :</strong></label>
+        <input id="txtAns" class="text-ans-input" type="text" placeholder="Tapez ici..." autocomplete="off">
+      </div>`;
+    $("txtAns").addEventListener("keydown", (e) => { if (e.key === "Enter") validate(); });
+  } else {
+    const isMulti = q.type === "QCM";
+    band.innerHTML = `<p class="ans-hint">${isMulti ? "Sélectionnez plusieurs réponses." : "Sélectionnez une seule réponse."}</p><div class="opt-list" id="optList"></div>`;
+    const list = $("optList");
+    q.opts.forEach((opt, i) => {
+      const lbl = document.createElement("label");
+      lbl.className = "opt-item";
+      lbl.innerHTML = `<input type="${isMulti ? 'checkbox' : 'radio'}" name="pixOpt" value="${i}"> <span>${opt}</span>`;
+      list.appendChild(lbl);
+    });
+  }
+
+  $("feedbackBox").className = "feedback-box";
+  $("feedbackBox").innerHTML = "";
+  initSelect();
+}
+
+$("launchBtn").onclick = () => {
+  const q = QUESTIONS[currentIdx];
+  const out = $("consoleOut");
+  if (q.hideOutBeforeRun && !solvedSet.has(q.id)) {
+    out.textContent = "💡 Astuce Tek : essayez d'abord de prédire le résultat de tête, puis validez !";
+    out.className = "";
+  } else {
+    out.textContent = q.out;
+    out.className = q.isErr ? "console-err" : "";
+  }
+};
+
+function validate() {
+  const q = QUESTIONS[currentIdx];
+  const fb = $("feedbackBox");
+  let isOk = false;
+
+  if (q.type === "TEXTE") {
+    const val = ($("txtAns")?.value || "").trim();
+    if (!val) {
+      fb.className = "feedback-box ko"; fb.textContent = "Saisissez une réponse avant de valider."; return;
+    }
+    isOk = q.ans.some(a => a.toLowerCase() === val.toLowerCase());
+  } else {
+    const checked = Array.from(document.querySelectorAll('input[name="pixOpt"]:checked')).map(el => parseInt(el.value, 10));
+    if (checked.length === 0) {
+      fb.className = "feedback-box ko"; fb.textContent = "Sélectionnez au moins une réponse."; return;
+    }
+    isOk = checked.length === q.ans.length && checked.every((v, i) => v === q.ans[i]);
+  }
+
+  $("consoleOut").textContent = q.out;
+  $("consoleOut").className = q.isErr ? "console-err" : "";
+
+  if (isOk) {
+    if (window.__tekFocusLost) {
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bonne réponse</strong>, mais <strong>0 TEK accordé</strong> (sortie de fenêtre détectée). ${q.exp} <em>(Question suivante...)</em>`;
+    } else {
+      solvedSet.add(q.id);
+      if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'TEK_POINT' }, '*');
+      $("scoreBadge").textContent = `Réussis : ${solvedSet.size} / ${QUESTIONS.length}`;
+      initSelect();
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bravo ! (+1 TEK)</strong> ${q.exp} <em>(Question suivante...)</em>`;
+    }
+    setTimeout(() => loadQuestion((currentIdx + 1) % QUESTIONS.length), 1250);
+  } else {
+    fb.className = "feedback-box ko";
+    fb.innerHTML = `❌ <strong>Mauvaise réponse (0 TEK).</strong> ${q.exp}`;
+    $("validateBtn").style.display = "none";
+    $("nextBtn").style.display = "inline-block";
+    $("nextBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+  }
+}
+
+$("validateBtn").onclick = validate;
+$("skipBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+$("qSelect").onchange = (e) => loadQuestion(parseInt(e.target.value, 10));
+
+loadQuestion(0);
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>

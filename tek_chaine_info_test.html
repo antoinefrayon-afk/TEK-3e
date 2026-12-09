@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tek — Spécial Chaîne d'information (20 questions • 3ème / DNB)</title>
+<style>
+  :root {
+    --pix-purple: #6c4ce4;
+    --pix-purple-dark: #5535cc;
+    --pix-lavender: #f3f1fc;
+    --pix-border: #e0dcf4;
+    --pix-yellow-bg: #fff9db;
+    --pix-text: #1e293b;
+    --pix-muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f6f7fb;
+    color: var(--pix-text);
+    padding: 16px;
+  }
+  .tek-shell { max-width: 1060px; margin: 0 auto; }
+
+  .tek-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; background: #fff; padding: 10px 16px;
+    border-radius: 12px; border: 1px solid var(--pix-border);
+    box-shadow: 0 2px 6px rgba(30,41,59,0.04);
+  }
+  .tek-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--pix-purple); }
+  .tek-brand span.badge {
+    background: var(--pix-lavender); color: var(--pix-purple); font-size: 0.75rem;
+    padding: 3px 8px; border-radius: 999px; font-weight: 700;
+  }
+  .tek-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-select {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+    font-size: 0.9rem; background: #fff; color: var(--pix-text); max-width: 360px;
+  }
+  .tek-score {
+    font-weight: 700; font-size: 0.9rem; background: var(--pix-lavender);
+    color: var(--pix-purple); padding: 6px 12px; border-radius: 8px;
+  }
+
+  .focus-banner {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--pix-yellow-bg);
+    border: 1px solid #f5d061; border-radius: 8px 8px 0 0; padding: 6px 14px;
+    font-size: 0.85rem; font-weight: 600; color: #5c4300; margin-left: 12px;
+  }
+  .focus-icon {
+    background: #f5b700; color: #fff; width: 22px; height: 22px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+
+  .pix-card {
+    background: #fff; border-radius: 14px; border: 1px solid var(--pix-border);
+    box-shadow: 0 6px 24px rgba(108, 76, 228, 0.08); padding: 22px 26px;
+  }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
+  .pill.palier { background: #fef3c7; color: #92400e; }
+  .pill.type { background: #f3e8ff; color: #6b21a8; }
+  .question-text { font-size: 1.04rem; line-height: 1.55; margin: 0 0 16px 0; }
+
+  /* Schéma Chaîne d'information */
+  .chain-diagram {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .chain-title {
+    font-size: 0.78rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #475569;
+  }
+  .chain-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .c-io {
+    background: #fff;
+    border: 1.5px dashed #64748b;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #334155;
+    text-align: center;
+    max-width: 170px;
+  }
+  .c-box {
+    background: #dbeafe;
+    border: 2px solid #2563eb;
+    border-radius: 10px;
+    padding: 10px 14px;
+    min-width: 145px;
+    text-align: center;
+  }
+  .c-box.energy {
+    background: #fef3c7;
+    border-color: #d97706;
+  }
+  .c-fn {
+    font-weight: 800;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    color: #1e40af;
+    margin-bottom: 4px;
+  }
+  .c-box.energy .c-fn { color: #92400e; }
+  .c-comp {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  .c-hole {
+    display: inline-block;
+    background: #3b82f6;
+    color: #fff;
+    font-weight: 800;
+    padding: 2px 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+  }
+  .c-arrow {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #475569;
+  }
+
+  /* Zone réponse lavande */
+  .answer-band { background: var(--pix-lavender); border-radius: 10px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .ans-hint { font-size: 0.88rem; color: #475569; margin: 0 0 6px 0; font-weight: 600; }
+  .opt-list { display: flex; flex-direction: column; gap: 9px; }
+  .opt-item { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.96rem; padding: 4px 6px; border-radius: 6px; }
+  .opt-item:hover { background: rgba(108,76,228,0.06); }
+  .opt-item input { width: 17px; height: 17px; accent-color: var(--pix-purple); cursor: pointer; }
+  .ans-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ans-row label { font-weight: 700; min-width: 140px; }
+  .ans-select, .ans-input {
+    padding: 7px 12px; font-size: 0.95rem; font-weight: 600; border: 1.5px solid #94a3b8;
+    border-radius: 6px; background: #fff; min-width: 210px;
+  }
+  .ans-select:focus, .ans-input:focus { outline: none; border-color: var(--pix-purple); box-shadow: 0 0 0 3px rgba(108,76,228,0.15); }
+
+  .pix-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn-skip {
+    background: #fff; color: var(--pix-purple); border: 1.5px solid var(--pix-purple);
+    border-radius: 999px; padding: 9px 20px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .btn-skip:hover { background: var(--pix-lavender); }
+  .btn-validate {
+    background: var(--pix-purple); color: #fff; border: none; border-radius: 999px;
+    padding: 9px 24px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(108, 76, 228, 0.25);
+  }
+  .btn-validate:hover { background: var(--pix-purple-dark); }
+
+  .feedback-box { margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.92rem; line-height: 1.45; display: none; }
+  .feedback-box.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  .feedback-box.ko { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">
+      ⚡ Tek <span class="badge">Spécial Chaîne d'information • 20 questions • 3ème / DNB</span>
+    </div>
+    <div class="tek-controls">
+      <select id="qSelect" class="tek-select" aria-label="Choisir une question"></select>
+      <div class="tek-score" id="scoreBadge">Réussis : 0 / 20</div>
+    </div>
+  </div>
+
+  <div class="focus-banner">
+    <span class="focus-icon">?</span>
+    <span>Mode focus. Analysez la chaîne d'information puis validez votre réponse.</span>
+  </div>
+
+  <div class="pix-card">
+    <div class="meta-row">
+      <span class="pill palier" id="palierPill">Palier 1</span>
+      <span class="pill type" id="typePill">QCU</span>
+    </div>
+    <p class="question-text" id="questionText"></p>
+
+    <div class="chain-diagram" id="diagramArea" style="display:none;"></div>
+    <div class="answer-band" id="answerBand"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+
+    <div class="pix-footer">
+      <button class="btn-skip" id="skipBtn" type="button">Je passe</button>
+      <button class="btn-validate" id="validateBtn" type="button">Je valide →</button>
+        <button class="btn-validate" id="nextBtn" type="button" style="display:none;">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function infoDiagram(inTxt, b1Fn, b1Comp, b2Fn, b2Comp, b3Fn, b3Comp, outTxt, title="Chaîne d'information") {
+  const hole = (t) => (typeof t === "string" && t.startsWith("#")) ? `<span class="c-hole">${t.slice(1)}</span>` : t;
+  return `
+    <div class="chain-title">${title}</div>
+    <div class="chain-row">
+      <div class="c-io">${inTxt}</div>
+      <div class="c-arrow">→</div>
+      <div class="c-box"><div class="c-fn">${hole(b1Fn)}</div><div class="c-comp">${hole(b1Comp)}</div></div>
+      <div class="c-arrow">→</div>
+      <div class="c-box"><div class="c-fn">${hole(b2Fn)}</div><div class="c-comp">${hole(b2Comp)}</div></div>
+      <div class="c-arrow">→</div>
+      <div class="c-box"><div class="c-fn">${hole(b3Fn)}</div><div class="c-comp">${hole(b3Comp)}</div></div>
+      <div class="c-arrow">→</div>
+      <div class="c-io">${outTxt}</div>
+    </div>`;
+}
+
+const QUESTIONS = [
+  // PALIER 1 : Les 3 fonctions de base (1-5)
+  {
+    id: 1, palier: "Palier 1 • Fonctions de base", type: "LISTES",
+    title: "1. Les 3 blocs de la chaîne d'information",
+    prompt: "Replacez dans l'ordre les <strong>3 fonctions génériques</strong> de la chaîne d'information (cases <strong>1, 2, 3</strong>).",
+    diagram: () => infoDiagram("Grandeurs physiques", "#1", "Capteurs", "#2", "Microcontrôleur", "#3", "Interface / Voyants", "Ordres & Messages"),
+    fields: [
+      { label:"1 :", opts:["ACQUÉRIR","TRAITER","COMMUNIQUER"], ans:"ACQUÉRIR" },
+      { label:"2 :", opts:["ACQUÉRIR","TRAITER","COMMUNIQUER"], ans:"TRAITER" },
+      { label:"3 :", opts:["ACQUÉRIR","TRAITER","COMMUNIQUER"], ans:"COMMUNIQUER" }
+    ],
+    exp: "Toute chaîne d'information suit toujours l'ordre : ACQUÉRIR → TRAITER → COMMUNIQUER."
+  },
+  {
+    id: 2, palier: "Palier 1 • Fonctions de base", type: "QCU",
+    title: "2. Rôle de la fonction ACQUÉRIR",
+    prompt: "Quel est le rôle exact de la fonction <strong>ACQUÉRIR</strong> ?",
+    diagram: null,
+    opts: [
+      "Alimenter l'ensemble des moteurs et actionneurs en énergie électrique",
+      "Prélever une grandeur physique ou une consigne et la traduire en signal",
+      "Exécuter les calculs du programme stocké dans la carte électronique",
+      "Transmettre le mouvement mécanique de rotation jusqu'à l'effecteur"
+    ],
+    ans: [1], exp: "Acquérir consiste à capter des informations extérieures (capteurs) ou des consignes (boutons) et à les transformer en signaux."
+  },
+  {
+    id: 3, palier: "Palier 1 • Fonctions de base", type: "QCU",
+    title: "3. Rôle de la fonction TRAITER",
+    prompt: "Quel est le rôle de la fonction <strong>TRAITER</strong> ?",
+    diagram: null,
+    opts: [
+      "Exécuter l'algorithme du programme pour prendre des décisions logiques",
+      "Convertir l'énergie électrique reçue en énergie mécanique de rotation",
+      "Afficher uniquement des voyants lumineux sans aucun calcul préalable",
+      "Stocker l'énergie électrique dans une batterie ou un accumulateur"
+    ],
+    ans: [0], exp: "C'est l'unité de traitement (microcontrôleur, carte programmable) qui exécute le programme."
+  },
+  {
+    id: 4, palier: "Palier 1 • Fonctions de base", type: "QCU",
+    title: "4. Rôle de la fonction COMMUNIQUER",
+    prompt: "À quoi sert la fonction <strong>COMMUNIQUER</strong> ?",
+    diagram: null,
+    opts: [
+      "À connecter obligatoirement l'objet technique à un réseau Wi-Fi public",
+      "À transmettre les ordres vers la chaîne d'énergie et informer l'utilisateur",
+      "À mesurer la température ambiante ou la luminosité de la pièce",
+      "À recharger automatiquement la batterie dès que la tension baisse"
+    ],
+    ans: [1], exp: "Communiquer envoie les ordres aux pré-actionneurs et informe l'utilisateur (écran, LED, buzzer, réseau)."
+  },
+  {
+    id: 5, palier: "Palier 1 • Fonctions de base", type: "QCM",
+    title: "5. Chaîne d'information vs Chaîne d'énergie",
+    prompt: "Parmi ces fonctions techniques, cochez les <strong>2 qui appartiennent à la chaîne d'information</strong>.",
+    diagram: null,
+    opts: ["ACQUÉRIR", "DISTRIBUER", "TRAITER", "CONVERTIR"],
+    ans: [0, 2], exp: "ACQUÉRIR et TRAITER appartiennent à la chaîne d'information ; DISTRIBUER et CONVERTIR à la chaîne d'énergie."
+  },
+
+  // PALIER 2 : Composants d'objets réels (6-10)
+  {
+    id: 6, palier: "Palier 2 • Composants réels", type: "LISTES",
+    title: "6. Portail automatique",
+    prompt: "Associez les composants du portail automatique aux cases <strong>1, 2, 3</strong>.",
+    diagram: () => infoDiagram("Obstacle / Télécommande", "ACQUÉRIR", "#1", "TRAITER", "#2", "COMMUNIQUER", "#3", "Ordre au moteur + Signal"),
+    fields: [
+      { label:"1 (Acquérir) :", opts:["Cellule infrarouge + Récepteur","Carte automate","Gyrophare + Signal relais"], ans:"Cellule infrarouge + Récepteur" },
+      { label:"2 (Traiter) :", opts:["Cellule infrarouge + Récepteur","Carte automate","Gyrophare + Signal relais"], ans:"Carte automate" },
+      { label:"3 (Communiquer) :", opts:["Cellule infrarouge + Récepteur","Carte automate","Gyrophare + Signal relais"], ans:"Gyrophare + Signal relais" }
+    ],
+    exp: "La cellule IR et le récepteur acquièrent, la carte automate traite, le gyrophare et le signal vers le relais communiquent."
+  },
+  {
+    id: 7, palier: "Palier 2 • Composants réels", type: "LISTES",
+    title: "7. Station météo connectée",
+    prompt: "Complétez la chaîne d'information de la station météo (<strong>1, 2, 3</strong>).",
+    diagram: () => infoDiagram("Température & Humidité", "ACQUÉRIR", "#1", "TRAITER", "#2", "COMMUNIQUER", "#3", "Données sur smartphone"),
+    fields: [
+      { label:"1 :", opts:["Capteur DHT22","Microcontrôleur ESP32","Module Wi-Fi + Écran OLED"], ans:"Capteur DHT22" },
+      { label:"2 :", opts:["Capteur DHT22","Microcontrôleur ESP32","Module Wi-Fi + Écran OLED"], ans:"Microcontrôleur ESP32" },
+      { label:"3 :", opts:["Capteur DHT22","Microcontrôleur ESP32","Module Wi-Fi + Écran OLED"], ans:"Module Wi-Fi + Écran OLED" }
+    ],
+    exp: "DHT22 = capteur (Acquérir) ; ESP32 = microcontrôleur (Traiter) ; Wi-Fi + OLED = Communiquer."
+  },
+  {
+    id: 8, palier: "Palier 2 • Composants réels", type: "QCU",
+    title: "8. Robot aspirateur",
+    prompt: "Quel composant du robot aspirateur réalise la fonction <strong>ACQUÉRIR</strong> pour détecter un mur ?",
+    diagram: null,
+    opts: [
+      "La batterie lithium-ion placée sous le châssis",
+      "Le capteur de distance infrarouge ou pare-chocs",
+      "Le moteur électrique entraînant la brosse rotative",
+      "La carte mère qui exécute le programme de déplacement"
+    ],
+    ans: [1], exp: "Les capteurs de distance et pare-chocs détectent les obstacles (Acquérir)."
+  },
+  {
+    id: 9, palier: "Palier 2 • Composants réels", type: "LISTES",
+    title: "9. Éclairage public intelligent",
+    prompt: "Complétez la chaîne d'information d'un lampadaire automatique.",
+    diagram: () => infoDiagram("Luminosité ambiante", "ACQUÉRIR", "#1", "TRAITER", "#2", "COMMUNIQUER", "#3", "Allumage lampe"),
+    fields: [
+      { label:"1 :", opts:["Photorésistance (LDR)","Carte électronique","Signal vers relais"], ans:"Photorésistance (LDR)" },
+      { label:"2 :", opts:["Photorésistance (LDR)","Carte électronique","Signal vers relais"], ans:"Carte électronique" },
+      { label:"3 :", opts:["Photorésistance (LDR)","Carte électronique","Signal vers relais"], ans:"Signal vers relais" }
+    ],
+    exp: "La photorésistance capte la lumière, la carte électronique compare au seuil et envoie l'ordre au relais."
+  },
+  {
+    id: 10, palier: "Palier 2 • Composants réels", type: "LISTES",
+    title: "10. Détecteur d'incendie",
+    prompt: "Complétez les 3 composants de l'alarme incendie.",
+    diagram: () => infoDiagram("Présence de fumée", "ACQUÉRIR", "#1", "TRAITER", "#2", "COMMUNIQUER", "#3", "Alerte sonore"),
+    fields: [
+      { label:"1 :", opts:["Capteur optique de fumée","Microprocesseur","Buzzer + Voyant rouge"], ans:"Capteur optique de fumée" },
+      { label:"2 :", opts:["Capteur optique de fumée","Microprocesseur","Buzzer + Voyant rouge"], ans:"Microprocesseur" },
+      { label:"3 :", opts:["Capteur optique de fumée","Microprocesseur","Buzzer + Voyant rouge"], ans:"Buzzer + Voyant rouge" }
+    ],
+    exp: "Capteur de fumée (Acquérir) → Microprocesseur (Traiter) → Buzzer + Voyant (Communiquer)."
+  },
+
+  // PALIER 3 : Nature des signaux (TOR, Analogique, Numérique) (11-15)
+  {
+    id: 11, palier: "Palier 3 • Signaux (TOR / Analogique / Numérique)", type: "QCU",
+    title: "11. Signal d'un bouton poussoir",
+    prompt: "Un bouton poussoir ne peut envoyer que deux états : <code>0</code> (relâché) ou <code>1</code> (appuyé). De quel type de signal s'agit-il ?",
+    diagram: null,
+    opts: ["Signal analogique", "Signal logique (Tout Ou Rien / TOR)", "Signal sinusoïdal", "Signal thermique"],
+    ans: [1], exp: "Un signal à 2 états (0 ou 1, vrai ou faux) est un signal logique ou Tout Ou Rien (TOR)."
+  },
+  {
+    id: 12, palier: "Palier 3 • Signaux (TOR / Analogique / Numérique)", type: "QCU",
+    title: "12. Signal d'une photorésistance",
+    prompt: "Une photorésistance délivre une tension qui varie <strong>de façon continue</strong> entre <code>0 V</code> et <code>5 V</code>. Quel est ce type de signal ?",
+    diagram: null,
+    opts: ["Signal logique (TOR)", "Signal analogique", "Signal binaire", "Signal optique"],
+    ans: [1], exp: "Une grandeur qui varie de façon continue dans le temps est un signal analogique."
+  },
+  {
+    id: 13, palier: "Palier 3 • Signaux (TOR / Analogique / Numérique)", type: "QCU",
+    title: "13. Rôle du Convertisseur (CAN)",
+    prompt: "À quoi sert le <strong>CAN</strong> (Convertisseur Analogique-Numérique) intégré dans une carte Arduino ou Micro:bit ?",
+    diagram: null,
+    opts: [
+      "Convertir une tension analogique continue en nombres binaires lisibles par le programme",
+      "Augmenter la tension électrique fournie par la batterie jusqu'à 230 V continus",
+      "Piloter directement un moteur électrique puissant sans utiliser de relais ni transistor",
+      "Compresser les fichiers audio et vidéo avant de les envoyer sur un réseau local"
+    ],
+    ans: [0], exp: "Le microcontrôleur ne comprend que le binaire : le CAN convertit les tensions analogiques en valeurs numériques (ex. 0 à 1023)."
+  },
+  {
+    id: 14, palier: "Palier 3 • Signaux (TOR / Analogique / Numérique)", type: "TEXTE",
+    title: "14. États d'un signal TOR",
+    prompt: "Un signal <strong>Tout Ou Rien (TOR)</strong> ne peut prendre que combien de valeurs différentes ? (entrez un chiffre)",
+    diagram: null,
+    ans: ["2"], exp: "Un signal TOR prend exactement 2 valeurs : 0 ou 1 (bas ou haut)."
+  },
+  {
+    id: 15, palier: "Palier 3 • Signaux (TOR / Analogique / Numérique)", type: "LISTES",
+    title: "15. Associer capteur et signal",
+    prompt: "Indiquez le type de signal délivré par chacun de ces 3 capteurs.",
+    diagram: null,
+    fields: [
+      { label:"Interrupteur fin de course :", opts:["TOR (Logique)","Analogique","Numérique"], ans:"TOR (Logique)" },
+      { label:"Sonde de température CTN :", opts:["TOR (Logique)","Analogique","Numérique"], ans:"Analogique" },
+      { label:"Capteur de distance I2C :", opts:["TOR (Logique)","Analogique","Numérique"], ans:"Numérique" }
+    ],
+    exp: "Fin de course = 0/1 (TOR) ; CTN = tension continue (Analogique) ; bus I2C = données binaires (Numérique)."
+  },
+
+  // PALIER 4 : Liaison Info ↔ Énergie & Sujets DNB (16-20)
+  {
+    id: 16, palier: "Palier 4 • Chaîne Info ↔ Énergie (DNB)", type: "QCU",
+    title: "16. Passerelle Info → Énergie (DNB)",
+    prompt: "Vers quel bloc de la <strong>chaîne d'énergie</strong> la fonction <em>COMMUNIQUER</em> envoie-t-elle ses ordres ?",
+    diagram: null,
+    opts: [
+      "ALIMENTER (source d'énergie)",
+      "DISTRIBUER (pré-actionneur)",
+      "CONVERTIR (actionneur)",
+      "TRANSMETTRE (mécanisme)"
+    ],
+    ans: [1], exp: "Les ordres de la chaîne d'information arrivent sur le bloc DISTRIBUER (relais, transistor, variateur) qui laisse passer ou non l'énergie."
+  },
+  {
+    id: 17, palier: "Palier 4 • Chaîne Info ↔ Énergie (DNB)", type: "LISTES",
+    title: "17. Serre connectée (DNB)",
+    prompt: "Complétez le schéma reliant la chaîne d'information et le début de la chaîne d'énergie.",
+    diagram: () => `
+      <div class="chain-title">Serre connectée</div>
+      <div class="chain-row">
+        <div class="c-box"><div class="c-fn">ACQUÉRIR</div><div class="c-comp">#1</div></div>
+        <div class="c-arrow">→</div>
+        <div class="c-box"><div class="c-fn">TRAITER</div><div class="c-comp">#2</div></div>
+        <div class="c-arrow">→</div>
+        <div class="c-box energy"><div class="c-fn">DISTRIBUER</div><div class="c-comp">#3</div></div>
+      </div>`,
+    fields: [
+      { label:"1 (Acquérir) :", opts:["Sonde d'humidité","Carte Arduino","Relais + Électrovanne"], ans:"Sonde d'humidité" },
+      { label:"2 (Traiter) :", opts:["Sonde d'humidité","Carte Arduino","Relais + Électrovanne"], ans:"Carte Arduino" },
+      { label:"3 (Distribuer) :", opts:["Sonde d'humidité","Carte Arduino","Relais + Électrovanne"], ans:"Relais + Électrovanne" }
+    ],
+    exp: "La sonde mesure l'humidité (Acquérir), la carte Arduino décide (Traiter), et commande le relais/électrovanne (Distribuer)."
+  },
+  {
+    id: 18, palier: "Palier 4 • Chaîne Info ↔ Énergie (DNB)", type: "QCM",
+    title: "18. Barrière de parking (DNB)",
+    prompt: "À l'entrée d'un parking automatisé, quelles sont les <strong>2 informations acquises</strong> avant d'ouvrir la barrière ?",
+    diagram: null,
+    opts: [
+      "La présence d'un véhicule détectée par la boucle magnétique",
+      "La validité du badge ou du ticket lue par la borne d'entrée",
+      "La couleur de la carrosserie mesurée par une caméra optique",
+      "La tension du réseau électrique mesurée à l'entrée du coffret"
+    ],
+    ans: [0, 1], exp: "La barrière s'ouvre si un véhicule est détecté ET que le badge/ticket est valide."
+  },
+  {
+    id: 19, palier: "Palier 4 • Chaîne Info ↔ Énergie (DNB)", type: "LISTES",
+    title: "19. Sécurité d'une éolienne (DNB)",
+    prompt: "En cas de tempête (&gt; 90 km/h), l'éolienne se met en sécurité. Complétez les 3 éléments.",
+    diagram: () => infoDiagram("#1", "ACQUÉRIR", "Anémomètre", "TRAITER", "#2", "COMMUNIQUER", "Ordre de sécurité", "#3"),
+    fields: [
+      { label:"1 (Grandeur d'entrée) :", opts:["Vitesse du vent","Automate programmable","Freiner les pales"], ans:"Vitesse du vent" },
+      { label:"2 (Traitement) :", opts:["Vitesse du vent","Automate programmable","Freiner les pales"], ans:"Automate programmable" },
+      { label:"3 (Action finale) :", opts:["Vitesse du vent","Automate programmable","Freiner les pales"], ans:"Freiner les pales" }
+    ],
+    exp: "L'anémomètre mesure la vitesse du vent, l'automate traite le seuil, et ordonne de freiner les pales."
+  },
+  {
+    id: 20, palier: "Palier 4 • Chaîne Info ↔ Énergie (DNB)", type: "LISTES",
+    title: "20. Mission finale DNB : Drone autonome",
+    prompt: "Complétez les <strong>4 cases bleues</strong> de la chaîne mixte (Information + Énergie) d'un drone.",
+    diagram: () => `
+      <div class="chain-title">Drone autonome (Info + Énergie)</div>
+      <div class="chain-row">
+        <div class="c-box"><div class="c-fn">ACQUÉRIR</div><div class="c-comp">#1</div></div>
+        <div class="c-arrow">→</div>
+        <div class="c-box"><div class="c-fn">TRAITER</div><div class="c-comp">#2</div></div>
+        <div class="c-arrow">→</div>
+        <div class="c-box energy"><div class="c-fn">DISTRIBUER</div><div class="c-comp">#3</div></div>
+        <div class="c-arrow">→</div>
+        <div class="c-box energy"><div class="c-fn">CONVERTIR</div><div class="c-comp">#4</div></div>
+      </div>`,
+    fields: [
+      { label:"1 :", opts:["GPS + Baromètre","Contrôleur de vol","Variateur ESC","Moteur brushless"], ans:"GPS + Baromètre" },
+      { label:"2 :", opts:["GPS + Baromètre","Contrôleur de vol","Variateur ESC","Moteur brushless"], ans:"Contrôleur de vol" },
+      { label:"3 :", opts:["GPS + Baromètre","Contrôleur de vol","Variateur ESC","Moteur brushless"], ans:"Variateur ESC" },
+      { label:"4 :", opts:["GPS + Baromètre","Contrôleur de vol","Variateur ESC","Moteur brushless"], ans:"Moteur brushless" }
+    ],
+    exp: "GPS/Baromètre (Acquérir) → Contrôleur de vol (Traiter) → Variateur ESC (Distribuer) → Moteur brushless (Convertir l'électricité en rotation)."
+  }
+];
+
+function seededRand(seed) {
+  let t = seed + 0x6D2B79F5;
+  return function() {
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffleOptions() {
+  QUESTIONS.forEach(q => {
+    const rng = seededRand(q.id * 7919 + 13);
+    if (q.opts && Array.isArray(q.ans)) {
+      const paired = q.opts.map((txt, idx) => ({ txt, ok: q.ans.includes(idx) }));
+      for (let i = paired.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [paired[i], paired[j]] = [paired[j], paired[i]];
+      }
+      q.opts = paired.map(p => p.txt);
+      q.ans = paired.map((p, idx) => p.ok ? idx : -1).filter(idx => idx !== -1);
+    }
+    if (q.fields) {
+      q.fields.forEach((f, fi) => {
+        if (!f.opts) return;
+        const r2 = seededRand(q.id * 1013 + fi * 317 + 7);
+        const arr = [...f.opts];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(r2() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        f.opts = arr;
+      });
+    }
+  });
+}
+shuffleOptions();
+
+let currentIdx = 0;
+let solvedSet = new Set();
+const $ = (id) => document.getElementById(id);
+
+function initSelect() {
+  const sel = $("qSelect");
+  sel.innerHTML = "";
+  QUESTIONS.forEach((q, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = (solvedSet.has(q.id) ? "✅ " : "") + q.title;
+    sel.appendChild(opt);
+  });
+  sel.value = currentIdx;
+}
+
+function loadQuestion(idx) {
+  if ($("validateBtn")) $("validateBtn").style.display = "inline-block";
+  if ($("nextBtn")) $("nextBtn").style.display = "none";
+  currentIdx = idx;
+  const q = QUESTIONS[idx];
+  $("palierPill").textContent = q.palier;
+  $("typePill").textContent = q.type;
+  $("questionText").innerHTML = q.prompt;
+
+  if (q.diagram) {
+    $("diagramArea").style.display = "flex";
+    $("diagramArea").innerHTML = q.diagram();
+  } else {
+    $("diagramArea").style.display = "none";
+    $("diagramArea").innerHTML = "";
+  }
+
+  const band = $("answerBand");
+  band.innerHTML = "";
+  if (q.type === "TEXTE") {
+    band.innerHTML = `
+      <div class="ans-row">
+        <label for="txtAns">Votre réponse :</label>
+        <input id="txtAns" class="ans-input" type="text" placeholder="Saisir..." autocomplete="off">
+      </div>`;
+    $("txtAns").addEventListener("keydown", (e) => { if (e.key === "Enter") validate(); });
+  } else if (q.type === "LISTES") {
+    q.fields.forEach((f, i) => {
+      const row = document.createElement("div");
+      row.className = "ans-row";
+      row.innerHTML = `<label for="fld-${i}">${f.label}</label>`;
+      const sel = document.createElement("select");
+      sel.id = `fld-${i}`; sel.className = "ans-select";
+      const def = document.createElement("option"); def.value=""; def.textContent="- Sélectionner -";
+      sel.appendChild(def);
+      f.opts.forEach(o => {
+        const op = document.createElement("option"); op.value=o; op.textContent=o;
+        sel.appendChild(op);
+      });
+      row.appendChild(sel);
+      band.appendChild(row);
+    });
+  } else {
+    const isMulti = q.type === "QCM";
+    band.innerHTML = `<p class="ans-hint">${isMulti ? "Sélectionnez plusieurs réponses." : "Sélectionnez une seule réponse."}</p><div class="opt-list" id="optList"></div>`;
+    const list = $("optList");
+    q.opts.forEach((opt, i) => {
+      const lbl = document.createElement("label");
+      lbl.className = "opt-item";
+      lbl.innerHTML = `<input type="${isMulti ? 'checkbox' : 'radio'}" name="pixOpt" value="${i}"> <span>${opt}</span>`;
+      list.appendChild(lbl);
+    });
+  }
+
+  $("feedbackBox").className = "feedback-box";
+  $("feedbackBox").innerHTML = "";
+  initSelect();
+}
+
+function validate() {
+  const q = QUESTIONS[currentIdx];
+  const fb = $("feedbackBox");
+  let isOk = false;
+
+  if (q.type === "TEXTE") {
+    const val = ($("txtAns")?.value || "").trim();
+    if (!val) { fb.className = "feedback-box ko"; fb.textContent = "Saisissez une réponse."; return; }
+    isOk = q.ans.some(a => a.toLowerCase() === val.toLowerCase());
+  } else if (q.type === "LISTES") {
+    let allFilled = true;
+    isOk = true;
+    q.fields.forEach((f, i) => {
+      const v = $(`fld-${i}`).value;
+      if (!v) allFilled = false;
+      if (v !== f.ans) isOk = false;
+    });
+    if (!allFilled) { fb.className = "feedback-box ko"; fb.textContent = "Complétez toutes les listes avant de valider."; return; }
+  } else {
+    const checked = Array.from(document.querySelectorAll('input[name="pixOpt"]:checked')).map(el => parseInt(el.value, 10));
+    if (checked.length === 0) { fb.className = "feedback-box ko"; fb.textContent = "Sélectionnez au moins une réponse."; return; }
+    isOk = checked.length === q.ans.length && checked.every((v, i) => v === q.ans[i]);
+  }
+
+  if (isOk) {
+    if (window.__tekFocusLost) {
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bonne réponse</strong>, mais <strong>0 TEK accordé</strong> (sortie de fenêtre détectée). ${q.exp} <em>(Question suivante...)</em>`;
+    } else {
+      solvedSet.add(q.id);
+      if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'TEK_POINT' }, '*');
+      $("scoreBadge").textContent = `Réussis : ${solvedSet.size} / ${QUESTIONS.length}`;
+      initSelect();
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bravo ! (+1 TEK)</strong> ${q.exp} <em>(Question suivante...)</em>`;
+    }
+    setTimeout(() => loadQuestion((currentIdx + 1) % QUESTIONS.length), 1250);
+  } else {
+    fb.className = "feedback-box ko";
+    fb.innerHTML = `❌ <strong>Mauvaise réponse (0 TEK).</strong> ${q.exp}`;
+    $("validateBtn").style.display = "none";
+    $("nextBtn").style.display = "inline-block";
+    $("nextBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+  }
+}
+
+$("validateBtn").onclick = validate;
+$("skipBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+$("qSelect").onchange = (e) => loadQuestion(parseInt(e.target.value, 10));
+
+loadQuestion(0);
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>

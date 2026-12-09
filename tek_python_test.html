@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tek — Spécial Python (40 questions • 3ème)</title>
+<style>
+  :root {
+    --pix-purple: #6c4ce4;
+    --pix-purple-dark: #5535cc;
+    --pix-lavender: #f3f1fc;
+    --pix-border: #e0dcf4;
+    --pix-yellow-bg: #fff9db;
+    --pix-pink: #e11d48;
+    --pix-text: #1e293b;
+    --pix-muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f6f7fb;
+    color: var(--pix-text);
+    padding: 16px;
+  }
+  .tek-shell { max-width: 1060px; margin: 0 auto; }
+
+  .tek-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; background: #fff; padding: 10px 16px;
+    border-radius: 12px; border: 1px solid var(--pix-border);
+    box-shadow: 0 2px 6px rgba(30,41,59,0.04);
+  }
+  .tek-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--pix-purple); }
+  .tek-brand span.badge {
+    background: var(--pix-lavender); color: var(--pix-purple); font-size: 0.75rem;
+    padding: 3px 8px; border-radius: 999px; font-weight: 700;
+  }
+  .tek-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-select {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+    font-size: 0.9rem; background: #fff; color: var(--pix-text); max-width: 360px;
+  }
+  .tek-score {
+    font-weight: 700; font-size: 0.9rem; background: var(--pix-lavender);
+    color: var(--pix-purple); padding: 6px 12px; border-radius: 8px;
+  }
+
+  .focus-banner {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--pix-yellow-bg);
+    border: 1px solid #f5d061; border-radius: 8px 8px 0 0; padding: 6px 14px;
+    font-size: 0.85rem; font-weight: 600; color: #5c4300; margin-left: 12px;
+  }
+  .focus-icon {
+    background: #f5b700; color: #fff; width: 22px; height: 22px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+
+  .pix-card {
+    background: #fff; border-radius: 14px; border: 1px solid var(--pix-border);
+    box-shadow: 0 6px 24px rgba(108, 76, 228, 0.08); padding: 22px 26px;
+  }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
+  .pill.palier { background: #fef3c7; color: #92400e; }
+  .pill.type { background: #f3e8ff; color: #6b21a8; }
+  .question-text { font-size: 1.04rem; line-height: 1.55; margin: 0 0 16px 0; }
+
+  /* IDE Python style Pix */
+  .ide-wrap {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    background: #fff;
+  }
+  .ide-header {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 6px 12px;
+  }
+  .ide-tab {
+    font-size: 0.85rem; font-weight: 700; color: var(--pix-purple);
+    border-bottom: 2px solid var(--pix-purple); padding: 4px 10px;
+  }
+  .btn-launch {
+    background: var(--pix-pink); color: #fff; border: none; border-radius: 6px;
+    padding: 7px 16px; font-weight: 800; font-size: 0.85rem; cursor: pointer;
+    letter-spacing: 0.03em;
+  }
+  .btn-launch:hover { background: #be123c; }
+  .ide-body {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    min-height: 185px;
+  }
+  @media (max-width: 760px) {
+    .ide-body { grid-template-columns: 1fr; }
+  }
+  .code-pane {
+    background: #fff;
+    border-right: 1px solid #e2e8f0;
+    padding: 12px 0;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+  .code-line {
+    display: flex; padding: 0 12px;
+  }
+  .ln {
+    width: 28px; color: #94a3b8; user-select: none; text-align: right; margin-right: 14px; flex-shrink: 0;
+  }
+  .lc { white-space: pre; color: #0f172a; }
+  .kw { color: #9333ea; font-weight: 700; }
+  .fn { color: #2563eb; }
+  .str { color: #16a34a; }
+  .num { color: #d97706; }
+  .err { color: #dc2626; font-weight: 700; }
+
+  .console-pane {
+    background: #fafafa;
+    padding: 12px 16px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: #334155;
+    white-space: pre-wrap;
+  }
+  .console-title { font-weight: 700; color: #475569; margin-bottom: 6px; }
+  .console-err { color: #dc2626; }
+
+  /* Zone réponse lavande style Pix */
+  .answer-band {
+    background: var(--pix-lavender);
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .ans-hint { font-size: 0.88rem; color: #475569; margin: 0 0 10px 0; font-weight: 600; }
+  .opt-list { display: flex; flex-direction: column; gap: 9px; }
+  .opt-item {
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+    font-size: 0.96rem; padding: 4px 6px; border-radius: 6px;
+  }
+  .opt-item:hover { background: rgba(108,76,228,0.06); }
+  .opt-item input { width: 17px; height: 17px; accent-color: var(--pix-purple); cursor: pointer; }
+  .text-ans-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .text-ans-input {
+    padding: 8px 12px; font-size: 1rem; font-weight: 700; border: 1.5px solid #94a3b8;
+    border-radius: 6px; background: #fff; min-width: 180px;
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+  .text-ans-input:focus { outline: none; border-color: var(--pix-purple); box-shadow: 0 0 0 3px rgba(108,76,228,0.15); }
+
+  .pix-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn-skip {
+    background: #fff; color: var(--pix-purple); border: 1.5px solid var(--pix-purple);
+    border-radius: 999px; padding: 9px 20px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .btn-skip:hover { background: var(--pix-lavender); }
+  .btn-validate {
+    background: var(--pix-purple); color: #fff; border: none; border-radius: 999px;
+    padding: 9px 24px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(108, 76, 228, 0.25);
+  }
+  .btn-validate:hover { background: var(--pix-purple-dark); }
+
+  .feedback-box {
+    margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.92rem; line-height: 1.45; display: none;
+  }
+  .feedback-box.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  .feedback-box.ko { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">
+      ⚡ Tek <span class="badge">Spécial Python • 40 questions • 3ème</span>
+    </div>
+    <div class="tek-controls">
+      <select id="qSelect" class="tek-select" aria-label="Choisir une question"></select>
+      <div class="tek-score" id="scoreBadge">Réussis : 0 / 40</div>
+    </div>
+  </div>
+
+  <div class="focus-banner">
+    <span class="focus-icon">?</span>
+    <span>Mode focus. Vous pouvez cliquer sur « LANCER ▶ » pour tester le programme.</span>
+  </div>
+
+  <div class="pix-card">
+    <div class="meta-row">
+      <span class="pill palier" id="palierPill">Palier 1</span>
+      <span class="pill type" id="typePill">QCU</span>
+    </div>
+    <p class="question-text" id="questionText"></p>
+
+    <div class="ide-wrap">
+      <div class="ide-header">
+        <div class="ide-tab">main.py</div>
+        <button class="btn-launch" id="launchBtn" type="button">LANCER ▶</button>
+      </div>
+      <div class="ide-body">
+        <div class="code-pane" id="codePane"></div>
+        <div class="console-pane">
+          <div class="console-title">Résultat :</div>
+          <div id="consoleOut">Cliquez sur le bouton 'LANCER' pour voir le résultat</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="answer-band" id="answerBand"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+
+    <div class="pix-footer">
+      <button class="btn-skip" id="skipBtn" type="button">Je passe</button>
+      <button class="btn-validate" id="validateBtn" type="button">Je valide →</button>
+        <button class="btn-validate" id="nextBtn" type="button" style="display:none;">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // PALIER 1 : Variables, calculs, types (1-10)
+  {
+    id: 1, palier: "Palier 1 • Variables & Calculs", type: "TEXTE",
+    title: "1. Priorité des opérations",
+    prompt: "Quelle valeur s'affiche dans la console après l'exécution de ce programme ?",
+    code: "x = 5\ny = 3\nprint(x + y * 2)",
+    out: "11", hideOutBeforeRun: true,
+    ans: ["11"], exp: "La multiplication est prioritaire : 3 * 2 = 6, puis 5 + 6 = 11."
+  },
+  {
+    id: 2, palier: "Palier 1 • Variables & Calculs", type: "TEXTE",
+    title: "2. Évolution d'une variable",
+    prompt: "Quelle est la valeur finale affichée pour la variable <code>v</code> ?",
+    code: "v = 10\nv = v + 4\nv = v - 2\nprint(v)",
+    out: "12", hideOutBeforeRun: true,
+    ans: ["12"], exp: "10 + 4 = 14, puis 14 - 2 = 12."
+  },
+  {
+    id: 3, palier: "Palier 1 • Variables & Calculs", type: "QCU",
+    title: "3. Chaînes de caractères",
+    prompt: "Que va afficher ce programme ?",
+    code: 'a = "12"\nb = "3"\nprint(a + b)',
+    out: "123", hideOutBeforeRun: true,
+    opts: ["15", "123", "12 + 3", "Une erreur"],
+    ans: [1], exp: "Entre guillemets, \"12\" et \"3\" sont des textes (str) : l'opérateur + les colle bout à bout (\"123\")."
+  },
+  {
+    id: 4, palier: "Palier 1 • Variables & Calculs", type: "QCU",
+    title: "4. Type d'une mesure de capteur",
+    prompt: "Quel est le type de la variable <code>temp</code> ?",
+    code: "temp = 18.5\nprint(type(temp))",
+    out: "<class 'float'>", hideOutBeforeRun: true,
+    opts: ["int (entier)", "float (nombre décimal)", "str (texte)", "bool (booléen)"],
+    ans: [1], exp: "Un nombre à virgule (avec un point en Python) est de type float."
+  },
+  {
+    id: 5, palier: "Palier 1 • Variables & Calculs", type: "TEXTE",
+    title: "5. Division entière (//)",
+    prompt: "Quelle valeur s'affiche ?",
+    code: "pieces = 17\nboites = pieces // 5\nprint(boites)",
+    out: "3", hideOutBeforeRun: true,
+    ans: ["3"], exp: "L'opérateur // donne le quotient entier : dans 17, il y a 3 fois 5."
+  },
+  {
+    id: 6, palier: "Palier 1 • Variables & Calculs", type: "TEXTE",
+    title: "6. Reste de division (%)",
+    prompt: "Quelle valeur s'affiche ?",
+    code: "pieces = 17\nreste = pieces % 5\nprint(reste)",
+    out: "2", hideOutBeforeRun: true,
+    ans: ["2"], exp: "17 = 3 × 5 + 2. L'opérateur modulo (%) donne le reste : 2."
+  },
+  {
+    id: 7, palier: "Palier 1 • Variables & Calculs", type: "QCU",
+    title: "7. Affichage mixte",
+    prompt: "Que produit l'instruction <code>print</code> ci-dessous ?",
+    code: 'nom = "Drone"\nprint("Robot :", nom)',
+    out: "Robot : Drone", hideOutBeforeRun: true,
+    opts: ["Robot : nom", "Robot : Drone", "Robot :Drone", "Une erreur"],
+    ans: [1], exp: "La virgule dans print() ajoute automatiquement un espace entre les éléments."
+  },
+  {
+    id: 8, palier: "Palier 1 • Variables & Calculs", type: "TEXTE",
+    title: "8. Copie de variable",
+    prompt: "Quelle valeur s'affiche à la fin ?",
+    code: "a = 4\nb = a\na = 10\nprint(b)",
+    out: "4", hideOutBeforeRun: true,
+    ans: ["4"], exp: "b reçoit la valeur 4 au moment de b = a. Changer a ensuite ne modifie pas b."
+  },
+  {
+    id: 9, palier: "Palier 1 • Variables & Calculs", type: "QCM",
+    title: "9. Sensibilité à la casse (Débogage)",
+    prompt: "Ce programme plante au lancement. Cochez les <strong>2 affirmations vraies</strong>.",
+    code: "prix = 20\nremise = 5\nprint(Prix - remise)",
+    out: "Traceback:\nNameError: name 'Prix' is not defined", isErr: true,
+    opts: [
+      "Python distingue les majuscules et les minuscules.",
+      "Il manque des guillemets autour de Prix.",
+      "L'exception NameError est levée.",
+      "On ne peut pas soustraire deux variables."
+    ],
+    ans: [0, 2], exp: "prix (minuscule) et Prix (majuscule) sont deux noms différents pour Python, d'où NameError."
+  },
+  {
+    id: 10, palier: "Palier 1 • Variables & Calculs", type: "QCU",
+    title: "10. Saisie utilisateur (input)",
+    prompt: "Si l'utilisateur tape <code>15</code>, quel est le type de la variable <code>age</code> ?",
+    code: 'age = input("Quel âge as-tu ? ")',
+    out: "<class 'str'>", hideOutBeforeRun: true,
+    opts: ["int", "float", "str (chaîne de caractères)", "bool"],
+    ans: [2], exp: "En Python, input() renvoie toujours une chaîne de caractères (str), même si on tape des chiffres."
+  },
+
+  // PALIER 2 : Conditions & Logique (11-20)
+  {
+    id: 11, palier: "Palier 2 • Conditions & Capteurs", type: "QCU",
+    title: "11. Ventilation automatique",
+    prompt: "Que va afficher ce programme de serre connectée ?",
+    code: 'temp = 28\nif temp > 25:\n    print("Ventilateur ON")\nelse:\n    print("Ventilateur OFF")',
+    out: "Ventilateur ON", hideOutBeforeRun: true,
+    opts: ["Ventilateur ON", "Ventilateur OFF", "28", "Rien ne s'affiche"],
+    ans: [0], exp: "28 > 25 est vrai, donc Python exécute le bloc if."
+  },
+  {
+    id: 12, palier: "Palier 2 • Conditions & Capteurs", type: "QCU",
+    title: "12. Seuil strict (<)",
+    prompt: "Que va afficher ce programme si la batterie est à 20 % ?",
+    code: 'batterie = 20\nif batterie < 20:\n    print("Recharger")',
+    out: "(aucune sortie)", hideOutBeforeRun: true,
+    opts: ["Recharger", "20", "Rien ne s'affiche", "Une erreur"],
+    ans: [2], exp: "20 < 20 est faux (strictement inférieur). Comme il n'y a pas de else, rien ne s'affiche."
+  },
+  {
+    id: 13, palier: "Palier 2 • Conditions & Capteurs", type: "TEXTE",
+    title: "13. Éclairage public",
+    prompt: "Quelle valeur contient la variable <code>led</code> à la fin ? (écrivez le mot exact sans guillemets)",
+    code: 'luminosite = 200\nif luminosite < 300:\n    led = "ALLUMEE"\nelse:\n    led = "ETEINTE"\nprint(led)',
+    out: "ALLUMEE", hideOutBeforeRun: true,
+    ans: ["ALLUMEE"], exp: "200 < 300 est vrai, donc led prend la valeur ALLUMEE."
+  },
+  {
+    id: 14, palier: "Palier 2 • Conditions & Capteurs", type: "QCU",
+    title: "14. Portail automatique (ET logique)",
+    prompt: "Que va afficher ce programme ?",
+    code: 'badge = True\nobstacle = False\nif badge and not obstacle:\n    print("Ouvrir")\nelse:\n    print("Bloquer")',
+    out: "Ouvrir", hideOutBeforeRun: true,
+    opts: ["Ouvrir", "Bloquer", "True", "Une erreur"],
+    ans: [0], exp: "badge est True et not obstacle est True, donc la condition complète est vraie : Ouvrir."
+  },
+  {
+    id: 15, palier: "Palier 2 • Conditions & Capteurs", type: "QCU",
+    title: "15. Contrôle qualité (OU logique)",
+    prompt: "Que va décider le bras robotisé pour cette pièce ?",
+    code: 'fissure = False\npoids = 8\nif fissure or poids < 10:\n    print("Rejet")\nelse:\n    print("OK")',
+    out: "Rejet", hideOutBeforeRun: true,
+    opts: ["Rejet", "OK", "False", "Une erreur"],
+    ans: [0], exp: "Avec or, il suffit qu'une des deux conditions soit vraie. poids < 10 (8 < 10) est vrai → Rejet."
+  },
+  {
+    id: 16, palier: "Palier 2 • Conditions & Capteurs", type: "QCU",
+    title: "16. Chaîne de conditions (elif)",
+    prompt: "Quel message s'affiche pour une note de 14 ?",
+    code: 'note = 14\nif note >= 16:\n    print("Très bien")\nelif note >= 12:\n    print("Bien")\nelif note >= 10:\n    print("Passable")',
+    out: "Bien", hideOutBeforeRun: true,
+    opts: ["Très bien", "Bien", "Passable", "Bien et Passable"],
+    ans: [1], exp: "Python s'arrête au premier elif vrai (14 >= 12) et n'exécute pas les suivants."
+  },
+  {
+    id: 17, palier: "Palier 2 • Conditions & Capteurs", type: "QCM",
+    title: "17. Erreur d'indentation",
+    prompt: "Le programme ne démarre pas. Cochez les <strong>2 affirmations vraies</strong>.",
+    code: 'x = 5\nif x > 0:\nprint("Positif")',
+    out: "IndentationError: expected an indented block", isErr: true,
+    opts: [
+      "Il manque des espaces (une indentation) devant print.",
+      "Il faut remplacer > par >=.",
+      "L'erreur signalée est IndentationError.",
+      "La variable x doit être entre guillemets."
+    ],
+    ans: [0, 2], exp: "Après un ':' (if, for, while, def), les instructions du bloc doivent être décalées vers la droite."
+  },
+  {
+    id: 18, palier: "Palier 2 • Conditions & Capteurs", type: "QCU",
+    title: "18. Erreur = au lieu de ==",
+    prompt: "Pourquoi ce programme déclenche-t-il une <code>SyntaxError</code> ?",
+    code: 'capteur = 1\nif capteur = 1:\n    print("Actif")',
+    out: "SyntaxError: invalid syntax (ligne 2)", isErr: true,
+    opts: [
+      "Il faut écrire == pour comparer deux valeurs.",
+      "Il manque un point-virgule à la fin de la ligne 1.",
+      "Le mot if doit être en majuscules.",
+      "capteur ne peut pas valoir 1."
+    ],
+    ans: [0], exp: "= sert à affecter une valeur ; == sert à tester une égalité dans une condition."
+  },
+  {
+    id: 19, palier: "Palier 2 • Conditions & Capteurs", type: "QCU",
+    title: "19. Jauge de batterie",
+    prompt: "Qu'affiche ce code pour <code>niveau = 50</code> ?",
+    code: 'niveau = 50\nif niveau > 80:\n    print("Plein")\nelif niveau > 40:\n    print("Moyen")\nelse:\n    print("Faible")',
+    out: "Moyen", hideOutBeforeRun: true,
+    opts: ["Plein", "Moyen", "Faible", "Moyen et Faible"],
+    ans: [1], exp: "50 > 80 est faux ; 50 > 40 est vrai → Moyen."
+  },
+  {
+    id: 20, palier: "Palier 2 • Conditions & Capteurs", type: "QCU",
+    title: "20. Détecteur d'incendie",
+    prompt: "Que vaut la variable booléenne <code>alerte</code> ?",
+    code: 'temp = 45\nfumee = False\nalerte = (temp > 40) and (fumee == True)\nprint(alerte)',
+    out: "False", hideOutBeforeRun: true,
+    opts: ["True", "False", "45", "Une erreur"],
+    ans: [1], exp: "True and False donne False : avec and, les deux conditions doivent être vraies."
+  },
+
+  // PALIER 3 : Boucles & Listes (21-30)
+  {
+    id: 21, palier: "Palier 3 • Boucles & Listes", type: "QCU",
+    title: "21. Boucle for et range(4)",
+    prompt: "Quelles valeurs sont affichées par <code>range(4)</code> ?",
+    code: "for i in range(4):\n    print(i)",
+    out: "0\n1\n2\n3", hideOutBeforeRun: true,
+    opts: ["1, 2, 3, 4", "0, 1, 2, 3", "0, 1, 2, 3, 4", "4"],
+    ans: [1], exp: "range(4) commence toujours à 0 et s'arrête avant 4 : donc 0, 1, 2, 3."
+  },
+  {
+    id: 22, palier: "Palier 3 • Boucles & Listes", type: "TEXTE",
+    title: "22. Somme avec range(1, 5)",
+    prompt: "Quelle valeur finale s'affiche ?",
+    code: "total = 0\nfor i in range(1, 5):\n    total = total + i\nprint(total)",
+    out: "10", hideOutBeforeRun: true,
+    ans: ["10"], exp: "range(1, 5) vaut 1, 2, 3, 4. Donc 1 + 2 + 3 + 4 = 10."
+  },
+  {
+    id: 23, palier: "Palier 3 • Boucles & Listes", type: "TEXTE",
+    title: "23. Compteur de pièces",
+    prompt: "Quelle valeur s'affiche à la fin ?",
+    code: "compteur = 0\nfor k in range(3):\n    compteur += 5\nprint(compteur)",
+    out: "15", hideOutBeforeRun: true,
+    ans: ["15"], exp: "La boucle tourne 3 fois et ajoute 5 à chaque tour : 3 × 5 = 15."
+  },
+  {
+    id: 24, palier: "Palier 3 • Boucles & Listes", type: "TEXTE",
+    title: "24. Boucle while (décompte)",
+    prompt: "Quelle valeur s'affiche après la boucle ?",
+    code: "x = 10\nwhile x > 4:\n    x = x - 3\nprint(x)",
+    out: "4", hideOutBeforeRun: true,
+    ans: ["4"], exp: "x passe de 10 à 7 (> 4), puis de 7 à 4 (4 > 4 est faux → arrêt). x vaut 4."
+  },
+  {
+    id: 25, palier: "Palier 3 • Boucles & Listes", type: "QCU",
+    title: "25. Boucle infinie",
+    prompt: "Quel problème pose ce programme d'alarme ?",
+    code: 'while True:\n    print("Bip")',
+    out: "Bip\nBip\nBip\n... (ne s'arrête jamais)", isErr: true,
+    opts: [
+      "Il crée une boucle infinie sans condition d'arrêt.",
+      "True doit s'écrire en minuscules.",
+      "Il n'affiche rien du tout.",
+      "print ne peut pas être utilisé dans un while."
+    ],
+    ans: [0], exp: "La condition True est toujours vraie : sans break, le programme tourne indéfiniment."
+  },
+  {
+    id: 26, palier: "Palier 3 • Boucles & Listes", type: "TEXTE",
+    title: "26. Accès à une liste (indice)",
+    prompt: "Quelle valeur s'affiche ?",
+    code: "mesures = [19, 21, 23, 20]\nprint(mesures[1])",
+    out: "21", hideOutBeforeRun: true,
+    ans: ["21"], exp: "En Python, les indices commencent à 0 : mesures[0] = 19, mesures[1] = 21."
+  },
+  {
+    id: 27, palier: "Palier 3 • Boucles & Listes", type: "TEXTE",
+    title: "27. Longueur d'une liste (len)",
+    prompt: "Que renvoie <code>len(mesures)</code> ?",
+    code: "mesures = [19, 21, 23, 20]\nprint(len(mesures))",
+    out: "4", hideOutBeforeRun: true,
+    ans: ["4"], exp: "La fonction len() compte le nombre d'éléments dans la liste : il y en a 4."
+  },
+  {
+    id: 28, palier: "Palier 3 • Boucles & Listes", type: "TEXTE",
+    title: "28. Parcourir une liste",
+    prompt: "Combien de lignes s'affichent au total ?",
+    code: 'capteurs = ["IR", "Ultrason", "Temp"]\nfor c in capteurs:\n    print(c)',
+    out: "IR\nUltrason\nTemp", hideOutBeforeRun: true,
+    ans: ["3"], exp: "La liste contient 3 éléments, donc la boucle affiche 3 lignes."
+  },
+  {
+    id: 29, palier: "Palier 3 • Boucles & Listes", type: "TEXTE",
+    title: "29. Filtrage dans une boucle",
+    prompt: "Quelle valeur s'affiche pour <code>s</code> ?",
+    code: "s = 0\nfor n in [2, 4, 6]:\n    if n > 2:\n        s += n\nprint(s)",
+    out: "10", hideOutBeforeRun: true,
+    ans: ["10"], exp: "Seuls 4 et 6 sont > 2 : 4 + 6 = 10."
+  },
+  {
+    id: 30, palier: "Palier 3 • Boucles & Listes", type: "TEXTE",
+    title: "30. Doublement dans un while",
+    prompt: "Quelle valeur finale s'affiche ?",
+    code: "n = 1\nwhile n < 8:\n    n = n * 2\nprint(n)",
+    out: "8", hideOutBeforeRun: true,
+    ans: ["8"], exp: "1 → 2 → 4 → 8. Comme 8 < 8 est faux, la boucle s'arrête et affiche 8."
+  },
+
+  // PALIER 4 : Fonctions, Débogage & DNB (31-40)
+  {
+    id: 31, palier: "Palier 4 • Fonctions & DNB", type: "TEXTE",
+    title: "31. Fonction simple (return)",
+    prompt: "Quelle valeur s'affiche ?",
+    code: "def double(x):\n    return x * 2\n\nprint(double(7))",
+    out: "14", hideOutBeforeRun: true,
+    ans: ["14"], exp: "La fonction double(7) renvoie 7 * 2 = 14."
+  },
+  {
+    id: 32, palier: "Palier 4 • Fonctions & DNB", type: "QCM",
+    title: "32. Débogage try / except (Classique Pix)",
+    prompt: "Claire a écrit ce programme Python qui ne fonctionne pas. Parmi les affirmations suivantes, lesquelles sont vraies ?",
+    code: 'def division(a, b):\n    try:\n        result = a / b\n    except ZeroDivisionError:\n        print("Division par zéro détectée")\n    return result\n\nprint(division(10, 0))',
+    out: "Division par zéro détectée\nUnboundLocalError: local variable 'result' referenced before assignment", isErr: true,
+    opts: [
+      "Il manque un import de bibliothèque.",
+      "La syntaxe try except est correctement utilisée.",
+      "Les variables a et b n'ont pas le bon type.",
+      "L'exception ZeroDivisionError est levée.",
+      "Initialiser result = None avant le try permettrait d'éviter le crash."
+    ],
+    ans: [1, 3, 4], exp: "10/0 lève bien ZeroDivisionError (donc try/except fonctionne), mais comme result n'a pas été créé, return result plante."
+  },
+  {
+    id: 33, palier: "Palier 4 • Fonctions & DNB", type: "QCU",
+    title: "33. Oubli du mot-clé return",
+    prompt: "Que va afficher <code>print(carre(5))</code> ?",
+    code: "def carre(x):\n    y = x * x\n\nprint(carre(5))",
+    out: "None", hideOutBeforeRun: true,
+    opts: ["25", "5", "None", "Une erreur"],
+    ans: [2], exp: "Sans return, une fonction Python renvoie toujours None."
+  },
+  {
+    id: 34, palier: "Palier 4 • Fonctions & DNB", type: "TEXTE",
+    title: "34. Calcul d'aire (2 paramètres)",
+    prompt: "Quelle valeur s'affiche ?",
+    code: "def aire(L, l):\n    return L * l\n\nprint(aire(6, 4))",
+    out: "24", hideOutBeforeRun: true,
+    ans: ["24"], exp: "aire(6, 4) calcule 6 * 4 = 24."
+  },
+  {
+    id: 35, palier: "Palier 4 • Fonctions & DNB", type: "QCU",
+    title: "35. Seuil d'alerte (>=)",
+    prompt: "Que renvoie <code>alarme(30)</code> ?",
+    code: 'def alarme(t):\n    if t >= 30:\n        return "ALERTE"\n    else:\n        return "OK"\n\nprint(alarme(30))',
+    out: "ALERTE", hideOutBeforeRun: true,
+    opts: ["ALERTE", "OK", "30", "None"],
+    ans: [0], exp: "30 >= 30 est vrai (supérieur ou égal), donc la fonction renvoie ALERTE."
+  },
+  {
+    id: 36, palier: "Palier 4 • Fonctions & DNB", type: "QCM",
+    title: "36. Erreur de type (TypeError)",
+    prompt: "Pourquoi ce code plante-t-il ? Cochez les <strong>2 affirmations vraies</strong>.",
+    code: 'age = "15"\nprint(age + 1)',
+    out: "TypeError: can only concatenate str (not 'int') to str", isErr: true,
+    opts: [
+      "age est une chaîne de caractères (str) et 1 est un entier (int).",
+      "On peut corriger en écrivant int(age) + 1.",
+      "Il faut écrire age == 15.",
+      "Python ne sait pas faire d'additions."
+    ],
+    ans: [0, 1], exp: "Impossible d'additionner directement str et int ; il faut convertir avec int(age)."
+  },
+  {
+    id: 37, palier: "Palier 4 • Fonctions & DNB", type: "TEXTE",
+    title: "37. Distance d'un robot (d = v × t)",
+    prompt: "Un robot roule à 5 cm/s pendant 12 s. Quelle distance renvoie la fonction ?",
+    code: "def distance(v, t):\n    return v * t\n\nprint(distance(5, 12))",
+    out: "60", hideOutBeforeRun: true,
+    ans: ["60"], exp: "5 × 12 = 60."
+  },
+  {
+    id: 38, palier: "Palier 4 • Fonctions & DNB", type: "QCU",
+    title: "38. Dépassement d'indice (IndexError)",
+    prompt: "Quelle erreur déclenche ce programme ?",
+    code: "liste = [10, 20, 30]\nprint(liste[3])",
+    out: "IndexError: list index out of range", isErr: true,
+    opts: [
+      "IndexError : les indices vont de 0 à 2, l'indice 3 n'existe pas.",
+      "SyntaxError : il manque des guillemets autour des nombres.",
+      "ZeroDivisionError : une liste ne peut pas contenir zéro.",
+      "Aucune erreur : le programme affiche simplement 30."
+    ],
+    ans: [0], exp: "Une liste de 3 éléments a les indices 0, 1 et 2. Demander l'indice 3 provoque IndexError."
+  },
+  {
+    id: 39, palier: "Palier 4 • Fonctions & DNB", type: "TEXTE",
+    title: "39. Moyenne de deux capteurs",
+    prompt: "Quelle valeur s'affiche ?",
+    code: "def moyenne(a, b):\n    return (a + b) / 2\n\nprint(moyenne(12, 16))",
+    out: "14.0", hideOutBeforeRun: true,
+    ans: ["14.0", "14"], exp: "(12 + 16) / 2 = 14.0 (en Python, / renvoie toujours un float)."
+  },
+  {
+    id: 40, palier: "Palier 4 • Fonctions & DNB", type: "QCU",
+    title: "40. Mission DNB : Serre connectée",
+    prompt: "Que renvoie la fonction pour une température de 22 °C et une humidité de 35 % ?",
+    code: 'def etat_serre(t, hum):\n    if t < 15 or hum < 40:\n        return "ARROSER"\n    else:\n        return "RAS"\n\nprint(etat_serre(22, 35))',
+    out: "ARROSER", hideOutBeforeRun: true,
+    opts: ["ARROSER", "RAS", "True", "None"],
+    ans: [0], exp: "hum < 40 (35 < 40) est vrai : avec or, la condition est vraie → ARROSER."
+  }
+];
+
+function seededRand(seed) {
+  let t = seed + 0x6D2B79F5;
+  return function() {
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffleOptions() {
+  QUESTIONS.forEach(q => {
+    const rng = seededRand(q.id * 7919 + 67);
+    if (q.opts && Array.isArray(q.ans)) {
+      const paired = q.opts.map((txt, idx) => ({ txt, ok: q.ans.includes(idx) }));
+      for (let i = paired.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [paired[i], paired[j]] = [paired[j], paired[i]];
+      }
+      q.opts = paired.map(p => p.txt);
+      q.ans = paired.map((p, idx) => p.ok ? idx : -1).filter(idx => idx !== -1);
+    }
+  });
+}
+shuffleOptions();
+
+let currentIdx = 0;
+let solvedSet = new Set();
+const $ = (id) => document.getElementById(id);
+
+function highlightPy(line) {
+  let s = line.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  s = s.replace(/(["'].*?["'])/g, '<span class="str">$1</span>');
+  s = s.replace(/\b(def|if|elif|else|for|in|while|return|try|except|and|or|not|True|False|None)\b/g, '<span class="kw">$1</span>');
+  s = s.replace(/\b(print|range|len|type|input|int)\b/g, '<span class="fn">$1</span>');
+  return s;
+}
+
+function initSelect() {
+  const sel = $("qSelect");
+  sel.innerHTML = "";
+  QUESTIONS.forEach((q, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = (solvedSet.has(q.id) ? "✅ " : "") + q.title;
+    sel.appendChild(opt);
+  });
+  sel.value = currentIdx;
+}
+
+function loadQuestion(idx) {
+  if ($("validateBtn")) $("validateBtn").style.display = "inline-block";
+  if ($("nextBtn")) $("nextBtn").style.display = "none";
+  currentIdx = idx;
+  const q = QUESTIONS[idx];
+  $("palierPill").textContent = q.palier;
+  $("typePill").textContent = q.type;
+  $("questionText").innerHTML = q.prompt;
+
+  // Code avec numéros de ligne
+  const lines = q.code.split("\n");
+  $("codePane").innerHTML = lines.map((ln, i) =>
+    `<div class="code-line"><span class="ln">${i+1}</span><span class="lc">${highlightPy(ln)}</span></div>`
+  ).join("");
+
+  $("consoleOut").textContent = "Cliquez sur le bouton 'LANCER' pour voir le résultat";
+  $("consoleOut").className = "";
+
+  // Zone de réponse
+  const band = $("answerBand");
+  band.innerHTML = "";
+  if (q.type === "TEXTE") {
+    band.innerHTML = `
+      <div class="text-ans-row">
+        <label for="txtAns"><strong>Votre réponse :</strong></label>
+        <input id="txtAns" class="text-ans-input" type="text" placeholder="Tapez ici..." autocomplete="off">
+      </div>`;
+    $("txtAns").addEventListener("keydown", (e) => { if (e.key === "Enter") validate(); });
+  } else {
+    const isMulti = q.type === "QCM";
+    band.innerHTML = `<p class="ans-hint">${isMulti ? "Sélectionnez plusieurs réponses." : "Sélectionnez une seule réponse."}</p><div class="opt-list" id="optList"></div>`;
+    const list = $("optList");
+    q.opts.forEach((opt, i) => {
+      const lbl = document.createElement("label");
+      lbl.className = "opt-item";
+      lbl.innerHTML = `<input type="${isMulti ? 'checkbox' : 'radio'}" name="pixOpt" value="${i}"> <span>${opt}</span>`;
+      list.appendChild(lbl);
+    });
+  }
+
+  $("feedbackBox").className = "feedback-box";
+  $("feedbackBox").innerHTML = "";
+  initSelect();
+}
+
+$("launchBtn").onclick = () => {
+  const q = QUESTIONS[currentIdx];
+  const out = $("consoleOut");
+  if (q.hideOutBeforeRun && !solvedSet.has(q.id)) {
+    out.textContent = "💡 Astuce Tek : essayez d'abord de prédire le résultat de tête, puis validez !";
+    out.className = "";
+  } else {
+    out.textContent = q.out;
+    out.className = q.isErr ? "console-err" : "";
+  }
+};
+
+function validate() {
+  const q = QUESTIONS[currentIdx];
+  const fb = $("feedbackBox");
+  let isOk = false;
+
+  if (q.type === "TEXTE") {
+    const val = ($("txtAns")?.value || "").trim();
+    if (!val) {
+      fb.className = "feedback-box ko"; fb.textContent = "Saisissez une réponse avant de valider."; return;
+    }
+    isOk = q.ans.some(a => a.toLowerCase() === val.toLowerCase());
+  } else {
+    const checked = Array.from(document.querySelectorAll('input[name="pixOpt"]:checked')).map(el => parseInt(el.value, 10));
+    if (checked.length === 0) {
+      fb.className = "feedback-box ko"; fb.textContent = "Sélectionnez au moins une réponse."; return;
+    }
+    isOk = checked.length === q.ans.length && checked.every((v, i) => v === q.ans[i]);
+  }
+
+  // Révéler la console après validation
+  $("consoleOut").textContent = q.out;
+  $("consoleOut").className = q.isErr ? "console-err" : "";
+
+  if (isOk) {
+    if (window.__tekFocusLost) {
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bonne réponse</strong>, mais <strong>0 TEK accordé</strong> (sortie de fenêtre détectée). ${q.exp} <em>(Question suivante...)</em>`;
+    } else {
+      solvedSet.add(q.id);
+      if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'TEK_POINT' }, '*');
+      $("scoreBadge").textContent = `Réussis : ${solvedSet.size} / ${QUESTIONS.length}`;
+      initSelect();
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bravo ! (+1 TEK)</strong> ${q.exp} <em>(Question suivante...)</em>`;
+    }
+    setTimeout(() => loadQuestion((currentIdx + 1) % QUESTIONS.length), 1250);
+  } else {
+    fb.className = "feedback-box ko";
+    fb.innerHTML = `❌ <strong>Mauvaise réponse (0 TEK).</strong> ${q.exp}`;
+    $("validateBtn").style.display = "none";
+    $("nextBtn").style.display = "inline-block";
+    $("nextBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+  }
+}
+
+$("validateBtn").onclick = validate;
+$("skipBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+$("qSelect").onchange = (e) => loadQuestion(parseInt(e.target.value, 10));
+
+loadQuestion(0);
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>

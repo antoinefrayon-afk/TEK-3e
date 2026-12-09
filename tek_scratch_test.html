@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tek — Spécial Scratch (40 questions • 3ème / DNB)</title>
+<style>
+  :root {
+    --pix-purple: #6c4ce4;
+    --pix-purple-dark: #5535cc;
+    --pix-lavender: #f3f1fc;
+    --pix-border: #e0dcf4;
+    --pix-yellow-bg: #fff9db;
+    --pix-text: #1e293b;
+    --pix-muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f6f7fb;
+    color: var(--pix-text);
+    padding: 16px;
+  }
+  .tek-shell { max-width: 1060px; margin: 0 auto; }
+
+  .tek-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; background: #fff; padding: 10px 16px;
+    border-radius: 12px; border: 1px solid var(--pix-border);
+    box-shadow: 0 2px 6px rgba(30,41,59,0.04);
+  }
+  .tek-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--pix-purple); }
+  .tek-brand span.badge {
+    background: var(--pix-lavender); color: var(--pix-purple); font-size: 0.75rem;
+    padding: 3px 8px; border-radius: 999px; font-weight: 700;
+  }
+  .tek-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tek-select {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+    font-size: 0.9rem; background: #fff; color: var(--pix-text); max-width: 360px;
+  }
+  .tek-score {
+    font-weight: 700; font-size: 0.9rem; background: var(--pix-lavender);
+    color: var(--pix-purple); padding: 6px 12px; border-radius: 8px;
+  }
+
+  .focus-banner {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--pix-yellow-bg);
+    border: 1px solid #f5d061; border-radius: 8px 8px 0 0; padding: 6px 14px;
+    font-size: 0.85rem; font-weight: 600; color: #5c4300; margin-left: 12px;
+  }
+  .focus-icon {
+    background: #f5b700; color: #fff; width: 22px; height: 22px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+  }
+
+  .pix-card {
+    background: #fff; border-radius: 14px; border: 1px solid var(--pix-border);
+    box-shadow: 0 6px 24px rgba(108, 76, 228, 0.08); padding: 22px 26px;
+  }
+  .meta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
+  .pill.palier { background: #fef3c7; color: #92400e; }
+  .pill.type { background: #f3e8ff; color: #6b21a8; }
+  .question-text { font-size: 1.04rem; line-height: 1.55; margin: 0 0 16px 0; }
+
+  /* Blocs visuels Scratch 3.0 */
+  .scratch-stage {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .sb {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 700;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.22);
+    white-space: nowrap;
+    margin-bottom: 3px;
+  }
+  .sb:not(.hat)::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 14px;
+    width: 18px;
+    height: 5px;
+    background: #f8fafc;
+    border-radius: 0 0 4px 4px;
+  }
+  .sb::after {
+    content: "";
+    position: absolute;
+    bottom: -4px;
+    left: 14px;
+    width: 18px;
+    height: 4px;
+    background: inherit;
+    border-radius: 0 0 4px 4px;
+    z-index: 2;
+  }
+  .sb.hat { border-radius: 20px 20px 6px 6px; padding-top: 10px; }
+  .sb.ev { background: #ffbf00; color: #3d2c00; text-shadow: none; }
+  .sb.mo { background: #4c97ff; }
+  .sb.lo { background: #9966ff; }
+  .sb.co { background: #ffab19; }
+  .sb.se { background: #5cb1d6; }
+  .sb.va { background: #ff8c1a; }
+  .sb.my { background: #ff6680; }
+  .sb.pe { background: #0fbd8c; }
+  .sb-val {
+    background: #fff;
+    color: #1e293b;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.82rem;
+  }
+  .sb-cond {
+    background: #59c059;
+    color: #fff;
+    padding: 2px 9px;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    border: 1px solid rgba(0,0,0,0.15);
+  }
+  .sb-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    border-left: 10px solid #ffab19;
+    padding-left: 8px;
+    margin: 2px 0 2px 4px;
+    border-radius: 4px;
+  }
+  .sb-wrap.mywrap { border-left-color: #ff6680; }
+
+  .answer-band { background: var(--pix-lavender); border-radius: 10px; padding: 16px 20px; }
+  .ans-hint { font-size: 0.88rem; color: #475569; margin: 0 0 10px 0; font-weight: 600; }
+  .opt-list { display: flex; flex-direction: column; gap: 9px; }
+  .opt-item { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.96rem; padding: 4px 6px; border-radius: 6px; }
+  .opt-item:hover { background: rgba(108,76,228,0.06); }
+  .opt-item input { width: 17px; height: 17px; accent-color: var(--pix-purple); cursor: pointer; }
+  .text-ans-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .text-ans-input {
+    padding: 8px 12px; font-size: 1rem; font-weight: 700; border: 1.5px solid #94a3b8;
+    border-radius: 6px; background: #fff; min-width: 180px;
+  }
+  .text-ans-input:focus { outline: none; border-color: var(--pix-purple); box-shadow: 0 0 0 3px rgba(108,76,228,0.15); }
+
+  .pix-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  .btn-skip {
+    background: #fff; color: var(--pix-purple); border: 1.5px solid var(--pix-purple);
+    border-radius: 999px; padding: 9px 20px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+  }
+  .btn-skip:hover { background: var(--pix-lavender); }
+  .btn-validate {
+    background: var(--pix-purple); color: #fff; border: none; border-radius: 999px;
+    padding: 9px 24px; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(108, 76, 228, 0.25);
+  }
+  .btn-validate:hover { background: var(--pix-purple-dark); }
+
+  .feedback-box { margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 0.92rem; line-height: 1.45; display: none; }
+  .feedback-box.ok { display: block; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  .feedback-box.ko { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+
+  /* Mode Focus obligatoire & Glisser-déposer Scratch */
+  .focus-alert {
+    background: rgba(239,68,68,0.18); border: 1px solid #ef4444; color: #fecaca;
+    padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 0.88rem;
+    font-weight: 700; display: none;
+  }
+  .drag-builder {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start;
+  }
+  @media (max-width: 720px) { .drag-builder { grid-template-columns: 1fr; } }
+  .drag-col {
+    background: rgba(10, 17, 34, 0.45); border: 1.5px dashed #475569;
+    border-radius: 10px; padding: 12px; min-height: 180px;
+  }
+  .drag-col.over { border-color: #00f5d4; background: rgba(0, 245, 212, 0.08); }
+  .drag-col-title {
+    font-size: 0.78rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.04em; color: #94a3b8; margin-bottom: 10px;
+  }
+  .drag-pool, .drag-target { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 90px; }
+  .sb[draggable="true"] { cursor: grab; }
+  .sb[draggable="true"]:active { cursor: grabbing; opacity: 0.75; }
+  .snapped-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .snap-btn {
+    background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 4px;
+    font-size: 0.74rem; padding: 2px 6px; cursor: pointer; font-weight: 700;
+  }
+  .snap-btn:hover { border-color: #00f5d4; color: #00f5d4; }
+</style>
+<link rel="stylesheet" href="assets/tek_module_theme.css">
+</head>
+<body>
+<div class="tek-shell">
+  <div class="tek-topbar">
+    <div class="tek-brand">
+      ⚡ Tek <span class="badge">Spécial Scratch • 40 questions • 3ème / DNB</span>
+    </div>
+    <div class="tek-controls">
+      <select id="qSelect" class="tek-select" aria-label="Choisir une question"></select>
+      <div class="tek-score" id="scoreBadge">Réussis : 0 / 40</div>
+    </div>
+  </div>
+
+  <div class="focus-banner">
+    <span class="focus-icon">🔒</span>
+    <span>Mode Focus ACTIF (obligatoire) — Ne sortez pas le curseur ou l'onglet de la fenêtre.</span>
+  </div>
+  <div id="focusAlert" class="focus-alert"></div>
+
+  <div class="pix-card">
+    <div class="meta-row">
+      <span class="pill palier" id="palierPill">Palier 1</span>
+      <span class="pill type" id="typePill">QCU</span>
+    </div>
+    <p class="question-text" id="questionText"></p>
+
+    <div class="scratch-stage" id="scratchStage"></div>
+    <div class="answer-band" id="answerBand"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+
+    <div class="pix-footer">
+      <button class="btn-skip" id="skipBtn" type="button">Je passe</button>
+      <button class="btn-validate" id="validateBtn" type="button">Je valide →</button>
+        <button class="btn-validate" id="nextBtn" type="button" style="display:none;">Suivant →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const B = (cls, html) => `<div class="sb ${cls}">${html}</div>`;
+const V = (txt) => `<span class="sb-val">${txt}</span>`;
+const C = (txt) => `<span class="sb-cond">${txt}</span>`;
+const W = (inner, my=false) => `<div class="sb-wrap${my?' mywrap':''}">${inner}</div>`;
+const HAT = B("hat ev", "Quand ⚑ est cliqué");
+
+const QUESTIONS = [
+  // PALIER 1 : Mouvements, coordonnées & stylo (1-10)
+  {
+    id: 1, palier: "Palier 1 • Mouvements & Stylo", type: "TEXTE",
+    title: "1. Déplacement sur l'axe X",
+    prompt: "Quelle est l'abscisse <code>x</code> finale du lutin ?",
+    blocks: HAT + B("mo", `aller à x: ${V(0)} y: ${V(0)}`) + B("mo", `ajouter ${V(50)} à x`) + B("mo", `ajouter ${V(-20)} à y`),
+    ans: ["50"], exp: "x passe de 0 à 50. L'instruction « ajouter -20 à y » ne modifie que y."
+  },
+  {
+    id: 2, palier: "Palier 1 • Mouvements & Stylo", type: "QCU",
+    title: "2. Coordonnées finales (x ; y)",
+    prompt: "Quelles sont les coordonnées finales <code>(x ; y)</code> du lutin ?",
+    blocks: HAT + B("mo", `aller à x: ${V(10)} y: ${V(30)}`) + B("mo", `donner la valeur ${V(0)} à y`) + B("mo", `ajouter ${V(40)} à x`),
+    opts: ["(50 ; 30)", "(50 ; 0)", "(40 ; 0)", "(10 ; 40)"],
+    ans: [1], exp: "y est remis à 0, puis on ajoute 40 à x (10 + 40 = 50). Donc (50 ; 0)."
+  },
+  {
+    id: 3, palier: "Palier 1 • Mouvements & Stylo", type: "QCU",
+    title: "3. Orientation après rotation",
+    prompt: "Dans quelle direction regarde le lutin à la fin du script ?",
+    blocks: HAT + B("mo", `s'orienter à ${V("90 (droite)")}`) + B("mo", `avancer de ${V(100)}`) + B("mo", `tourner ↻ de ${V(90)} degrés`),
+    opts: ["Vers le haut (0°)", "Vers la droite (90°)", "Vers le bas (180°)", "Vers la gauche (-90°)"],
+    ans: [2], exp: "Depuis la droite (90°), tourner dans le sens horaire ↻ de 90° oriente vers le bas (180°)."
+  },
+  {
+    id: 4, palier: "Palier 1 • Mouvements & Stylo", type: "DRAG_SCRATCH",
+    title: "4. Construire un carré (Glisser-Ancrer)",
+    prompt: "Glissez et ancrez les blocs dans le bon ordre sous <code>Quand ⚑ est cliqué</code> pour <strong>tracer un carré de côté 60</strong>.",
+    blocks: "",
+    pool: [
+      { id:"b1", cls:"pe", txt:"stylo en position d'écriture" },
+      { id:"b2", cls:"co", txt:"répéter 4 fois :" },
+      { id:"b3", cls:"mo", txt:"avancer de 60 pas" },
+      { id:"b4", cls:"mo", txt:"tourner ↻ de 90 degrés" },
+      { id:"b5", cls:"pe", txt:"relever le stylo" }
+    ],
+    ans: ["b1", "b2", "b3", "b4"],
+    exp: "Il faut d'abord poser le stylo, puis répéter 4 fois : avancer de 60 et tourner de 90°."
+  },
+  {
+    id: 5, palier: "Palier 1 • Mouvements & Stylo", type: "TEXTE",
+    title: "5. Triangle équilatéral (Classique DNB)",
+    prompt: "On veut tracer un <strong>triangle équilatéral</strong>. Par quel angle (en degrés) faut-il remplacer le <code>?</code> ?",
+    blocks: HAT + B("pe", "stylo en position d'écriture") + B("co", `répéter ${V(3)} fois`) + W(B("mo", `avancer de ${V(80)}`) + B("mo", `tourner ↻ de ${V("?")} degrés`)),
+    ans: ["120"], exp: "Pour un polygone régulier à 3 côtés, l'angle de rotation extérieur est 360° / 3 = 120°."
+  },
+  {
+    id: 6, palier: "Palier 1 • Mouvements & Stylo", type: "QCU",
+    title: "6. Polygone à 6 côtés",
+    prompt: "Quelle figure est tracée par ce script ?",
+    blocks: HAT + B("pe", "stylo en position d'écriture") + B("co", `répéter ${V(6)} fois`) + W(B("mo", `avancer de ${V(40)}`) + B("mo", `tourner ↻ de ${V(60)} degrés`)),
+    opts: ["Un pentagone", "Un hexagone régulier", "Un octogone", "Un cercle complet"],
+    ans: [1], exp: "6 côtés égaux et 6 × 60° = 360° : c'est un hexagone régulier."
+  },
+  {
+    id: 7, palier: "Palier 1 • Mouvements & Stylo", type: "TEXTE",
+    title: "7. Périmètre tracé",
+    prompt: "Quelle est la <strong>longueur totale</strong> (en pas) du trait tracé par le stylo ?",
+    blocks: HAT + B("pe", "stylo en position d'écriture") + B("co", `répéter ${V(5)} fois`) + W(B("mo", `avancer de ${V(30)}`) + B("mo", `tourner ↻ de ${V(72)} degrés`)),
+    ans: ["150"], exp: "Le lutin avance 5 fois de 30 pas : 5 × 30 = 150 pas."
+  },
+  {
+    id: 8, palier: "Palier 1 • Mouvements & Stylo", type: "QCU",
+    title: "8. Stylo relevé",
+    prompt: "Que voit-on dessiné sur la scène après l'exécution ?",
+    blocks: HAT + B("pe", "effacer tout") + B("pe", "relever le stylo") + B("mo", `aller à x: ${V(0)} y: ${V(0)}`) + B("mo", `avancer de ${V(100)}`),
+    opts: ["Un trait de longueur 100", "Un point en (0 ; 0)", "Rien n'est tracé", "Un trait de longueur 50"],
+    ans: [2], exp: "Le stylo est relevé (non abaissé) : le lutin se déplace sans laisser de trace."
+  },
+  {
+    id: 9, palier: "Palier 1 • Mouvements & Stylo", type: "DRAG_SCRATCH",
+    title: "9. Construire un rectangle (Glisser-Ancrer)",
+    prompt: "Glissez et ancrez les blocs pour tracer un <strong>rectangle de 80 sur 40</strong>.",
+    blocks: "",
+    pool: [
+      { id:"b1", cls:"pe", txt:"stylo en position d'écriture" },
+      { id:"b2", cls:"co", txt:"répéter 2 fois :" },
+      { id:"b3", cls:"mo", txt:"avancer de 80 pas" },
+      { id:"b4", cls:"mo", txt:"tourner ↻ de 90 degrés" },
+      { id:"b5", cls:"mo", txt:"avancer de 40 pas" },
+      { id:"b6", cls:"mo", txt:"tourner ↻ de 90 degrés" }
+    ],
+    ans: ["b1", "b2", "b3", "b4", "b5", "b6"],
+    exp: "On pose le stylo, puis on répète 2 fois : avancer 80, tourner 90°, avancer 40, tourner 90°."
+  },
+  {
+    id: 10, palier: "Palier 1 • Mouvements & Stylo", type: "TEXTE",
+    title: "10. Boucle sur l'abscisse",
+    prompt: "Quelle est l'abscisse <code>x</code> finale ?",
+    blocks: HAT + B("mo", `aller à x: ${V(-40)} y: ${V(20)}`) + B("co", `répéter ${V(3)} fois`) + W(B("mo", `ajouter ${V(30)} à x`)),
+    ans: ["50"], exp: "-40 + 3 × 30 = -40 + 90 = 50."
+  },
+
+  // PALIER 2 : Variables, calculs & messages (11-20)
+  {
+    id: 11, palier: "Palier 2 • Variables & Messages", type: "TEXTE",
+    title: "11. Calcul de score",
+    prompt: "Quelle est la valeur finale de la variable <code>score</code> ?",
+    blocks: HAT + B("va", `mettre ${V("score")} à ${V(0)}`) + B("co", `répéter ${V(4)} fois`) + W(B("va", `ajouter ${V(10)} à ${V("score")}`)) + B("va", `ajouter ${V(-5)} à ${V("score")}`),
+    ans: ["35"], exp: "4 × 10 = 40, puis 40 - 5 = 35."
+  },
+  {
+    id: 12, palier: "Palier 2 • Variables & Messages", type: "TEXTE",
+    title: "12. Variable dépendante",
+    prompt: "Quelle est la valeur finale de <code>a</code> ?",
+    blocks: HAT + B("va", `mettre ${V("a")} à ${V(6)}`) + B("va", `mettre ${V("b")} à ${C("a * 2")}`) + B("va", `mettre ${V("a")} à ${C("b + 3")}`),
+    ans: ["15"], exp: "b vaut 6 × 2 = 12, puis a prend la valeur 12 + 3 = 15."
+  },
+  {
+    id: 13, palier: "Palier 2 • Variables & Messages", type: "TEXTE",
+    title: "13. Saisie utilisateur (réponse)",
+    prompt: "L'utilisateur saisit <code>12</code>. Quelle valeur prend la variable <code>d</code> ?",
+    blocks: HAT + B("se", `demander ${V("Vitesse ?")} et attendre`) + B("va", `mettre ${V("d")} à ${C("réponse * 5")}`),
+    ans: ["60"], exp: "réponse vaut 12, donc d = 12 × 5 = 60."
+  },
+  {
+    id: 14, palier: "Palier 2 • Variables & Messages", type: "DRAG_SCRATCH",
+    title: "14. Tester les vies (Glisser-Ancrer)",
+    prompt: "Glissez et ancrez les blocs pour afficher <code>Perdu</code> quand <code>vies = 0</code>.",
+    blocks: "",
+    pool: [
+      { id:"b1", cls:"va", txt:"mettre vies à 3" },
+      { id:"b2", cls:"co", txt:"si <vies = 0> alors :" },
+      { id:"b3", cls:"lo", txt:"dire « Perdu »" },
+      { id:"b4", cls:"lo", txt:"dire « Gagné »" }
+    ],
+    ans: ["b1", "b2", "b3"],
+    exp: "On initialise vies à 3, puis on teste si vies = 0 pour dire « Perdu »."
+  },
+  {
+    id: 15, palier: "Palier 2 • Variables & Messages", type: "QCU",
+    title: "15. Envoyer un message",
+    prompt: "À quoi sert le bloc <code>envoyer à tous [alarme]</code> ?",
+    blocks: HAT + B("ev", `envoyer à tous ${V("alarme")}`),
+    opts: [
+      "À supprimer automatiquement tous les lutins présents sur la scène",
+      "À déclencher des scripts sur d'autres lutins qui écoutent ce message",
+      "À envoyer une alerte sur la messagerie électronique de l'utilisateur",
+      "À arrêter immédiatement tous les scripts en cours d'exécution"
+    ],
+    ans: [1], exp: "Les messages permettent de synchroniser plusieurs lutins entre eux."
+  },
+  {
+    id: 16, palier: "Palier 2 • Variables & Messages", type: "TEXTE",
+    title: "16. Doublement en boucle",
+    prompt: "Quelle est la valeur finale de <code>compteur</code> ?",
+    blocks: HAT + B("va", `mettre ${V("compteur")} à ${V(1)}`) + B("co", `répéter ${V(3)} fois`) + W(B("va", `mettre ${V("compteur")} à ${C("compteur * 2")}`)),
+    ans: ["8"], exp: "1 → 2 → 4 → 8."
+  },
+  {
+    id: 17, palier: "Palier 2 • Variables & Messages", type: "QCU",
+    title: "17. Regrouper texte et valeur",
+    prompt: "Qu'affiche la bulle du lutin ?",
+    blocks: HAT + B("lo", `dire ${C('regrouper "Temp : " et (24)')}`),
+    opts: ["Temp : 24", "Temp : + 24", "24", "regrouper 24"],
+    ans: [0], exp: "Le bloc regrouper colle les deux morceaux bout à bout : Temp : 24."
+  },
+  {
+    id: 18, palier: "Palier 2 • Variables & Messages", type: "QCU",
+    title: "18. Piège de l'échange de variables",
+    prompt: "Que valent <code>x</code> et <code>y</code> à la fin ?",
+    blocks: HAT + B("va", `mettre ${V("x")} à ${V(10)}`) + B("va", `mettre ${V("y")} à ${V(20)}`) + B("va", `mettre ${V("x")} à ${V("y")}`) + B("va", `mettre ${V("y")} à ${V("x")}`),
+    opts: ["x = 20 et y = 10", "x = 10 et y = 20", "x = 20 et y = 20", "x = 10 et y = 10"],
+    ans: [2], exp: "x reçoit 20 (l'ancienne valeur 10 est écrasée), puis y reçoit x (20)."
+  },
+  {
+    id: 19, palier: "Palier 2 • Variables & Messages", type: "DRAG_SCRATCH",
+    title: "19. Remise conditionnelle (Glisser-Ancrer)",
+    prompt: "Glissez et ancrez les blocs pour appliquer une remise de <code>-10</code> si <code>prix > 30</code>.",
+    blocks: "",
+    pool: [
+      { id:"b1", cls:"va", txt:"mettre prix à 50" },
+      { id:"b2", cls:"co", txt:"si <prix > 30> alors :" },
+      { id:"b3", cls:"va", txt:"ajouter -10 à prix" },
+      { id:"b4", cls:"va", txt:"ajouter 10 à prix" }
+    ],
+    ans: ["b1", "b2", "b3"],
+    exp: "On fixe prix à 50, puis si prix > 30 on ajoute -10 à prix."
+  },
+  {
+    id: 20, palier: "Palier 2 • Variables & Messages", type: "QCU",
+    title: "20. Hasard",
+    prompt: "Que simule ce bloc opérateur ?",
+    blocks: HAT + B("lo", `dire ${C("nombre aléatoire entre 1 et 6")}`),
+    opts: ["Un tirage au sort entre 1 et 5", "Le lancer d'un dé à 6 faces", "Une boucle de 6 tours", "Un chronomètre"],
+    ans: [1], exp: "Il choisit un entier au hasard entre 1 et 6 inclus, comme un dé."
+  },
+
+  // PALIER 3 : Conditions, capteurs & répéter jusqu'à (21-30)
+  {
+    id: 21, palier: "Palier 3 • Capteurs & Boucles conditionnelles", type: "QCU",
+    title: "21. Contrôle au clavier",
+    prompt: "Pourquoi place-t-on le <code>si</code> dans un bloc <code>répéter indéfiniment</code> ?",
+    blocks: HAT + B("co", "répéter indéfiniment") + W(B("co", `si ${C("touche espace pressée ?")} alors`) + W(B("mo", `avancer de ${V(10)}`))),
+    opts: [
+      "Pour faire avancer le lutin tout seul sans toucher au clavier",
+      "Pour surveiller la touche espace en permanence pendant le jeu",
+      "Pour ralentir volontairement la vitesse d'exécution du script",
+      "Parce que c'est obligatoire avant chaque bloc de mouvement bleu"
+    ],
+    ans: [1], exp: "Sans boucle infinie, Scratch ne testerait la touche qu'une fraction de seconde au clic sur ⚑."
+  },
+  {
+    id: 22, palier: "Palier 3 • Capteurs & Boucles conditionnelles", type: "TEXTE",
+    title: "22. Répéter jusqu'à",
+    prompt: "Combien de fois la boucle s'exécute-t-elle ?",
+    blocks: HAT + B("va", `mettre ${V("n")} à ${V(0)}`) + B("co", `répéter jusqu'à ${C("n = 5")}`) + W(B("va", `ajouter ${V(1)} à ${V("n")}`)),
+    ans: ["5"], exp: "n passe de 0 à 1, 2, 3, 4, 5 : soit 5 passages dans la boucle."
+  },
+  {
+    id: 23, palier: "Palier 3 • Capteurs & Boucles conditionnelles", type: "QCU",
+    title: "23. Seuil strict sur capteur",
+    prompt: "Si le capteur mesure <code>300</code>, que fait le système ?",
+    blocks: HAT + B("co", `si ${C("capteur < 300")} alors`) + W(B("lo", `dire ${V("LED ON")}`)) + B("co", "sinon") + W(B("lo", `dire ${V("LED OFF")}`)),
+    opts: ["LED ON", "LED OFF", "Rien", "Les deux"],
+    ans: [1], exp: "300 < 300 est faux (strictement inférieur), donc le programme exécute le bloc sinon → LED OFF."
+  },
+  {
+    id: 24, palier: "Palier 3 • Capteurs & Boucles conditionnelles", type: "QCU",
+    title: "24. Opérateur ET",
+    prompt: "Dans quel cas le portail s'ouvre-t-il ?",
+    blocks: HAT + B("co", `si ${C("(badge = 1) et (obstacle = 0)")} alors`) + W(B("lo", `dire ${V("Ouvrir")}`)),
+    opts: [
+      "Dès que badge = 1, même si un obstacle est présent devant",
+      "Uniquement si badge = 1 et obstacle = 0 en même temps",
+      "Dès que badge = 0 ou que obstacle = 0 sur le capteur",
+      "Dans aucun cas car les deux conditions s'annulent"
+    ],
+    ans: [1], exp: "Avec l'opérateur « et », les deux conditions doivent être vraies simultanément."
+  },
+  {
+    id: 25, palier: "Palier 3 • Capteurs & Boucles conditionnelles", type: "QCU",
+    title: "25. Opérateur OU",
+    prompt: "Avec <code>fissure = 0</code> et <code>poids = 12</code>, que dit le robot de tri ?",
+    blocks: HAT + B("co", `si ${C("(fissure = 1) ou (poids < 10)")} alors`) + W(B("lo", `dire ${V("Rejeter")}`)) + B("co", "sinon") + W(B("lo", `dire ${V("Valider")}`)),
+    opts: ["Rejeter", "Valider", "12", "Rien"],
+    ans: [1], exp: "fissure = 1 est faux ET poids < 10 (12 < 10) est faux → on passe dans sinon : Valider."
+  },
+  {
+    id: 26, palier: "Palier 3 • Capteurs & Boucles conditionnelles", type: "QCU",
+    title: "26. Opérateur NON",
+    prompt: "Que fait le lutin s'il est en train de toucher le bord de l'écran ?",
+    blocks: HAT + B("co", `si ${C("non <touche le bord ?>")} alors`) + W(B("mo", `avancer de ${V(10)}`)),
+    opts: ["Il avance de 10", "Il n'avance pas", "Il rebondit", "Il recule de 10"],
+    ans: [1], exp: "S'il touche le bord, « non <touche le bord ?> » est faux, donc il n'avance pas."
+  },
+  {
+    id: 27, palier: "Palier 3 • Capteurs & Boucles conditionnelles", type: "TEXTE",
+    title: "27. Décompte conditionnel",
+    prompt: "Quelle est la valeur finale de <code>x</code> ?",
+    blocks: HAT + B("va", `mettre ${V("x")} à ${V(5)}`) + B("co", `répéter ${V(4)} fois`) + W(B("co", `si ${C("x > 0")} alors`) + W(B("va", `ajouter ${V(-2)} à ${V("x")}`))),
+    ans: ["-1"], exp: "5 → 3 → 1 → -1. Au 4e tour, -1 > 0 est faux, donc x reste à -1."
+  },
+  {
+    id: 28, palier: "Palier 3 • Capteurs & Boucles conditionnelles", type: "DRAG_SCRATCH",
+    title: "28. Détecter un mur en continu (Glisser-Ancrer)",
+    prompt: "Glissez et ancrez les blocs pour que le lutin dise <code>Stop</code> dès qu'il touche le rouge pendant tout le jeu.",
+    blocks: "",
+    pool: [
+      { id:"b1", cls:"co", txt:"répéter indéfiniment :" },
+      { id:"b2", cls:"co", txt:"si <touche la couleur rouge ?> alors :" },
+      { id:"b3", cls:"lo", txt:"dire « Stop »" },
+      { id:"b4", cls:"mo", txt:"avancer de 10 pas" }
+    ],
+    ans: ["b1", "b2", "b3"],
+    exp: "Il faut placer le test « si touche rouge » dans une boucle « répéter indéfiniment »."
+  },
+  {
+    id: 29, palier: "Palier 3 • Capteurs & Boucles conditionnelles", type: "TEXTE",
+    title: "29. Dépassement de seuil",
+    prompt: "Quelle est la valeur finale de <code>compteur</code> ?",
+    blocks: HAT + B("va", `mettre ${V("compteur")} à ${V(0)}`) + B("co", `répéter jusqu'à ${C("compteur > 10")}`) + W(B("va", `ajouter ${V(3)} à ${V("compteur")}`)),
+    ans: ["12"], exp: "0 → 3 → 6 → 9 → 12. Comme 12 > 10, la boucle s'arrête à 12."
+  },
+  {
+    id: 30, palier: "Palier 3 • Capteurs & Boucles conditionnelles", type: "QCU",
+    title: "30. Conditions imbriquées",
+    prompt: "Pour <code>note = 12</code>, qu'affiche le lutin ?",
+    blocks: HAT + B("co", `si ${C("note > 15")} alors`) + W(B("lo", `dire ${V("TB")}`)) + B("co", "sinon") + W(B("co", `si ${C("note > 10")} alors`) + W(B("lo", `dire ${V("OK")}`)) + B("co", "sinon") + W(B("lo", `dire ${V("Revoir")}`))),
+    opts: ["TB", "OK", "Revoir", "OK et Revoir"],
+    ans: [1], exp: "12 > 15 est faux → on entre dans sinon → 12 > 10 est vrai → OK."
+  },
+
+  // PALIER 4 : Mes Blocs & Sujets DNB (31-40)
+  {
+    id: 31, palier: "Palier 4 • Sous-programmes & DNB", type: "QCU",
+    title: "31. Frise de carrés (DNB)",
+    prompt: "Sachant que le bloc <code>carré</code> trace un carré de côté 40 et revient au point de départ, que dessine ce script ?",
+    blocks: HAT + B("co", `répéter ${V(3)} fois`) + W(B("pe", "abaisser le stylo") + B("my", "carré (40)") + B("pe", "relever le stylo") + B("mo", `avancer de ${V(60)}`)),
+    opts: [
+      "3 carrés de côté 40 collés les uns aux autres sans espace",
+      "3 carrés de côté 40 espacés chacun d'un vide de 20 pas",
+      "3 carrés de côté 60 espacés chacun d'un vide de 40 pas",
+      "Un seul grand carré de côté 120 tracé en trois étapes"
+    ],
+    ans: [1], exp: "Le lutin avance de 60 pas alors que le carré mesure 40 de large : il reste donc 60 - 40 = 20 pas de vide entre chaque carré."
+  },
+  {
+    id: 32, palier: "Palier 4 • Sous-programmes & DNB", type: "TEXTE",
+    title: "32. Bloc personnalisé avec paramètre",
+    prompt: "Quel est le périmètre total tracé par l'appel <code>motif (50)</code> ?",
+    blocks: B("hat my", `définir motif ${V("taille")}`) + W(B("co", `répéter ${V(4)} fois`) + W(B("mo", `avancer de ${V("taille")}`) + B("mo", `tourner ↻ de ${V(90)} degrés`)), true) + HAT + B("pe", "abaisser stylo") + B("my", `motif ${V(50)}`),
+    ans: ["200"], exp: "taille vaut 50 : 4 × 50 = 200."
+  },
+  {
+    id: 33, palier: "Palier 4 • Sous-programmes & DNB", type: "TEXTE",
+    title: "33. Escalier (DNB)",
+    prompt: "Quelle est la longueur totale du chemin tracé ?",
+    blocks: HAT + B("pe", "abaisser stylo") + B("co", `répéter ${V(4)} fois`) + W(B("mo", `avancer de ${V(20)}`) + B("mo", `tourner ↺ de ${V(90)}`) + B("mo", `avancer de ${V(20)}`) + B("mo", `tourner ↻ de ${V(90)}`)),
+    ans: ["160"], exp: "Chaque marche fait 20 + 20 = 40 pas. Pour 4 marches : 4 × 40 = 160 pas."
+  },
+  {
+    id: 34, palier: "Palier 4 • Sous-programmes & DNB", type: "TEXTE",
+    title: "34. Carrés emboîtés (DNB)",
+    prompt: "Quel est le côté du <strong>3e carré</strong> tracé ?",
+    blocks: HAT + B("va", `mettre ${V("c")} à ${V(20)}`) + B("co", `répéter ${V(3)} fois`) + W(B("my", `carré ${V("c")}`) + B("va", `ajouter ${V(20)} à ${V("c")}`)),
+    ans: ["60"], exp: "1er carré : 20 ; 2e carré : 40 ; 3e carré : 60."
+  },
+  {
+    id: 35, palier: "Palier 4 • Sous-programmes & DNB", type: "TEXTE",
+    title: "35. Spirale croissante (DNB)",
+    prompt: "Quelle est la longueur du <strong>4e (dernier) segment</strong> tracé ?",
+    blocks: HAT + B("va", `mettre ${V("L")} à ${V(10)}`) + B("co", `répéter ${V(4)} fois`) + W(B("mo", `avancer de ${V("L")}`) + B("mo", `tourner ↻ de ${V(90)}`) + B("va", `ajouter ${V(10)} à ${V("L")}`)),
+    ans: ["40"], exp: "Segments tracés : 10, 20, 30, puis 40."
+  },
+  {
+    id: 36, palier: "Palier 4 • Sous-programmes & DNB", type: "QCU",
+    title: "36. Robot suiveur de ligne",
+    prompt: "Que fait le robot si aucun des deux capteurs ne détecte la ligne noire ?",
+    blocks: HAT + B("co", `si ${C("capteurG = noir")} alors`) + W(B("mo", "tourner ↺ 15°")) + B("co", "sinon") + W(B("co", `si ${C("capteurD = noir")} alors`) + W(B("mo", "tourner ↻ 15°")) + B("co", "sinon") + W(B("mo", `avancer de ${V(5)}`))),
+    opts: ["Il tourne à gauche", "Il tourne à droite", "Il avance tout droit de 5 pas", "Il s'arrête"],
+    ans: [2], exp: "Les deux conditions étant fausses, il exécute le dernier sinon : avancer de 5."
+  },
+  {
+    id: 37, palier: "Palier 4 • Sous-programmes & DNB", type: "QCU",
+    title: "37. Simulation aléatoire (DNB)",
+    prompt: "Quelle valeur obtient-on environ pour <code>pile</code> après 100 lancers ?",
+    blocks: HAT + B("va", `mettre ${V("pile")} à ${V(0)}`) + B("co", `répéter ${V(100)} fois`) + W(B("co", `si ${C("nombre aléatoire entre 1 et 2 = 1")} alors`) + W(B("va", `ajouter ${V(1)} à ${V("pile")}`))),
+    opts: ["Toujours exactement 50", "Environ 50 (autour de la moitié)", "Environ 10", "Toujours 100"],
+    ans: [1], exp: "La probabilité d'obtenir 1 est de 1/2 (50 %), mais le hasard donne une valeur autour de 50."
+  },
+  {
+    id: 38, palier: "Palier 4 • Sous-programmes & DNB", type: "DRAG_SCRATCH",
+    title: "38. Tracer un pentagone régulier (Glisser-Ancrer)",
+    prompt: "Glissez et ancrez les bons blocs pour tracer un <strong>pentagone régulier</strong> (5 côtés de 50 pas).",
+    blocks: "",
+    pool: [
+      { id:"b1", cls:"pe", txt:"abaisser le stylo" },
+      { id:"b2", cls:"co", txt:"répéter 5 fois :" },
+      { id:"b3", cls:"mo", txt:"avancer de 50 pas" },
+      { id:"b4", cls:"mo", txt:"tourner ↻ de 72 degrés" },
+      { id:"b5", cls:"mo", txt:"tourner ↻ de 60 degrés" }
+    ],
+    ans: ["b1", "b2", "b3", "b4"],
+    exp: "Un pentagone a 5 côtés et un angle extérieur de 360° / 5 = 72°."
+  },
+  {
+    id: 39, palier: "Palier 4 • Sous-programmes & DNB", type: "QCU",
+    title: "39. Rebond sur les bords",
+    prompt: "À quoi sert le bloc <code>rebondir si le bord est atteint</code> ?",
+    blocks: HAT + B("co", "répéter indéfiniment") + W(B("mo", `avancer de ${V(10)}`) + B("mo", "rebondir si le bord est atteint")),
+    opts: [
+      "À agrandir automatiquement la taille du lutin près du bord",
+      "À empêcher le lutin de sortir en inversant sa direction",
+      "À arrêter immédiatement le script dès que le bord est touché",
+      "À effacer tous les traits tracés par le stylo sur la scène"
+    ],
+    ans: [1], exp: "Dès que le lutin touche un bord de la scène, sa direction s'inverse pour rester visible."
+  },
+  {
+    id: 40, palier: "Palier 4 • Sous-programmes & DNB", type: "TEXTE",
+    title: "40. Mission finale DNB : Somme de périmètres",
+    prompt: "Quelle est la valeur finale de <code>total</code> ?",
+    blocks: HAT + B("va", `mettre ${V("c")} à ${V(30)}`) + B("va", `mettre ${V("total")} à ${V(0)}`) + B("co", `répéter ${V(3)} fois`) + W(B("va", `ajouter ${C("4 * c")} à ${V("total")}`) + B("va", `ajouter ${V(10)} à ${V("c")}`)),
+    ans: ["480"], exp: "Tour 1 : 4×30 = 120. Tour 2 : 4×40 = 160. Tour 3 : 4×50 = 200. Total = 120 + 160 + 200 = 480."
+  }
+];
+
+function seededRand(seed) {
+  let t = seed + 0x6D2B79F5;
+  return function() {
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffleOptions() {
+  QUESTIONS.forEach(q => {
+    const rng = seededRand(q.id * 7919 + 53);
+    if (q.opts && Array.isArray(q.ans)) {
+      const paired = q.opts.map((txt, idx) => ({ txt, ok: q.ans.includes(idx) }));
+      for (let i = paired.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [paired[i], paired[j]] = [paired[j], paired[i]];
+      }
+      q.opts = paired.map(p => p.txt);
+      q.ans = paired.map((p, idx) => p.ok ? idx : -1).filter(idx => idx !== -1);
+    }
+    if (q.pool) {
+      for (let i = q.pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [q.pool[i], q.pool[j]] = [q.pool[j], q.pool[i]];
+      }
+    }
+  });
+}
+shuffleOptions();
+
+let currentIdx = 0;
+let solvedSet = new Set();
+let snappedBlocks = [];
+let focusPenalized = false;
+const $ = (id) => document.getElementById(id);
+
+function triggerPenalty(reason) {
+  focusPenalized = true;
+  $("focusAlert").textContent = `⚠️ Mode Focus (${reason}) : vous êtes sorti de la fenêtre. Le point de cette question ne sera pas accordé.`;
+  $("focusAlert").style.display = "block";
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) triggerPenalty("changement d'onglet"); });
+if (window.parent === window) document.documentElement.addEventListener("mouseleave", (e) => { if (e.relatedTarget === null && (e.clientY <= 0 || e.clientX <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight)) triggerPenalty("curseur sorti de la fenêtre"); });
+
+function initSelect() {
+  const sel = $("qSelect");
+  sel.innerHTML = "";
+  QUESTIONS.forEach((q, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = (solvedSet.has(q.id) ? "✅ " : "") + q.title;
+    sel.appendChild(opt);
+  });
+  sel.value = currentIdx;
+}
+
+function renderDragBuilder(q) {
+  const band = $("answerBand");
+  const usedIds = new Set(snappedBlocks.map(b => b.id));
+  const avail = q.pool.filter(b => !usedIds.has(b.id));
+  band.innerHTML = `
+    <p class="ans-hint">Glissez (ou cliquez) les blocs de gauche vers la zone de droite pour les ancrer dans l'ordre.</p>
+    <div class="drag-builder">
+      <div class="drag-col" id="poolCol">
+        <div class="drag-col-title">Blocs disponibles</div>
+        <div class="drag-pool" id="dragPool"></div>
+      </div>
+      <div class="drag-col" id="targetCol">
+        <div class="drag-col-title">Votre script</div>
+        <div style="margin-bottom:6px;">${HAT}</div>
+        <div class="drag-target" id="dragTarget"></div>
+      </div>
+    </div>`;
+
+  const poolEl = $("dragPool");
+  avail.forEach(b => {
+    const el = document.createElement("div");
+    el.className = `sb ${b.cls}`;
+    el.draggable = true;
+    el.textContent = b.txt;
+    el.ondragstart = (e) => e.dataTransfer.setData("text/plain", b.id);
+    el.onclick = () => { snappedBlocks.push(b); renderDragBuilder(q); };
+    poolEl.appendChild(el);
+  });
+
+  const targetEl = $("dragTarget");
+  if (snappedBlocks.length === 0) {
+    targetEl.innerHTML = `<div style="color:#94a3b8;font-size:0.84rem;font-style:italic;padding:8px;">Déposez les blocs ici...</div>`;
+  } else {
+    snappedBlocks.forEach((b, i) => {
+      const row = document.createElement("div");
+      row.className = "snapped-row";
+      row.innerHTML = `<div class="sb ${b.cls}">${b.txt}</div>`;
+      const acts = document.createElement("div");
+      acts.style.display = "flex"; acts.style.gap = "3px";
+      if (i > 0) {
+        const up = document.createElement("button"); up.className="snap-btn"; up.type="button"; up.textContent="↑";
+        up.onclick = () => { [snappedBlocks[i-1], snappedBlocks[i]] = [snappedBlocks[i], snappedBlocks[i-1]]; renderDragBuilder(q); };
+        acts.appendChild(up);
+      }
+      if (i < snappedBlocks.length - 1) {
+        const dn = document.createElement("button"); dn.className="snap-btn"; dn.type="button"; dn.textContent="↓";
+        dn.onclick = () => { [snappedBlocks[i+1], snappedBlocks[i]] = [snappedBlocks[i], snappedBlocks[i+1]]; renderDragBuilder(q); };
+        acts.appendChild(dn);
+      }
+      const del = document.createElement("button"); del.className="snap-btn"; del.type="button"; del.textContent="✕";
+      del.onclick = () => { snappedBlocks.splice(i, 1); renderDragBuilder(q); };
+      acts.appendChild(del);
+      row.appendChild(acts);
+      targetEl.appendChild(row);
+    });
+  }
+
+  const targetCol = $("targetCol");
+  targetCol.ondragover = (e) => { e.preventDefault(); targetCol.classList.add("over"); };
+  targetCol.ondragleave = () => targetCol.classList.remove("over");
+  targetCol.ondrop = (e) => {
+    e.preventDefault();
+    targetCol.classList.remove("over");
+    const id = e.dataTransfer.getData("text/plain");
+    const blk = q.pool.find(x => x.id === id);
+    if (blk && !snappedBlocks.some(x => x.id === id)) {
+      snappedBlocks.push(blk);
+      renderDragBuilder(q);
+    }
+  };
+}
+
+function loadQuestion(idx) {
+  if ($("validateBtn")) $("validateBtn").style.display = "inline-block";
+  if ($("nextBtn")) $("nextBtn").style.display = "none";
+  currentIdx = idx;
+  snappedBlocks = [];
+  focusPenalized = false;
+  $("focusAlert").style.display = "none";
+  const q = QUESTIONS[idx];
+  $("palierPill").textContent = q.palier;
+  $("typePill").textContent = q.type === "DRAG_SCRATCH" ? "GLISSER-ANCRER" : q.type;
+  $("questionText").innerHTML = q.prompt;
+  if (q.blocks) {
+    $("scratchStage").style.display = "flex";
+    $("scratchStage").innerHTML = q.blocks;
+  } else {
+    $("scratchStage").style.display = "none";
+    $("scratchStage").innerHTML = "";
+  }
+
+  const band = $("answerBand");
+  band.innerHTML = "";
+  if (q.type === "DRAG_SCRATCH") {
+    renderDragBuilder(q);
+  } else if (q.type === "TEXTE") {
+    band.innerHTML = `
+      <div class="text-ans-row">
+        <label for="txtAns"><strong>Votre réponse :</strong></label>
+        <input id="txtAns" class="text-ans-input" type="text" placeholder="Tapez ici..." autocomplete="off">
+      </div>`;
+    $("txtAns").addEventListener("keydown", (e) => { if (e.key === "Enter") validate(); });
+  } else {
+    band.innerHTML = `<p class="ans-hint">Sélectionnez une seule réponse.</p><div class="opt-list" id="optList"></div>`;
+    const list = $("optList");
+    q.opts.forEach((opt, i) => {
+      const lbl = document.createElement("label");
+      lbl.className = "opt-item";
+      lbl.innerHTML = `<input type="radio" name="pixOpt" value="${i}"> <span>${opt}</span>`;
+      list.appendChild(lbl);
+    });
+  }
+
+  $("feedbackBox").className = "feedback-box";
+  $("feedbackBox").innerHTML = "";
+  initSelect();
+}
+
+function validate() {
+  const q = QUESTIONS[currentIdx];
+  const fb = $("feedbackBox");
+  let isOk = false;
+
+  if (q.type === "DRAG_SCRATCH") {
+    if (snappedBlocks.length === 0) { fb.className = "feedback-box ko"; fb.textContent = "Glissez et ancrez des blocs avant de valider."; return; }
+    const ids = snappedBlocks.map(b => b.id);
+    isOk = ids.length === q.ans.length && ids.every((v, i) => v === q.ans[i]);
+  } else if (q.type === "TEXTE") {
+    const val = ($("txtAns")?.value || "").trim();
+    if (!val) { fb.className = "feedback-box ko"; fb.textContent = "Saisissez une réponse avant de valider."; return; }
+    isOk = q.ans.some(a => a.toLowerCase() === val.toLowerCase());
+  } else {
+    const checked = Array.from(document.querySelectorAll('input[name="pixOpt"]:checked')).map(el => parseInt(el.value, 10));
+    if (checked.length === 0) { fb.className = "feedback-box ko"; fb.textContent = "Sélectionnez une réponse."; return; }
+    isOk = checked[0] === q.ans[0];
+  }
+
+  if (isOk) {
+    if (window.__tekFocusLost || focusPenalized) {
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bonne réponse</strong>, mais <strong>point non accordé</strong> (sortie de fenêtre détectée). ${q.exp} <em>(Question suivante...)</em>`;
+    } else {
+      solvedSet.add(q.id);
+      if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'TEK_POINT' }, '*');
+      $("scoreBadge").textContent = `Réussis : ${solvedSet.size} / ${QUESTIONS.length}`;
+      initSelect();
+      fb.className = "feedback-box ok";
+      fb.innerHTML = `✅ <strong>Bravo !</strong> ${q.exp} <em>(Question suivante...)</em>`;
+    }
+    setTimeout(() => loadQuestion((currentIdx + 1) % QUESTIONS.length), 1200);
+  } else {
+    fb.className = "feedback-box ko";
+    fb.innerHTML = `❌ <strong>Mauvaise réponse (0 TEK).</strong> ${q.exp}`;
+    $("validateBtn").style.display = "none";
+    $("nextBtn").style.display = "inline-block";
+    $("nextBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+  }
+}
+
+$("validateBtn").onclick = validate;
+$("skipBtn").onclick = () => loadQuestion((currentIdx + 1) % QUESTIONS.length);
+$("qSelect").onchange = (e) => loadQuestion(parseInt(e.target.value, 10));
+
+loadQuestion(0);
+</script>
+<script src="assets/tek_module_theme.js"></script>
+</body>
+</html>
